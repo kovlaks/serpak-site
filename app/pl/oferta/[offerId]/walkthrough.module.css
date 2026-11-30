@@ -1,0 +1,106 @@
+.walkthrough {
+  width: 100%;
+  max-width: 22rem;
+  margin-inline: auto;
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 9 / 16;
+  border: 1px solid #123746;
+  border-radius: 0.875rem;
+  background: #0c2d3a;
+}
+
+.preview,
+.player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: radial-gradient(ellipse at 50% 42%, #1c5061, #0c2d3a 75%);
+  color: #fffaf6;
+  text-align: center;
+}
+
+.player {
+  display: block;
+  border: 0;
+  background: #000;
+}
+
+.playButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.playIcon {
+  display: grid;
+  width: 3.75rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid #ffdb91;
+  border-radius: 50%;
+  color: #ffdb91;
+}
+
+.playIcon::after {
+  content: "";
+  margin-inline-start: 0.2rem;
+  border-block: 0.5rem solid transparent;
+  border-inline-start: 0.75rem solid currentColor;
+}
+
+.playButton:hover .playIcon,
+.playButton:focus-visible .playIcon {
+  background: #ffdb91;
+  color: #0c2d3a;
+}
+
+.playButton:focus-visible {
+  outline: 2px solid #ffdb91;
+  outline-offset: 3px;
+}
+
+.player:focus-visible,
+.caption a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.notice,
+.caption {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.notice {
+  color: #e4edf0;
+}
+
+.caption {
+  margin-block-start: 0.75rem;
+  text-align: center;
+}
+
+.caption a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
