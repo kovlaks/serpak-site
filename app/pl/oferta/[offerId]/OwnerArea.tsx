@@ -2,7 +2,6 @@ import { cookies } from "next/headers";
 import {
   getOwnerAccessConfig,
   getOwnerDriveFolderUrl,
-  hasOwnerSession,
   ownerSessionCookie,
 } from "../../../../lib/owner-access";
 import { loadOwnerReport } from "../../../../lib/owner-reports";
@@ -13,8 +12,8 @@ import styles from "./owner-area.module.css";
 
 export default async function OwnerArea({ offerId }: { offerId: string }) {
   const token = cookies().get(ownerSessionCookie)?.value;
-  const report = hasOwnerSession(offerId, token) ? await loadOwnerReport(offerId, token) : null;
-  const isSignedIn = report !== null && report.kind !== "unauthenticated";
+  const report = await loadOwnerReport(offerId, token);
+  const isSignedIn = report.kind !== "unauthenticated";
   const isConfigured = Boolean(getOwnerAccessConfig(offerId));
 
   return (

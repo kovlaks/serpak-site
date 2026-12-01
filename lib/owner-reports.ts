@@ -1,6 +1,7 @@
 import "server-only";
 
-import { hasOwnerSession } from "./owner-access";
+import { getOwnerSessionScope } from "./owner-access";
+import { isOwnerPinProtectionActive } from "./owner-pin-protection";
 import { readGoogleOwnerReport } from "./owner-report-google";
 import { isCanonicalOfferId, type OwnerReportData } from "./owner-report-schema";
 import { findPublicProperty } from "./properties";
@@ -49,15 +50,15 @@ const demoReport: OwnerReportData = {
 
 export async function loadOwnerReport(routeOfferId: string, token: string | undefined): Promise<OwnerReportResult> {
   const property = findPublicProperty(routeOfferId);
-  if (!property || !isCanonicalOfferId(property.offerNumber) || !hasOwnerSession(routeOfferId, token)) {
-    return { kind: "unauthenticated" };
-  }
+  const scope = property && getOwnerSessionScope(routeOfferId, token);
+  if (!property || !isCanonicalOfferId(property.offerNumber) || !scope) return { kind: "unauthenticated" };
 
   const mode = process.env.OWNER_REPORTS_MODE ?? "demo";
   if (mode === "demo") return { kind: "demo", data: demoReport };
 
-  // Enable deployed sheet reports only after persistent PIN attempt limits are implemented and reviewed.
-  if (mode !== "sheet" || process.env.NODE_ENV === "production") return { kind: "unavailable" };
+  if (mode !== "sheet" || scope !== "sheet" || !await isOwnerPinProtectionActive(routeOfferId)) {
+    return { kind: "unavailable" };
+  }
 
   try {
     const data = await readGoogleOwnerReport(property.offerNumber);

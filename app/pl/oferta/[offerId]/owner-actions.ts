@@ -16,13 +16,17 @@ export async function signInOwner(offerId: string, _previousError: string | null
   if (!config) return "Raport właściciela jest obecnie niedostępny.";
 
   const pin = formData.get("pin");
-  if (!isOwnerPin(pin)) return "Wpisz kod PIN składający się z 6 cyfr.";
-
-  const result = checkOwnerPin(offerId, pin, config, headers().get("x-vercel-forwarded-for"));
+  const result = await checkOwnerPin(offerId, pin, config, headers().get("x-vercel-forwarded-for"));
+  if (result === "unavailable") return "Raport właściciela jest obecnie niedostępny.";
   if (result === "limited") return "Zbyt wiele prób. Spróbuj ponownie później.";
-  if (result === "incorrect") return "Nieprawidłowy kod PIN. Spróbuj ponownie.";
+  if (result === "incorrect") {
+    return isOwnerPin(pin)
+      ? "Nieprawidłowy kod PIN. Spróbuj ponownie."
+      : "Wpisz kod PIN składający się z 6 cyfr.";
+  }
 
-  const { value, maxAge } = createOwnerSession(offerId, config);
+  const scope = process.env.OWNER_REPORTS_MODE === "sheet" ? "sheet" : "demo";
+  const { value, maxAge } = createOwnerSession(offerId, config, scope);
   cookies().set(ownerSessionCookie, value, { ...ownerCookieOptions(offerId), maxAge });
   return null;
 }

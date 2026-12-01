@@ -1,12 +1,9 @@
 import "server-only";
 
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { isIP } from "node:net";
+import { limitOwnerPinAttempt } from "./owner-pin-protection";
 
 const sessionLifetime = 8 * 60 * 60;
-const attemptWindow = 15 * 60 * 1000;
-const addressLimit = 5;
-const propertyLimit = 30;
 
 export const ownerSessionCookie = "owner_session";
 
@@ -42,64 +39,43 @@ export function getOwnerDriveFolderUrl(offerId: string) {
 }
 
 type OwnerAccessConfig = NonNullable<ReturnType<typeof getOwnerAccessConfig>>;
+type OwnerSessionScope = "demo" | "sheet";
 
-function matchesOwnerPin(pin: string, config: OwnerAccessConfig) {
-  return timingSafeEqual(Buffer.from(pin), Buffer.from(config.pin));
-}
-
-function signSession(offerId: string, expiresAt: number, config: OwnerAccessConfig) {
+function signSession(offerId: string, expiresAt: number, config: OwnerAccessConfig, scope: OwnerSessionScope) {
+  const purpose = scope === "sheet" ? "owner-session-sheet-v1" : "owner-session-v1";
   return createHmac("sha256", config.signingKey)
-    .update(JSON.stringify(["owner-session-v1", offerId, expiresAt, config.pin]))
+    .update(JSON.stringify([purpose, offerId, expiresAt, config.pin]))
     .digest();
 }
 
-export function createOwnerSession(offerId: string, config: OwnerAccessConfig) {
+export function createOwnerSession(offerId: string, config: OwnerAccessConfig, scope: OwnerSessionScope = "demo") {
   const expiresAt = Math.floor(Date.now() / 1000) + sessionLifetime;
-  const signature = signSession(offerId, expiresAt, config).toString("base64url");
-  return { value: `${expiresAt}.${signature}`, maxAge: sessionLifetime };
+  const signature = signSession(offerId, expiresAt, config, scope).toString("base64url");
+  const prefix = scope === "sheet" ? "sheet." : "";
+  return { value: `${prefix}${expiresAt}.${signature}`, maxAge: sessionLifetime };
 }
 
-export function hasOwnerSession(offerId: string, token: string | undefined) {
+export function getOwnerSessionScope(offerId: string, token: string | undefined): OwnerSessionScope | undefined {
+  const match = token?.match(/^(sheet\.)?([0-9]{1,12})\.([A-Za-z0-9_-]{43})$/);
+  if (!match) return undefined;
+
   const config = getOwnerAccessConfig(offerId);
-  const match = token?.match(/^([0-9]{1,12})\.([A-Za-z0-9_-]{43})$/);
-  if (!config || !match) return false;
+  const expiresAt = Number(match[2]);
+  if (!config || expiresAt <= Math.floor(Date.now() / 1000)) return undefined;
 
-  const expiresAt = Number(match[1]);
-  if (expiresAt <= Math.floor(Date.now() / 1000)) return false;
-
-  return timingSafeEqual(signSession(offerId, expiresAt, config), Buffer.from(match[2], "base64url"));
+  const scope = match[1] ? "sheet" : "demo";
+  if (timingSafeEqual(signSession(offerId, expiresAt, config, scope), Buffer.from(match[3], "base64url"))) {
+    return scope;
+  }
+  return undefined;
 }
-
-type AttemptWindow = {
-  expiresAt: number;
-  total: number;
-  byAddress: Map<string, number>;
-};
-
-// Best-effort limits within a warm process. Instances do not share counters.
-const attemptWindows = new Map<string, AttemptWindow>();
 
 export function checkOwnerPin(
   offerId: string,
-  pin: string,
+  pin: unknown,
   config: OwnerAccessConfig,
   vercelAddress: string | null,
-): "valid" | "incorrect" | "limited" {
-  const address = process.env.VERCEL === "1" && vercelAddress && isIP(vercelAddress)
-    ? vercelAddress
-    : "unknown";
-  const now = Date.now();
-  let window = attemptWindows.get(offerId);
-  if (!window || window.expiresAt <= now) {
-    window = { expiresAt: now + attemptWindow, total: 0, byAddress: new Map() };
-    attemptWindows.set(offerId, window);
-  }
-
-  const addressFailures = window.byAddress.get(address) ?? 0;
-  if (window.total >= propertyLimit || addressFailures >= addressLimit) return "limited";
-  if (matchesOwnerPin(pin, config)) return "valid";
-
-  window.total += 1;
-  window.byAddress.set(address, addressFailures + 1);
-  return "incorrect";
+) {
+  const matches = isOwnerPin(pin) && timingSafeEqual(Buffer.from(pin), Buffer.from(config.pin));
+  return limitOwnerPinAttempt(offerId, vercelAddress, config.signingKey, matches);
 }

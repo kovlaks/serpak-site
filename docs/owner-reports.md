@@ -72,29 +72,45 @@ Add one row per agency update. A date and message are required. The message can 
 
 | Variable | Value |
 | --- | --- |
-| `OWNER_REPORTS_MODE` | `demo` by default. `sheet` enables spreadsheet reads in local development for fictional test data. |
+| `OWNER_REPORTS_MODE` | `demo` when unset. Set `sheet` explicitly to request private Sheets data. |
 | `OWNER_REPORTS_SHEET_ID` | ID of the private spreadsheet. Required in `sheet` mode. |
 | `OWNER_REPORTS_GOOGLE_CREDENTIALS` | Service-account JSON as a single-line secret, preserving the JSON escapes in `private_key`. Required in `sheet` mode. |
+| `UPSTASH_REDIS_REST_URL` | HTTPS REST endpoint for this environment's dedicated Upstash database. |
+| `UPSTASH_REDIS_REST_TOKEN` | Writable REST token from that database. Store as a Vercel Secret. |
+| `OWNER_SESSION_SECRET` | Stable, 64-character hexadecimal signing secret for the environment. Store as a Vercel Secret. |
+| `OWNER_PIN_01U_1126` | Six-digit PIN for offer `01U/1126`. Store each property's PIN as its own Vercel Secret. |
 
-Keep all three variables server-side. Keep credential files, private keys and secret values out of Git, logs and support messages. Use names without the `NEXT_PUBLIC_` prefix. Keep owner reporting data in the restricted spreadsheet and use only fictional rows in repository templates and test fixtures.
+Keep these variables server-side. Keep credential files, private keys and secret values out of Git, logs and support messages. Use names without the `NEXT_PUBLIC_` prefix. Keep owner reporting data in the restricted spreadsheet and use only fictional rows in repository templates and test fixtures. See the [complete Redis and Vercel setup](owner-pin.md#set-up-the-persistent-pin-limiter).
 
-To run a local test with an explicitly shared spreadsheet containing only fictional data, start the app with disposable owner access settings. Point `jq` at the downloaded key file outside the repository.
+To run a local test, use a spreadsheet containing only fictional data, a separate test Upstash database and disposable owner access settings. Point `jq` at the downloaded key file outside the repository. Enter the test database's writable REST token at the prompt.
 
-```sh
+```bash
 export OWNER_REPORTS_MODE=sheet
 export OWNER_REPORTS_SHEET_ID='replace-with-the-fictional-spreadsheet-id'
 export OWNER_REPORTS_GOOGLE_CREDENTIALS="$(jq -c . /path/outside/repository/service-account.json)"
 export OWNER_PIN_01U_1126=809517
 export OWNER_SESSION_SECRET="$(openssl rand -hex 32)"
+export UPSTASH_REDIS_REST_URL='https://replace-with-the-test-endpoint.upstash.io'
+read -rs -p 'Test Redis REST token ' UPSTASH_REDIS_REST_TOKEN
+printf '\n'
+export UPSTASH_REDIS_REST_TOKEN
 npm run dev
 ```
 
-Open the property page and sign in with the local PIN. To return to the demonstration report, stop the dev server, run `unset OWNER_REPORTS_SHEET_ID OWNER_REPORTS_GOOGLE_CREDENTIALS`, set `OWNER_REPORTS_MODE=demo` or unset it, then restart the server. The demonstration report works without Google credentials and labels its figures, dates and entries as fictional.
+Open the property page and sign in with the local PIN. To return to the demonstration report, stop the dev server, run `unset OWNER_REPORTS_SHEET_ID OWNER_REPORTS_GOOGLE_CREDENTIALS`, set `OWNER_REPORTS_MODE=demo` or unset it, then restart the server. The demonstration report labels its figures, dates and entries as fictional. Keep Redis configured for PIN sign-in.
 
-## How updates appear and when live data can be used
+## Manually activate Production sheet reports
 
-After the server verifies the PIN session for the requested property, it reads the spreadsheet using the backend service account and only renders validated rows for that exact offer. In sheet mode, changes appear on the next authenticated page load or refresh. Each report request reads from Sheets without caching. A sheet or credentials error produces an unavailable state. Invalid rows are omitted and missing metrics stay missing. The update date beside the statistics comes only from `Statistics.updatedAt`.
+1. Use a protected Vercel Preview with separate Redis credentials, PINs, signing secret and a restricted spreadsheet containing fictional data. Scope `OWNER_REPORTS_MODE=sheet`, `OWNER_REPORTS_SHEET_ID` and `OWNER_REPORTS_GOOGLE_CREDENTIALS` to that Preview. Use the **Secret** type for the Google credentials. Apply the settings on a new Preview deployment of the reviewed code. [Vercel environment variables](https://vercel.com/docs/environment-variables)
+2. Verify that a signed-out request shows no report and a correct PIN opens only the intended offer's rows. Check that a fictional row tagged to a different offer stays hidden. Check logout and the Drive link.
+3. On the Preview, submit five incorrect PINs and verify that the next submission, even with the correct PIN, is blocked until a failure expires. On an isolated Preview deployment with the Redis token removed, check that sign-in is unavailable. With Redis restored and the Preview service account's Sheets permission removed, verify that a signed-in owner sees the report unavailable message.
+4. Before releasing the reviewed code to Production, confirm the dedicated Production Redis variables, per-property PINs and signing secret are in place. Leave `OWNER_REPORTS_MODE` unset or set to `demo` for the release. Verify that a new sign-in opens the demonstration report on the released deployment.
+5. Before enabling private data, restrict or remove public access to older deployments that accept the same PINs without Redis. If those deployments must remain public, rotate the Production PINs to unique values never used on them. Confirm the existing `OWNER_REPORTS_SHEET_ID` and `OWNER_REPORTS_GOOGLE_CREDENTIALS` point to the restricted Production workbook and its dedicated Viewer service account.
+6. Set `OWNER_REPORTS_MODE=sheet` in the **Production** scope and redeploy manually to apply it. If you have an existing demo session, sign out and enter the PIN again to open the sheet report. Verify the report for the intended property, logout and document access.
+7. To return to the demonstration report, set `OWNER_REPORTS_MODE=demo` in **Production** and redeploy. Keep Redis configured for PIN sign-ins. Restrict or remove access to older sheet-enabled deployment URLs when rolling back or revoking access.
 
-The existing PIN attempt limits live in a single process. They reset when the process restarts, and separate instances keep independent counters. Until persistent brute-force protection is implemented and reviewed, keep spreadsheets used by the app fictional. The app blocks `sheet` mode in production builds, including Vercel Preview deployments and local `npm run start`. Setting `sheet` in those environments yields an unavailable report. Production stays in `demo` mode by default. Activation for confidential data requires a separate code change after the security review.
+## How updates appear
+
+In `sheet` mode, the server verifies the signed PIN session for the requested property and checks Redis availability before reading Sheets. It reads through the backend service account and renders only validated rows for that exact offer. Changes appear on the next authenticated page load or refresh. Each report request reads from Sheets without caching. A Redis, Sheets or credentials error shows the report as unavailable. Invalid rows are omitted and missing metrics stay missing. The update date beside the statistics comes only from `Statistics.updatedAt`.
 
 Treat the reporting spreadsheet as agency-only. The dedicated service account has read access to the whole shared spreadsheet, and the website enforces property isolation when it selects and renders rows. Agency staff are responsible for keeping entries anonymous and assigning each row to the correct offer. The document folder continues to enforce its own Google Drive permissions.
