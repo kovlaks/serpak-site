@@ -7,6 +7,7 @@ import styles from "./property.module.css";
 
 type PageProps = { params: { offerId: string } };
 
+export const dynamic = "force-dynamic";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -150,7 +151,7 @@ export default function PropertyPage({ params }: PageProps) {
           </section>
         </div>
 
-        <OwnerArea />
+        <OwnerArea offerId={params.offerId} />
       </main>
     </div>
   );

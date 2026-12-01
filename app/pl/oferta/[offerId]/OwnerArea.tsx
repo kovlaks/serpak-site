@@ -1,3 +1,11 @@
+import { cookies } from "next/headers";
+import {
+  getOwnerAccessConfig,
+  hasOwnerSession,
+  ownerSessionCookie,
+} from "../../../../lib/owner-access";
+import OwnerPinForm from "./OwnerPinForm";
+import { signInOwner, signOutOwner } from "./owner-actions";
 import styles from "./owner-area.module.css";
 
 const demoReport = {
@@ -44,98 +52,100 @@ const demoReport = {
   ],
 };
 
-export default function OwnerArea() {
+function OwnerReport() {
+  return (
+    <div className={styles.report}>
+      <header className={styles.reportHeader}>
+        <h3>Raport demonstracyjny</h3>
+        <p>
+          Wszystkie liczby, daty, opinie, statusy i pozycje dokumentów w raporcie są
+          fikcyjnymi danymi demonstracyjnymi.
+        </p>
+      </header>
+
+      <section aria-labelledby="owner-demo-statistics">
+        <h4 id="owner-demo-statistics">Statystyki</h4>
+        <dl className={styles.statistics}>
+          {demoReport.statistics.map(({ label, value }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <div className={styles.reportColumns}>
+        <section aria-labelledby="owner-demo-viewings">
+          <h4 id="owner-demo-viewings">Prezentacje</h4>
+          <ul className={styles.viewings} role="list">
+            {demoReport.viewings.map(({ date, label, status, feedback }) => (
+              <li key={date}>
+                <div className={styles.viewingHeader}>
+                  <time dateTime={date}>{label}</time>
+                  <span className={styles.status}>{status}</span>
+                </div>
+                <p>{feedback}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="owner-demo-progress">
+          <h4 id="owner-demo-progress">Postęp wynajmu</h4>
+          <ol className={styles.stages} role="list">
+            {demoReport.stages.map(({ label, state, status }) => (
+              <li key={label} data-state={state} aria-current={state === "current" ? "step" : undefined}>
+                <span>{label}</span>
+                <span className={styles.status}>{status}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      <section aria-labelledby="owner-demo-documents">
+        <h4 id="owner-demo-documents">Dokumenty</h4>
+        <p className={styles.documentNotice}>
+          Dostęp do przyszłych dokumentów w Google Drive będzie przyznawany osobno
+          na adres e-mail właściciela.
+        </p>
+        <ul className={styles.documents} role="list">
+          {demoReport.documents.map((document) => (
+            <li key={document}>{document}</li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+export default function OwnerArea({ offerId }: { offerId: string }) {
+  const isSignedIn = hasOwnerSession(offerId, cookies().get(ownerSessionCookie)?.value);
+  const isConfigured = Boolean(getOwnerAccessConfig(offerId));
+
   return (
     <section id="strefa-wlasciciela" aria-labelledby="owner-title" className={styles.ownerArea}>
       <div className={styles.access}>
         <div>
           <h2 id="owner-title">Strefa właściciela</h2>
-          <p id="owner-pin-notice">
-            Logowanie dla właścicieli nie jest jeszcze dostępne. Pole PIN pokazuje wygląd
-            przyszłego logowania.
-          </p>
-        </div>
-        <form aria-label="Podgląd logowania" aria-describedby="owner-pin-notice">
-          <fieldset className={styles.pin} disabled>
-            <legend>Kod PIN (6 cyfr)</legend>
-            <div className={styles.digits}>
-              {[1, 2, 3, 4, 5, 6].map((digit) => (
-                <input
-                  key={digit}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  placeholder="·"
-                  aria-label={`Cyfra ${digit}`}
-                />
-              ))}
-            </div>
-          </fieldset>
-        </form>
-      </div>
-
-      <details className={styles.demo}>
-        <summary>Zobacz przykładowy raport</summary>
-        <div className={styles.report}>
-          <header className={styles.reportHeader}>
-            <h3>Publiczny raport demonstracyjny</h3>
+          {!isSignedIn && (
             <p>
-              Wszystkie liczby, daty, opinie, statusy i pozycje dokumentów w raporcie są
-              fikcyjnymi danymi demonstracyjnymi.
+              {isConfigured
+                ? "Wpisz kod PIN, aby otworzyć raport demonstracyjny dla tej nieruchomości."
+                : "Raport właściciela jest obecnie niedostępny."}
             </p>
-          </header>
-
-          <section aria-labelledby="owner-demo-statistics">
-            <h4 id="owner-demo-statistics">Statystyki</h4>
-            <dl className={styles.statistics}>
-              {demoReport.statistics.map(({ label, value }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
-          <div className={styles.reportColumns}>
-            <section aria-labelledby="owner-demo-viewings">
-              <h4 id="owner-demo-viewings">Prezentacje</h4>
-              <ul className={styles.viewings} role="list">
-                {demoReport.viewings.map(({ date, label, status, feedback }) => (
-                  <li key={date}>
-                    <div className={styles.viewingHeader}>
-                      <time dateTime={date}>{label}</time>
-                      <span className={styles.status}>{status}</span>
-                    </div>
-                    <p>{feedback}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            <section aria-labelledby="owner-demo-progress">
-              <h4 id="owner-demo-progress">Postęp wynajmu</h4>
-              <ol className={styles.stages} role="list">
-                {demoReport.stages.map(({ label, state, status }) => (
-                  <li key={label} data-state={state} aria-current={state === "current" ? "step" : undefined}>
-                    <span>{label}</span>
-                    <span className={styles.status}>{status}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
-          </div>
-
-          <section aria-labelledby="owner-demo-documents">
-            <h4 id="owner-demo-documents">Dokumenty</h4>
-            <ul className={styles.documents} role="list">
-              {demoReport.documents.map((document) => (
-                <li key={document}>{document}</li>
-              ))}
-            </ul>
-          </section>
+          )}
         </div>
-      </details>
+        {isSignedIn ? (
+          <form action={signOutOwner.bind(null, offerId)}>
+            <button type="submit" className={styles.button}>Wyloguj się</button>
+          </form>
+        ) : isConfigured && (
+          <OwnerPinForm signIn={signInOwner.bind(null, offerId)} />
+        )}
+      </div>
+      {isSignedIn && <OwnerReport />}
     </section>
   );
 }
