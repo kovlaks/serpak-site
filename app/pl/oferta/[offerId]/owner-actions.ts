@@ -9,10 +9,12 @@ import {
   ownerCookieOptions,
   ownerSessionCookie,
 } from "../../../../lib/owner-access";
-import { findPublicProperty } from "../../../../lib/properties";
+import { getActiveProperty } from "../../../../lib/property-catalog";
+import { canonicalOfferIdFromRoute } from "../../../../lib/property-catalog-schema";
 
 export async function signInOwner(offerId: string, _previousError: string | null, formData: FormData) {
-  const config = findPublicProperty(offerId) && getOwnerAccessConfig(offerId);
+  const property = await getActiveProperty(offerId);
+  const config = property && getOwnerAccessConfig(offerId);
   if (!config) return "Raport właściciela jest obecnie niedostępny.";
 
   const pin = formData.get("pin");
@@ -32,6 +34,6 @@ export async function signInOwner(offerId: string, _previousError: string | null
 }
 
 export async function signOutOwner(offerId: string) {
-  if (!findPublicProperty(offerId)) return;
+  if (!canonicalOfferIdFromRoute(offerId)) return;
   cookies().set(ownerSessionCookie, "", { ...ownerCookieOptions(offerId), maxAge: 0 });
 }

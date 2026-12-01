@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "codex/property-05-owner-pin-security": false
+      "codex/property-05-owner-pin-security": false,
+      "codex/property-06a-dynamic-catalog": false
     }
   }
 }

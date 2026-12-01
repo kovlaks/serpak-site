@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { findPublicProperty, getPublicPropertyIds } from "../../../../lib/properties";
+import { getActiveProperty } from "../../../../lib/property-catalog";
 import OwnerArea from "./OwnerArea";
 import PropertyWalkthrough from "./PropertyWalkthrough";
 import styles from "./property.module.css";
@@ -8,19 +8,15 @@ import styles from "./property.module.css";
 type PageProps = { params: { offerId: string } };
 
 export const dynamic = "force-dynamic";
-export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return getPublicPropertyIds().map((offerId) => ({ offerId }));
-}
-
-export function generateMetadata({ params }: PageProps): Metadata {
-  const property = findPublicProperty(params.offerId);
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const property = await getActiveProperty(params.offerId);
   if (!property) notFound();
 
   const { streetAddress, city } = property.location;
   const title = `${streetAddress}, ${city} | SERPAKOWSKI`;
-  const description = `Oferta ${property.offerNumber}. ${streetAddress}, ${city}. Spacer wideo i kontakt z agencją.`;
+  const details = property.media.youtubeVideoId ? "Spacer wideo i kontakt z agencją." : "Kontakt z agencją.";
+  const description = `Oferta ${property.offerNumber}. ${streetAddress}, ${city}. ${details}`;
   const path = `/pl/oferta/${params.offerId}`;
 
   return {
@@ -41,12 +37,12 @@ export function generateMetadata({ params }: PageProps): Metadata {
 
 const pending = "Dane w przygotowaniu.";
 
-export default function PropertyPage({ params }: PageProps) {
-  const property = findPublicProperty(params.offerId);
+export default async function PropertyPage({ params }: PageProps) {
+  const property = await getActiveProperty(params.offerId);
   if (!property) notFound();
 
   const { offerNumber, location, media, rent, features, description } = property;
-  const [mainPhoto, ...galleryPhotos] = media.photos ?? [];
+  const [mainPhoto, ...galleryPhotos] = media.photos;
 
   return (
     <div className={styles.page}>
@@ -71,13 +67,15 @@ export default function PropertyPage({ params }: PageProps) {
                 <dd>{location.city}, {location.country}</dd>
               </dl>
             </div>
-            <a className={styles.videoShortcut} href="#spacer-wideo">Zobacz spacer wideo</a>
+            {media.youtubeVideoId && (
+              <a className={styles.videoShortcut} href="#spacer-wideo">Zobacz spacer wideo</a>
+            )}
           </div>
 
           <section aria-label="Zdjęcia nieruchomości">
             <div className={styles.gallery}>
               {mainPhoto ? (
-                <img className={styles.mainPhoto} src={mainPhoto.url} alt={mainPhoto.alt} />
+                <img className={styles.mainPhoto} src={mainPhoto.url} alt={mainPhoto.alt} referrerPolicy="no-referrer" />
               ) : (
                 <div className={`${styles.placeholder} ${styles.mainPhoto}`}>
                   <div className={styles.placeholderLabel}>
@@ -91,7 +89,7 @@ export default function PropertyPage({ params }: PageProps) {
                 <ul className={styles.gallerySide}>
                   {galleryPhotos.map((photo) => (
                     <li key={photo.url}>
-                      <img src={photo.url} alt={photo.alt} loading="lazy" />
+                      <img src={photo.url} alt={photo.alt} loading="lazy" referrerPolicy="no-referrer" />
                     </li>
                   ))}
                 </ul>
@@ -111,7 +109,7 @@ export default function PropertyPage({ params }: PageProps) {
               <h2 id="informacje">Informacje o nieruchomości</h2>
               <dl className={styles.facts}>
                 <div><dt>Czynsz</dt><dd>{rent ?? pending}</dd></div>
-                {features?.map(({ label, value }) => (
+                {features.map(({ label, value }) => (
                   <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
                 ))}
               </dl>
@@ -124,13 +122,15 @@ export default function PropertyPage({ params }: PageProps) {
 
           <section className={`${styles.card} ${styles.video}`} id="spacer-wideo" aria-labelledby="video-title">
             <h2 id="video-title">Spacer wideo</h2>
-            <PropertyWalkthrough youtubeVideoId={media.youtubeVideoId} />
+            {media.youtubeVideoId
+              ? <PropertyWalkthrough youtubeVideoId={media.youtubeVideoId} />
+              : <p>Spacer wideo w przygotowaniu.</p>}
           </section>
 
           <section className={`${styles.card} ${styles.plan}`} aria-labelledby="rzut">
             <h2 id="rzut">Rzut 2D</h2>
             {media.floorPlan ? (
-              <img src={media.floorPlan.url} alt={media.floorPlan.alt} loading="lazy" />
+              <img src={media.floorPlan.url} alt={media.floorPlan.alt} loading="lazy" referrerPolicy="no-referrer" />
             ) : (
               <div className={`${styles.placeholder} ${styles.planPlaceholder}`}>
                 <div className={styles.placeholderLabel}>
