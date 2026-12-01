@@ -32,6 +32,15 @@ export function getOwnerAccessConfig(offerId: string) {
   return { pin, signingKey: Buffer.from(sessionSecret, "hex") };
 }
 
+export function getOwnerDriveFolderUrl(offerId: string) {
+  const url = process.env[`OWNER_DRIVE_FOLDER_${offerId.replace("-", "_")}`]?.trim();
+  if (!url || /[^\x21-\x7e]|["<>\\^`{|}]|%(?![0-9a-f]{2})/i.test(url)) return undefined;
+
+  // Match folder links directly so malformed inputs cannot normalize into a valid path.
+  const folderUrl = /^https:\/\/drive\.google\.com\/drive\/(?:u\/[0-9]+\/)?folders\/[A-Za-z0-9_-]+\/?(?:[?#].*)?$/;
+  return folderUrl.test(url) ? url : undefined;
+}
+
 type OwnerAccessConfig = NonNullable<ReturnType<typeof getOwnerAccessConfig>>;
 
 function matchesOwnerPin(pin: string, config: OwnerAccessConfig) {
