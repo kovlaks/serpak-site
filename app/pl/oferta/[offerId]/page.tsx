@@ -1,0 +1,157 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { findPublicProperty, getPublicPropertyIds } from "../../../../lib/properties";
+import OwnerArea from "./OwnerArea";
+import PropertyWalkthrough from "./PropertyWalkthrough";
+import styles from "./property.module.css";
+
+type PageProps = { params: { offerId: string } };
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return getPublicPropertyIds().map((offerId) => ({ offerId }));
+}
+
+export function generateMetadata({ params }: PageProps): Metadata {
+  const property = findPublicProperty(params.offerId);
+  if (!property) notFound();
+
+  const { streetAddress, city } = property.location;
+  const title = `${streetAddress}, ${city} | SERPAKOWSKI`;
+  const description = `Oferta ${property.offerNumber}. ${streetAddress}, ${city}. Spacer wideo i kontakt z agencją.`;
+  const path = `/pl/oferta/${params.offerId}`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title,
+      description,
+      url: path,
+      type: "website",
+      locale: "pl_PL",
+      siteName: "SERPAKOWSKI Nieruchomości",
+    },
+    robots: { index: false, follow: false },
+  };
+}
+
+const pending = "Dane w przygotowaniu.";
+
+export default function PropertyPage({ params }: PageProps) {
+  const property = findPublicProperty(params.offerId);
+  if (!property) notFound();
+
+  const { offerNumber, location, media, rent, features, description } = property;
+  const [mainPhoto, ...galleryPhotos] = media.photos ?? [];
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.masthead}>
+        <div className={`${styles.container} ${styles.mastheadInner}`}>
+          <a className={styles.brand} href="/pl">
+            <img src="/logo.png" alt="" width={42} height={42} />
+            <span>SERPAKOWSKI <small>Nieruchomości</small></span>
+          </a>
+          <a className={styles.mastheadLink} href="#kontakt">Kontakt</a>
+        </div>
+      </header>
+
+      <main className={styles.container}>
+        <section className={styles.hero} aria-labelledby="property-title">
+          <div className={styles.heroText}>
+            <div>
+              <p className={styles.offerNumber}>Oferta <span>{offerNumber}</span></p>
+              <h1 id="property-title">{location.streetAddress}</h1>
+              <dl className={styles.location}>
+                <dt>Lokalizacja</dt>
+                <dd>{location.city}, {location.country}</dd>
+              </dl>
+            </div>
+            <a className={styles.videoShortcut} href="#spacer-wideo">Zobacz spacer wideo</a>
+          </div>
+
+          <section aria-label="Zdjęcia nieruchomości">
+            <div className={styles.gallery}>
+              {mainPhoto ? (
+                <img className={styles.mainPhoto} src={mainPhoto.url} alt={mainPhoto.alt} />
+              ) : (
+                <div className={`${styles.placeholder} ${styles.mainPhoto}`}>
+                  <div className={styles.placeholderLabel}>
+                    <span className={styles.photoIcon} aria-hidden="true" />
+                    <p>Zdjęcia nieruchomości</p>
+                    <small>Zdjęcia w przygotowaniu</small>
+                  </div>
+                </div>
+              )}
+              {galleryPhotos.length > 0 ? (
+                <ul className={styles.gallerySide}>
+                  {galleryPhotos.map((photo) => (
+                    <li key={photo.url}>
+                      <img src={photo.url} alt={photo.alt} loading="lazy" />
+                    </li>
+                  ))}
+                </ul>
+              ) : !mainPhoto && (
+                <div className={styles.gallerySide} aria-hidden="true">
+                  <div className={styles.placeholder}><span className={styles.photoIcon} /></div>
+                  <div className={styles.placeholder}><span className={styles.photoIcon} /></div>
+                </div>
+              )}
+            </div>
+          </section>
+        </section>
+
+        <div className={styles.detailsGrid}>
+          <div className={`${styles.card} ${styles.details}`}>
+            <section aria-labelledby="informacje">
+              <h2 id="informacje">Informacje o nieruchomości</h2>
+              <dl className={styles.facts}>
+                <div><dt>Czynsz</dt><dd>{rent ?? pending}</dd></div>
+                {features?.map(({ label, value }) => (
+                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                ))}
+              </dl>
+            </section>
+            <section aria-labelledby="opis">
+              <h2 id="opis">Opis nieruchomości</h2>
+              <p>{description ?? pending}</p>
+            </section>
+          </div>
+
+          <section className={`${styles.card} ${styles.video}`} id="spacer-wideo" aria-labelledby="video-title">
+            <h2 id="video-title">Spacer wideo</h2>
+            <PropertyWalkthrough youtubeVideoId={media.youtubeVideoId} />
+          </section>
+
+          <section className={`${styles.card} ${styles.plan}`} aria-labelledby="rzut">
+            <h2 id="rzut">Rzut 2D</h2>
+            {media.floorPlan ? (
+              <img src={media.floorPlan.url} alt={media.floorPlan.alt} loading="lazy" />
+            ) : (
+              <div className={`${styles.placeholder} ${styles.planPlaceholder}`}>
+                <div className={styles.placeholderLabel}>
+                  <span className={styles.planIcon} aria-hidden="true" />
+                  <p>Rzut w przygotowaniu</p>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section className={`${styles.card} ${styles.contact}`} id="kontakt" aria-labelledby="contact-title">
+            <h2 id="contact-title">Kontakt z agencją</h2>
+            <p>Zapytaj o ofertę <strong>{offerNumber}</strong>.</p>
+            <address className={styles.contactLinks}>
+              <a href="tel:+48453053969">+48 453 053 969</a>
+              <a href="mailto:kontakt@serpakowski.pl">kontakt@serpakowski.pl</a>
+            </address>
+          </section>
+        </div>
+
+        <OwnerArea />
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,235 @@
+.ownerArea {
+  --owner-ink: #0c2d3a;
+  --owner-muted: #4a5b60;
+  --owner-accent: #234a56;
+  --owner-line: #e1dcd3;
+  display: grid;
+  gap: 1rem;
+  color: var(--owner-ink);
+  scroll-margin-top: 5rem;
+}
+
+.access {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  color: #fffaf5;
+  background: var(--owner-ink);
+  border-radius: 0.75rem;
+}
+
+.access h2,
+.reportHeader h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.access p {
+  max-width: 32rem;
+  margin-top: 0.65rem;
+  color: #e5eeed;
+}
+
+.pin {
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pin legend {
+  margin-bottom: 0.55rem;
+  color: #ead4a6;
+  font-size: 0.875rem;
+}
+
+.digits {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.digits input {
+  width: clamp(1.75rem, 8vw, 2.6rem);
+  height: 2.8rem;
+  padding: 0;
+  color: #ead4a6;
+  background: #183c48;
+  border: 1px solid #6c8186;
+  border-radius: 0.3rem;
+  opacity: 1;
+  text-align: center;
+}
+
+.digits input::placeholder {
+  color: #ead4a6;
+  opacity: 1;
+}
+
+.demo {
+  background: #fffdfa;
+  border: 1px solid var(--owner-line);
+  border-radius: 0.75rem;
+}
+
+.demo summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.1rem clamp(1rem, 4vw, 2rem);
+  color: var(--owner-accent);
+  font-weight: 650;
+  list-style: none;
+  cursor: pointer;
+  border-radius: inherit;
+}
+
+.demo summary::-webkit-details-marker {
+  display: none;
+}
+
+.demo summary::after {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  flex-shrink: 0;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.demo[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.demo summary:hover {
+  background: #f7f1e7;
+}
+
+.demo summary:focus-visible {
+  outline: 2px solid var(--owner-accent);
+  outline-offset: 3px;
+}
+
+.report {
+  display: grid;
+  gap: 1.75rem;
+  padding: clamp(1rem, 4vw, 2rem);
+  border-top: 1px solid var(--owner-line);
+}
+
+.reportHeader h3 {
+  font-size: clamp(1.4rem, 3vw, 1.85rem);
+}
+
+.reportHeader p {
+  max-width: 62ch;
+  margin-top: 0.5rem;
+  color: var(--owner-muted);
+}
+
+.report h4 {
+  margin-bottom: 0.75rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.statistics,
+.documents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.6rem;
+}
+
+.statistics > div,
+.documents li {
+  padding: 0.9rem;
+  background: #f6f2eb;
+  border-radius: 0.38rem;
+}
+
+.statistics > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 0.2rem;
+}
+
+.statistics dt {
+  color: var(--owner-muted);
+  font-size: 0.875rem;
+}
+
+.statistics dd {
+  color: var(--owner-accent);
+  font-size: 1.7rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.reportColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.viewings li,
+.stages li {
+  border-bottom: 1px solid var(--owner-line);
+}
+
+.viewings li {
+  padding: 0.65rem 0;
+}
+
+.viewingHeader,
+.stages li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+.viewingHeader time {
+  font-weight: 650;
+}
+
+.viewings p {
+  margin-top: 0.3rem;
+  color: var(--owner-muted);
+}
+
+.stages li {
+  justify-content: space-between;
+  padding: 0.5rem 0;
+}
+
+.status {
+  color: var(--owner-muted);
+  font-size: 0.875rem;
+}
+
+.viewingHeader .status,
+.stages [data-state="current"] .status {
+  padding: 0.12rem 0.45rem;
+  color: var(--owner-accent);
+  font-weight: 600;
+  background: #edf2f2;
+  border-radius: 0.25rem;
+}
+
+.stages [data-state="current"] .status {
+  color: #69460d;
+  background: #f7edd6;
+}
+
+@media (max-width: 42rem) {
+  .reportColumns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
