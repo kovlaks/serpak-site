@@ -83,11 +83,13 @@
 
 .report {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.75rem;
   padding: clamp(1rem, 4vw, 2rem);
   background: #fffdfa;
   border: 1px solid var(--owner-line);
   border-radius: 0.75rem;
+  overflow-wrap: anywhere;
 }
 
 .reportHeader h3 {
@@ -106,7 +108,9 @@
   font-weight: 700;
 }
 
-.documentNotice {
+.documentNotice,
+.empty,
+.statisticsNote {
   color: var(--owner-muted);
 }
 
@@ -124,14 +128,8 @@
 
 .statistics {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
   gap: 0.6rem;
-}
-
-.statistics > div {
-  padding: 0.9rem;
-  background: #f6f2eb;
-  border-radius: 0.38rem;
 }
 
 .statistics > div {
@@ -139,6 +137,9 @@
   flex-direction: column-reverse;
   justify-content: flex-end;
   gap: 0.2rem;
+  padding: clamp(0.65rem, 2vw, 0.9rem);
+  background: #f6f2eb;
+  border-radius: 0.38rem;
 }
 
 .statistics dt {
@@ -148,10 +149,21 @@
 
 .statistics dd {
   color: var(--owner-accent);
-  font-size: 1.7rem;
+  font-size: clamp(1.45rem, 3vw, 1.7rem);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
+}
+
+.statistics .metricMissing {
+  min-height: 1.75rem;
+  color: var(--owner-muted);
+  font-size: 0.875rem;
+}
+
+.statisticsNote {
+  margin-top: 0.65rem;
+  font-size: 0.875rem;
 }
 
 .reportColumns {
@@ -160,35 +172,32 @@
   gap: 1.5rem;
 }
 
-.viewings li,
+.entries li,
 .stages li {
+  padding-block: 0.65rem;
   border-bottom: 1px solid var(--owner-line);
 }
 
-.viewings li {
-  padding: 0.65rem 0;
-}
-
 .viewingHeader,
-.stages li {
+.stageHeader {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 0.75rem;
 }
 
-.viewingHeader time {
+.entries time {
   font-weight: 650;
 }
 
-.viewings p {
+.entryText {
   margin-top: 0.3rem;
   color: var(--owner-muted);
+  white-space: pre-line;
 }
 
-.stages li {
+.stageHeader {
   justify-content: space-between;
-  padding: 0.5rem 0;
 }
 
 .status {
