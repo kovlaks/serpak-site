@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import {
   getOwnerAccessConfig,
+  getOwnerDriveFolderUrl,
   hasOwnerSession,
   ownerSessionCookie,
 } from "../../../../lib/owner-access";
@@ -44,22 +45,16 @@ const demoReport = {
     { label: "Podpisanie umowy", state: "pending", status: "Przed rozpoczęciem" },
     { label: "Przekazanie nieruchomości", state: "pending", status: "Przed rozpoczęciem" },
   ],
-  documents: [
-    "Umowa pośrednictwa",
-    "Umowa najmu",
-    "Protokół zdawczo-odbiorczy",
-    "Faktury i rozliczenia",
-  ],
 };
 
-function OwnerReport() {
+function OwnerReport({ driveFolderUrl }: { driveFolderUrl: string | undefined }) {
   return (
     <div className={styles.report}>
       <header className={styles.reportHeader}>
         <h3>Raport demonstracyjny</h3>
         <p>
-          Wszystkie liczby, daty, opinie, statusy i pozycje dokumentów w raporcie są
-          fikcyjnymi danymi demonstracyjnymi.
+          Wszystkie liczby, daty, opinie i statusy w raporcie są fikcyjnymi danymi
+          demonstracyjnymi.
         </p>
       </header>
 
@@ -104,17 +99,20 @@ function OwnerReport() {
         </section>
       </div>
 
-      <section aria-labelledby="owner-demo-documents">
-        <h4 id="owner-demo-documents">Dokumenty</h4>
-        <p className={styles.documentNotice}>
-          Dostęp do przyszłych dokumentów w Google Drive będzie przyznawany osobno
-          na adres e-mail właściciela.
-        </p>
-        <ul className={styles.documents} role="list">
-          {demoReport.documents.map((document) => (
-            <li key={document}>{document}</li>
-          ))}
-        </ul>
+      <section aria-labelledby="owner-documents">
+        <h4 id="owner-documents">Dokumenty</h4>
+        {driveFolderUrl ? (
+          <>
+            <p className={styles.documentNotice}>
+              Google Drive osobno sprawdzi, czy adres e-mail Twojego konta Google ma dostęp do folderu.
+            </p>
+            <a className={`${styles.button} ${styles.documentLink}`} href={driveFolderUrl} target="_blank" rel="noopener noreferrer">
+              Otwórz dokumenty w Google Drive
+            </a>
+          </>
+        ) : (
+          <p className={styles.documentNotice}>Dokumenty nie zostały jeszcze udostępnione.</p>
+        )}
       </section>
     </div>
   );
@@ -145,7 +143,7 @@ export default function OwnerArea({ offerId }: { offerId: string }) {
           <OwnerPinForm signIn={signInOwner.bind(null, offerId)} />
         )}
       </div>
-      {isSignedIn && <OwnerReport />}
+      {isSignedIn && <OwnerReport driveFolderUrl={getOwnerDriveFolderUrl(offerId)} />}
     </section>
   );
 }

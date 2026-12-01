@@ -107,19 +107,28 @@
 }
 
 .documentNotice {
-  margin-bottom: 0.75rem;
   color: var(--owner-muted);
 }
 
-.statistics,
-.documents {
+.documentLink {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.documentLink:focus-visible {
+  outline-color: var(--owner-ink);
+}
+
+.statistics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 0.6rem;
 }
 
-.statistics > div,
-.documents li {
+.statistics > div {
   padding: 0.9rem;
   background: #f6f2eb;
   border-radius: 0.38rem;
