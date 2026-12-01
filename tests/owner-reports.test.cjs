@@ -19,6 +19,11 @@ const oauthUrl = "https://oauth2.googleapis.com/token";
 const sheetId = "fictional-Sheets_id-for-tests";
 const sheetUrl = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGet`;
 const ranges = ["Statistics!A1:H", "Viewings!A1:E", "Progress!A1:E", "Updates!A1:D"];
+const redisUrl = "https://fictional.upstash.io";
+const redisEnv = {
+  UPSTASH_REDIS_REST_URL: redisUrl,
+  UPSTASH_REDIS_REST_TOKEN: "test-redis-token",
+};
 
 function workbook() {
   return {
@@ -40,6 +45,8 @@ function configure(t, overwrites = {}) {
     OWNER_REPORTS_MODE: undefined,
     OWNER_REPORTS_SHEET_ID: undefined,
     OWNER_REPORTS_GOOGLE_CREDENTIALS: undefined,
+    UPSTASH_REDIS_REST_URL: undefined,
+    UPSTASH_REDIS_REST_TOKEN: undefined,
     ...overwrites,
   };
   const previous = Object.entries(env).map(([name]) => [name, process.env[name]]);
@@ -55,10 +62,10 @@ function configure(t, overwrites = {}) {
   });
 }
 
-function session(route = routeOffer) {
+function session(route = routeOffer, scope = "demo") {
   const config = getOwnerAccessConfig(route);
   assert.ok(config);
-  return createOwnerSession(route, config).value;
+  return createOwnerSession(route, config, scope).value;
 }
 
 let testCredentials;
@@ -77,6 +84,7 @@ function sheetEnv() {
     });
   }
   return {
+    ...redisEnv,
     OWNER_REPORTS_MODE: "sheet",
     OWNER_REPORTS_SHEET_ID: sheetId,
     OWNER_REPORTS_GOOGLE_CREDENTIALS: testCredentials,
@@ -94,16 +102,32 @@ function batch(tabs) {
   };
 }
 
-function blockGoogle(t) {
-  return t.mock.method(globalThis, "fetch", async () => {
-    throw new Error("An unexpected Google request was blocked by the test");
-  });
+function isRedis(input) {
+  return new URL(input).origin === redisUrl;
 }
 
-function mockGoogle(t, tabs) {
+function respondToRedisProbe(options) {
+  assert.equal(options.cache, "no-store");
+  assert.equal(options.method, "POST");
+  assert.equal(new Headers(options.headers).get("authorization"), `Bearer ${redisEnv.UPSTASH_REDIS_REST_TOKEN}`);
+  const [command, , keyCount, , mode] = JSON.parse(options.body);
+  assert.equal(command, "EVAL");
+  assert.equal(Number(keyCount), 1);
+  assert.equal(mode, "probe");
+  return Response.json({ result: 1 });
+}
+
+function unexpectedFetch() {
+  throw new Error("An unexpected upstream request was blocked by the test");
+}
+
+function mockGoogle(t, tabs, spreadsheetResponse = () => Response.json(batch(tabs))) {
   return t.mock.method(globalThis, "fetch", async (input, options) => {
+    if (isRedis(input)) return respondToRedisProbe(options);
+
     const url = new URL(input);
     assert.equal(options.cache, "no-store");
+    assert.equal(options.redirect, "error");
     if (url.href === oauthUrl) {
       assert.equal(options.method, "POST");
       const assertion = new URLSearchParams(options.body).get("assertion");
@@ -117,7 +141,7 @@ function mockGoogle(t, tabs) {
     assert.deepEqual(url.searchParams.getAll("ranges").map((range) => range.replaceAll("'", "")), ranges);
     assert.equal(url.searchParams.get("valueRenderOption"), "UNFORMATTED_VALUE");
     assert.equal(new Headers(options.headers).get("authorization"), "Bearer test-token");
-    return Response.json(batch(tabs));
+    return spreadsheetResponse();
   });
 }
 
@@ -223,7 +247,7 @@ test("limits long text and the number of records while retaining recent dates", 
 
 test("defaults to demo for an authenticated owner without Google configuration", async (t) => {
   configure(t);
-  const fetch = blockGoogle(t);
+  const fetch = t.mock.method(globalThis, "fetch", unexpectedFetch);
   const report = await loadOwnerReport(routeOffer, session());
   assert.equal(report.kind, "demo");
   assert.equal(typeof report.data.statistics.olxViews, "number");
@@ -231,10 +255,10 @@ test("defaults to demo for an authenticated owner without Google configuration",
   assert.equal(fetch.mock.callCount(), 0);
 });
 
-test("does not contact Google without a valid PIN session for the requested property", async (t) => {
+test("does not contact Redis or Google without a valid PIN session for the requested property", async (t) => {
   configure(t, sheetEnv());
-  const fetch = blockGoogle(t);
-  for (const token of [undefined, "invalid", session(otherRouteOffer)]) {
+  const fetch = t.mock.method(globalThis, "fetch", unexpectedFetch);
+  for (const token of [undefined, "invalid", session(otherRouteOffer, "sheet")]) {
     assert.deepEqual(await loadOwnerReport(routeOffer, token), { kind: "unauthenticated" });
   }
   assert.deepEqual(await loadOwnerReport(offer, session()), { kind: "unauthenticated" });
@@ -242,13 +266,22 @@ test("does not contact Google without a valid PIN session for the requested prop
   assert.equal(fetch.mock.callCount(), 0);
 });
 
-test("loads fresh sheet reads with read-only scope and excludes other properties", async (t) => {
-  configure(t, sheetEnv());
+test("demo sessions cannot authorize confidential reporting after sheet mode is activated", async (t) => {
+  configure(t, { ...sheetEnv(), NODE_ENV: "production" });
+  const fetch = t.mock.method(globalThis, "fetch", unexpectedFetch);
+  const demoToken = session();
+  assert.deepEqual(await loadOwnerReport(routeOffer, demoToken), { kind: "unavailable" });
+  assert.deepEqual(await loadOwnerReport(routeOffer, `sheet.${demoToken}`), { kind: "unauthenticated" });
+  assert.equal(fetch.mock.callCount(), 0);
+});
+
+test("production probes Redis before each fresh Sheets read and excludes other properties", async (t) => {
+  configure(t, { ...sheetEnv(), NODE_ENV: "production" });
   const tabs = workbook();
   tabs.Statistics.push([offer, 415, "", 0], [otherOffer, 999, 999, 999]);
   tabs.Updates.push([otherOffer, "2026-12-01", "Private data for another property"]);
   const fetch = mockGoogle(t, tabs);
-  const token = session();
+  const token = session(routeOffer, "sheet");
 
   const first = await loadOwnerReport(routeOffer, token);
   assert.equal(first.kind, "sheet");
@@ -262,8 +295,10 @@ test("loads fresh sheet reads with read-only scope and excludes other properties
   const second = await loadOwnerReport(routeOffer, token);
   assert.equal(second.kind, "sheet");
   assert.equal(second.data.statistics.olxViews, 416);
-  const sheetReads = fetch.mock.calls.filter(({ arguments: [url] }) => String(url).startsWith(sheetUrl));
-  assert.equal(sheetReads.length, 2);
+  assert.deepEqual(
+    fetch.mock.calls.map(({ arguments: [url] }) => isRedis(url) ? redisUrl : String(url).split("?")[0]),
+    [redisUrl, oauthUrl, sheetUrl, redisUrl, oauthUrl, sheetUrl],
+  );
 });
 
 test("an empty sheet report contains no demo dates, metrics, or activity", async (t) => {
@@ -271,37 +306,41 @@ test("an empty sheet report contains no demo dates, metrics, or activity", async
   const tabs = workbook();
   tabs.Statistics.push([otherOffer, 62]);
   mockGoogle(t, tabs);
-  assert.deepEqual(await loadOwnerReport(routeOffer, session()), {
+  assert.deepEqual(await loadOwnerReport(routeOffer, session(routeOffer, "sheet")), {
     kind: "sheet",
     data: { statistics: null, viewings: [], progress: [], updates: [] },
   });
 });
 
-test("missing or malformed credentials yield an unavailable report without fetching or falling back", async (t) => {
-  configure(t, { OWNER_REPORTS_MODE: "sheet", OWNER_REPORTS_SHEET_ID: sheetId });
-  const fetch = blockGoogle(t);
-  const token = session();
+test("missing or malformed credentials yield an unavailable report without contacting Google", async (t) => {
+  configure(t, { ...redisEnv, OWNER_REPORTS_MODE: "sheet", OWNER_REPORTS_SHEET_ID: sheetId });
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) =>
+    isRedis(url) ? respondToRedisProbe(options) : unexpectedFetch());
+  const token = session(routeOffer, "sheet");
   assert.deepEqual(await loadOwnerReport(routeOffer, token), { kind: "unavailable" });
   process.env.OWNER_REPORTS_GOOGLE_CREDENTIALS = "{invalid";
   assert.deepEqual(await loadOwnerReport(routeOffer, token), { kind: "unavailable" });
   delete process.env.OWNER_REPORTS_SHEET_ID;
   process.env.OWNER_REPORTS_GOOGLE_CREDENTIALS = sheetEnv().OWNER_REPORTS_GOOGLE_CREDENTIALS;
   assert.deepEqual(await loadOwnerReport(routeOffer, token), { kind: "unavailable" });
-  assert.equal(fetch.mock.callCount(), 0);
+  assert.ok(fetch.mock.calls.every(({ arguments: [url] }) => isRedis(url)));
 });
 
 test("Google failures yield a neutral unavailable result with no demo data or private errors", async (t) => {
   configure(t, sheetEnv());
-  const fetch = t.mock.method(globalThis, "fetch", async () => {
+  const token = session(routeOffer, "sheet");
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (isRedis(url)) return respondToRedisProbe(options);
     throw new Error("Private Google request diagnostics");
   });
-  const token = session();
   assert.deepEqual(await loadOwnerReport(routeOffer, token), { kind: "unavailable" });
-  assert.equal(fetch.mock.callCount(), 1);
+  assert.equal(fetch.mock.callCount(), 2);
 
-  fetch.mock.mockImplementation(async (url) => String(url) === oauthUrl
-    ? Response.json({ access_token: "test-token", token_type: "Bearer", expires_in: 3600 })
-    : new Response("Private Google API details", { status: 403 }));
+  fetch.mock.mockImplementation(async (url, options) => {
+    if (isRedis(url)) return respondToRedisProbe(options);
+    if (String(url) === oauthUrl) return Response.json({ access_token: "test-token" });
+    return new Response("Private Google API details", { status: 403 });
+  });
   assert.deepEqual(await loadOwnerReport(routeOffer, token), { kind: "unavailable" });
 });
 
@@ -310,14 +349,37 @@ test("sheet mode never falls back to demo for a malformed sheet", async (t) => {
   const tabs = workbook();
   tabs.Statistics[0].pop();
   mockGoogle(t, tabs);
-  assert.deepEqual(await loadOwnerReport(routeOffer, session()), { kind: "unavailable" });
+  assert.deepEqual(await loadOwnerReport(routeOffer, session(routeOffer, "sheet")), { kind: "unavailable" });
 });
 
-test("production does not fetch sheet reports before persistent PIN protection is available", async (t) => {
-  configure(t, { ...sheetEnv(), NODE_ENV: "production" });
-  const fetch = blockGoogle(t);
-  assert.deepEqual(await loadOwnerReport(routeOffer, session()), { kind: "unavailable" });
+test("rejects mismatched or malformed Google Sheets API ranges", async (t) => {
+  configure(t, sheetEnv());
+  const tabs = workbook();
+  const apiData = batch(tabs);
+  mockGoogle(t, tabs, () => Response.json(apiData));
+  const token = session(routeOffer, "sheet");
+
+  apiData.valueRanges[0].range = "Unexpected!A1:H1000";
+  assert.deepEqual(await loadOwnerReport(routeOffer, token), { kind: "unavailable" });
+  apiData.valueRanges[0].range = "Statistics!A1:H1000";
+  apiData.valueRanges[0].majorDimension = "COLUMNS";
+  assert.deepEqual(await loadOwnerReport(routeOffer, token), { kind: "unavailable" });
+});
+
+test("production never contacts Google when Redis is missing or unavailable", async (t) => {
+  configure(t, { ...sheetEnv(), NODE_ENV: "production", UPSTASH_REDIS_REST_TOKEN: undefined });
+  const fetch = t.mock.method(globalThis, "fetch", unexpectedFetch);
+  const token = session(routeOffer, "sheet");
+  assert.deepEqual(await loadOwnerReport(routeOffer, token), { kind: "unavailable" });
   assert.equal(fetch.mock.callCount(), 0);
+
+  process.env.UPSTASH_REDIS_REST_TOKEN = redisEnv.UPSTASH_REDIS_REST_TOKEN;
+  fetch.mock.mockImplementation(async (url) => {
+    assert.ok(isRedis(url));
+    return Response.json({ error: "Private Redis diagnostics" }, { status: 503 });
+  });
+  assert.deepEqual(await loadOwnerReport(routeOffer, token), { kind: "unavailable" });
+  assert.deepEqual(fetch.mock.calls.map(({ arguments: [url] }) => new URL(url).origin), [redisUrl]);
 });
 
 test("React renders untrusted spreadsheet text without creating HTML elements", () => {

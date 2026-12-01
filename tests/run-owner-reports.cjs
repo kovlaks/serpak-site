@@ -37,7 +37,7 @@ try {
     copyFileSync(require.resolve("next/dist/compiled/server-only/empty.js"), join(marker, "index.js"));
     writeFileSync(join(output, reportDirectory, "owner-area.module.css"), "module.exports = {};\n");
 
-    process.exitCode = run(["--test", "tests/owner-reports.test.cjs"], {
+    process.exitCode = run(["--test", "tests/owner-reports.test.cjs", "tests/owner-pin-protection.test.cjs"], {
       ...process.env,
       NODE_PATH: [join(root, "node_modules"), process.env.NODE_PATH].filter(Boolean).join(delimiter),
       OWNER_REPORT_TEST_OUTPUT_DIR: output,
