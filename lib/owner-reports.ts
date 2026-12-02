@@ -3,8 +3,8 @@ import "server-only";
 import { getOwnerSessionScope } from "./owner-access";
 import { isOwnerPinProtectionActive } from "./owner-pin-protection";
 import { readGoogleOwnerReport } from "./owner-report-google";
-import { isCanonicalOfferId, type OwnerReportData } from "./owner-report-schema";
-import { findPublicProperty } from "./properties";
+import type { OwnerReportData } from "./owner-report-schema";
+import { canonicalOfferIdFromRoute } from "./property-catalog-schema";
 
 export type OwnerReportResult =
   | { kind: "demo" | "sheet"; data: OwnerReportData }
@@ -49,9 +49,9 @@ const demoReport: OwnerReportData = {
 };
 
 export async function loadOwnerReport(routeOfferId: string, token: string | undefined): Promise<OwnerReportResult> {
-  const property = findPublicProperty(routeOfferId);
-  const scope = property && getOwnerSessionScope(routeOfferId, token);
-  if (!property || !isCanonicalOfferId(property.offerNumber) || !scope) return { kind: "unauthenticated" };
+  const offerId = canonicalOfferIdFromRoute(routeOfferId);
+  const scope = offerId && getOwnerSessionScope(routeOfferId, token);
+  if (!offerId || !scope) return { kind: "unauthenticated" };
 
   const mode = process.env.OWNER_REPORTS_MODE ?? "demo";
   if (mode === "demo") return { kind: "demo", data: demoReport };
@@ -61,7 +61,7 @@ export async function loadOwnerReport(routeOfferId: string, token: string | unde
   }
 
   try {
-    const data = await readGoogleOwnerReport(property.offerNumber);
+    const data = await readGoogleOwnerReport(offerId);
     return data ? { kind: "sheet", data } : { kind: "unavailable" };
   } catch {
     return { kind: "unavailable" };

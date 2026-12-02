@@ -39,7 +39,7 @@ function makeAssertion({ email, privateKey }: ReturnType<typeof readCredentials>
   return `${signedInput}.${sign("RSA-SHA256", Buffer.from(signedInput), privateKey).toString("base64url")}`;
 }
 
-export async function readGoogleOwnerReport(offerId: string) {
+export async function readGoogleSpreadsheetTabs(tabHeaders: Readonly<Record<string, readonly string[]>>) {
   const sheetId = process.env.OWNER_REPORTS_SHEET_ID;
   const credentials = process.env.OWNER_REPORTS_GOOGLE_CREDENTIALS;
   if (!sheetId || !/^[A-Za-z0-9_-]{1,256}$/.test(sheetId) || !credentials) return null;
@@ -64,10 +64,12 @@ export async function readGoogleOwnerReport(offerId: string) {
   const sheetUrl = new URL(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGet`);
   sheetUrl.searchParams.set("majorDimension", "ROWS");
   sheetUrl.searchParams.set("valueRenderOption", "UNFORMATTED_VALUE");
-  const tabs = Object.entries(ownerReportTabs).map(([name, headers]) => ({
+  const tabs = Object.entries(tabHeaders).map(([name, headers]) => ({
     name,
-    // Include one extra column so an adjacent accidental heading is visible to validation.
+    // Request an extra column to detect unintended adjacent headings. Google Sheets
+    // can clip the reported range when the grid has only the header columns.
     lastColumn: String.fromCharCode("A".charCodeAt(0) + headers.length),
+    finalHeaderColumn: String.fromCharCode("A".charCodeAt(0) + headers.length - 1),
   }));
   for (const { name, lastColumn } of tabs) {
     sheetUrl.searchParams.append("ranges", `${name}!A1:${lastColumn}`);
@@ -85,9 +87,9 @@ export async function readGoogleOwnerReport(offerId: string) {
 
   // Google returns the requested ranges in order. Confirm each range before parsing its rows.
   const rows: Record<string, unknown> = {};
-  for (const [index, { name, lastColumn }] of tabs.entries()) {
+  for (const [index, { name, lastColumn, finalHeaderColumn }] of tabs.entries()) {
     const result = valueRanges[index];
-    const returnedRange = new RegExp(`^(?:${name}|'${name}')!A1:${lastColumn}[0-9]*$`);
+    const returnedRange = new RegExp(`^(?:${name}|'${name}')!A1:(?:${lastColumn}|${finalHeaderColumn})[0-9]*$`);
     if (
       typeof result?.range !== "string" ||
       !returnedRange.test(result.range) ||
@@ -95,5 +97,10 @@ export async function readGoogleOwnerReport(offerId: string) {
     ) return null;
     rows[name] = result.values;
   }
-  return parseOwnerReport(rows, offerId);
+  return rows;
+}
+
+export async function readGoogleOwnerReport(offerId: string) {
+  const rows = await readGoogleSpreadsheetTabs(ownerReportTabs);
+  return rows ? parseOwnerReport(rows, offerId) : null;
 }

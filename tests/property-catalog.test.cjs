@@ -1,0 +1,251 @@
+const assert = require("node:assert/strict");
+const { join } = require("node:path");
+const { test } = require("node:test");
+const {
+  catalogWorkbook,
+  existingOffer,
+  existingVideo,
+  googleFetch,
+  newOffer,
+  oauthUrl,
+  ranges,
+  sheetBatch,
+  sheetsEnvironment,
+} = require("./property-catalog-fixtures.cjs");
+
+const output = process.env.OWNER_REPORT_TEST_OUTPUT_DIR;
+const catalogModule = join(output, "lib/property-catalog.js");
+const {
+  canonicalOfferIdFromRoute,
+  parsePropertyCatalog,
+} = require(join(output, "lib/property-catalog-schema.js"));
+const existingRoute = existingOffer.replace("/", "-");
+const newRoute = newOffer.replace("/", "-");
+
+function configure(t, overwrites = {}) {
+  const env = {
+    ...sheetsEnvironment(),
+    OWNER_REPORTS_MODE: undefined,
+    PROPERTY_MEDIA_HOSTS: undefined,
+    ...overwrites,
+  };
+  const previous = Object.entries(env).map(([name]) => [name, process.env[name]]);
+  for (const [name, value] of Object.entries(env)) {
+    if (value === undefined) delete process.env[name];
+    else process.env[name] = value;
+  }
+  delete require.cache[catalogModule];
+  t.after(() => {
+    for (const [name, value] of previous) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  });
+  return require(catalogModule).getActiveProperty;
+}
+
+test("catalog requires all three exact headers in their original order", () => {
+  for (const tab of ["Properties", "Media", "Features"]) {
+    const workbook = catalogWorkbook();
+    delete workbook[tab];
+    assert.equal(parsePropertyCatalog(workbook), null);
+    for (const alter of [
+      (header) => header.slice(0, -1),
+      (header) => [...header, "unexpected"],
+      (header) => [...header].reverse(),
+    ]) {
+      const workbook = catalogWorkbook();
+      workbook[tab][0] = alter(workbook[tab][0]);
+      assert.equal(parsePropertyCatalog(workbook), null);
+    }
+  }
+});
+
+test("catalog publishes valid active records and rejects conflicting or invalid offer IDs", () => {
+  const workbook = catalogWorkbook();
+  workbook.Properties.push(
+    ["08U/1226", "active", "Oferta i szkic", "Gdańsk", "Polska"],
+    ["08U/1226", "draft", "Oferta i szkic", "Gdańsk", "Polska"],
+    ["09U/1226", "active", "Inna wielkość liter", "Gdańsk", "Polska"],
+    [" 09u/1226 ", "active", "Inna wielkość liter", "Gdańsk", "Polska"],
+    ["10U/1226", "active", "", "Gdańsk", "Polska"],
+    ["11U-1226", "active", "Nieprawidłowy identyfikator", "Gdańsk", "Polska"],
+    ["12U/1226", "published", "Nieznany status", "Gdańsk", "Polska"],
+  );
+  const catalog = parsePropertyCatalog(workbook);
+  const existing = catalog.get(existingOffer);
+  assert.deepEqual(existing.location, {
+    streetAddress: "ul. Pieskowa Skała 15",
+    city: "Warszawa",
+    country: "Polska",
+  });
+  assert.equal(existing.media.youtubeVideoId, existingVideo);
+  assert.deepEqual(catalog.get(newOffer).features, [
+    { label: "Powierzchnia", value: "45 m²" },
+    { label: "Piętro", value: "2" },
+  ]);
+  assert.equal(catalog.get(newOffer).rent, "3 400 zł");
+  assert.equal(catalog.get(newOffer).description, "Fikcyjna oferta.");
+  assert.deepEqual([...catalog.keys()].sort(), [existingOffer, newOffer, "06U/1226", "07U/1226"].sort());
+  assert.equal(canonicalOfferIdFromRoute(newRoute), newOffer);
+  for (const invalid of [newOffer, "02u-1226", " 02U-1226", "02U-1226\n", "02U-12260", "02U%2F1226", ""]) {
+    assert.ok(!canonicalOfferIdFromRoute(invalid), invalid);
+  }
+});
+
+test("catalog drops malformed media and features, keeping ordered public media and partial offers", () => {
+  const workbook = catalogWorkbook();
+  const firstPhoto = "https://lh3.googleusercontent.com/d/test-first";
+  const nextPhoto = "https://lh3.googleusercontent.com/d/test-next";
+  const floorPlan = "https://lh3.googleusercontent.com/d/test-floorplan";
+  workbook.Media.push(
+    [newOffer, "photo", nextPhoto, "Drugie zdjęcie", 3],
+    [newOffer, "photo", firstPhoto, "Pierwsze zdjęcie", 1],
+    [newOffer, "floorplan", floorPlan, "Rzut mieszkania", 2],
+    [newOffer, "youtube", "https://www.youtube.com/watch?v=Xm7hcoBWiHQ", "", 4],
+    [newOffer, "photo", "javascript:alert(1)", "Niebezpieczne zdjęcie", 5],
+    [newOffer, "photo", "http://lh3.googleusercontent.com/d/insecure", "Niezabezpieczone zdjęcie", 6],
+    [newOffer, "photo", "https://lh3.googleusercontent.com.example/d/invalid", "Podszywający się host", 7],
+    [newOffer, "photo", "https://lh3.googleusercontent.com@cdn.example.com/d/invalid", "Dane logowania", 8],
+    [newOffer, "photo", "https://drive.google.com/drive/folders/private", "Nieprawidłowe źródło", 9],
+    [newOffer, "photo", "https://lh3.googleusercontent.com/d/no-alt-or-order", "", -1],
+    [newOffer, "photo", "https://lh3.googleusercontent.com/unvalidated-path", "Błędna ścieżka", 10],
+    [newOffer, "unknown", "https://lh3.googleusercontent.com/d/unknown", "Nieznany typ", 11],
+    ["02u/1226", "photo", "https://lh3.googleusercontent.com/d/wrong-offer", "Błędny identyfikator", 12],
+  );
+  workbook.Features.push(
+    [newOffer, "", "brakuje etykiety", 3],
+    [newOffer, "Brak wartości", "", 4],
+    [newOffer, "Błędna kolejność", "przykład", -1],
+    [existingOffer, "Cecha innej oferty", "wartość", 3],
+  );
+
+  const catalog = parsePropertyCatalog(workbook);
+  const property = catalog.get(newOffer);
+  assert.equal(property.media.youtubeVideoId, undefined);
+  assert.deepEqual(property.media.photos, [
+    { url: firstPhoto, alt: "Pierwsze zdjęcie" },
+    { url: nextPhoto, alt: "Drugie zdjęcie" },
+  ]);
+  assert.deepEqual(property.media.floorPlan, { url: floorPlan, alt: "Rzut mieszkania" });
+  assert.deepEqual(property.features.map(({ label }) => label), ["Powierzchnia", "Piętro"]);
+  const partial = catalog.get("06U/1226");
+  assert.deepEqual(partial.media.photos, []);
+  assert.equal(partial.media.floorPlan, undefined);
+  assert.equal(partial.media.youtubeVideoId, undefined);
+  assert.deepEqual(partial.features, []);
+});
+
+test("custom public media hosts must match exactly, and private Drive and Docs hosts are always excluded", (t) => {
+  configure(t, {
+    PROPERTY_MEDIA_HOSTS: " CDN.EXAMPLE.COM , *.other.example.com, docs.google.com, drive.google.com",
+  });
+  const catalog = catalogWorkbook();
+  const approved = "https://cdn.example.com/photo.webp?variant=large";
+  for (const [index, url] of [
+    approved,
+    "https://img.cdn.example.com/photo.webp",
+    "https://img.other.example.com/photo.webp",
+    "https://cdn.example.com:443/photo.webp",
+    "https://cdn.example.com/photo.webp#fragment",
+    "https://cdn.example.com/photo%ZZ.webp",
+    "https://drive.google.com/drive/folders/fictional-private-folder",
+    "https://docs.google.com/spreadsheets/d/fictional-private-workbook/edit",
+  ].entries()) {
+    catalog.Media.push([newOffer, "photo", url, "Zdjęcie", String(index)]);
+  }
+  assert.deepEqual(parsePropertyCatalog(catalog).get(newOffer).media.photos, [{ url: approved, alt: "Zdjęcie" }]);
+});
+
+test("catalog accepts Google responses clipped to the actual grid width", async (t) => {
+  const getActiveProperty = configure(t);
+  const catalog = catalogWorkbook();
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (String(url) === oauthUrl) return googleFetch(url, options, { catalog });
+    const data = sheetBatch(catalog, ranges.catalog);
+    for (const [index, lastColumn] of ["G", "E", "D"].entries()) {
+      data.valueRanges[index].range = `${["Properties", "Media", "Features"][index]}!A1:${lastColumn}500`;
+    }
+    return Response.json(data);
+  });
+  const property = await getActiveProperty(existingRoute);
+  assert.equal(property.offerNumber, existingOffer);
+  assert.equal(property.media.youtubeVideoId, existingVideo);
+  assert.equal(fetch.mock.callCount(), 2);
+});
+
+test("runtime shares one catalog batch and refreshes after 30 seconds", async (t) => {
+  const getActiveProperty = configure(t);
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const catalog = catalogWorkbook();
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => googleFetch(url, options, { catalog }));
+  for (const invalid of [newOffer, "02u-1226", "02U-1226\n"]) {
+    assert.equal(await getActiveProperty(invalid), null);
+  }
+  assert.equal(fetch.mock.callCount(), 0);
+
+  const [existing, added, missing] = await Promise.all([
+    getActiveProperty(existingRoute),
+    getActiveProperty(newRoute),
+    getActiveProperty("20U-1226"),
+  ]);
+  assert.equal(existing.media.youtubeVideoId, existingVideo);
+  assert.equal(added.offerNumber, newOffer);
+  assert.equal(missing, null);
+  assert.equal(fetch.mock.callCount(), 2);
+
+  catalog.Properties[2][1] = "archived";
+  catalog.Properties.push(["20U/1226", "active", "Nowy adres", "Gdańsk", "Polska"]);
+  now += 29_999;
+  assert.equal((await getActiveProperty(newRoute)).offerNumber, newOffer);
+  assert.equal(await getActiveProperty("20U-1226"), null);
+  assert.equal(fetch.mock.callCount(), 2);
+  now += 1;
+  assert.equal(await getActiveProperty(newRoute), null);
+  assert.equal((await getActiveProperty("20U-1226")).offerNumber, "20U/1226");
+  assert.equal(fetch.mock.callCount(), 4);
+});
+
+test("an expired catalog fails closed and retries after a five-second failure cache", async (t) => {
+  const getActiveProperty = configure(t, { OWNER_REPORTS_MODE: "sheet" });
+  const catalog = catalogWorkbook();
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => googleFetch(url, options, { catalog }));
+  assert.equal((await getActiveProperty(existingRoute)).offerNumber, existingOffer);
+  now += 30_000;
+
+  fetch.mock.mockImplementation(async (url, options) => {
+    if (String(url) === oauthUrl) return googleFetch(url, options, { catalog });
+    throw new Error("Confidential Google failure diagnostics");
+  });
+  assert.equal(await getActiveProperty(existingRoute), null);
+  now += 4_999;
+  assert.equal(await getActiveProperty(newRoute), null);
+  assert.equal(fetch.mock.callCount(), 4);
+
+  fetch.mock.mockImplementation(async (url, options) => googleFetch(url, options, { catalog }));
+  now += 1;
+  assert.equal((await getActiveProperty(existingRoute)).offerNumber, existingOffer);
+  assert.equal(fetch.mock.callCount(), 6);
+});
+
+test("mistyped Sheets ranges and missing service configuration produce no public properties", async (t) => {
+  let getActiveProperty = configure(t, { OWNER_REPORTS_GOOGLE_CREDENTIALS: undefined });
+  const catalog = catalogWorkbook();
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (String(url) === oauthUrl) return googleFetch(url, options, { catalog });
+    const response = sheetBatch(catalog, ranges.catalog);
+    response.valueRanges[2].range = "Confidential!A1:E1000";
+    return Response.json(response);
+  });
+  assert.equal(await getActiveProperty(existingRoute), null);
+  assert.equal(fetch.mock.callCount(), 0);
+
+  process.env.OWNER_REPORTS_GOOGLE_CREDENTIALS = sheetsEnvironment().OWNER_REPORTS_GOOGLE_CREDENTIALS;
+  delete require.cache[catalogModule];
+  getActiveProperty = require(catalogModule).getActiveProperty;
+  assert.equal(await getActiveProperty(existingRoute), null);
+  assert.equal(fetch.mock.callCount(), 2);
+});
