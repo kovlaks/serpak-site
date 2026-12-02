@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getActiveProperty } from "../../../../lib/property-catalog";
 import OwnerArea from "./OwnerArea";
 import PropertyWalkthrough from "./PropertyWalkthrough";
+import PropertyInquiryForm from "./PropertyInquiryForm";
 import styles from "./property.module.css";
 
 type PageProps = { params: { offerId: string } };
@@ -148,6 +149,11 @@ export default async function PropertyPage({ params }: PageProps) {
               <a href="tel:+48453053969">+48 453 053 969</a>
               <a href="mailto:kontakt@serpakowski.pl">kontakt@serpakowski.pl</a>
             </address>
+            <div className={styles.contactInquiry}>
+              <h3>Zapytaj o to mieszkanie</h3>
+              <p>Masz pytanie dotyczące tej nieruchomości? Zostaw numer telefonu, a skontaktujemy się z Tobą.</p>
+              <PropertyInquiryForm offerNumber={offerNumber} />
+            </div>
           </section>
         </div>
 
