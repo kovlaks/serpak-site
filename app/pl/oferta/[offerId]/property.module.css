@@ -321,6 +321,12 @@ main.container {
   color: var(--muted);
 }
 
+/* Preserve readable paragraph breaks entered in the Google Sheets description. */
+.details section[aria-labelledby="opis"] p {
+  white-space: pre-line;
+}
+
+
 .facts > div {
   display: flex;
   flex-wrap: wrap;
