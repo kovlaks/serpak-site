@@ -10,12 +10,14 @@ export const propertyCatalogTabs = {
 
 type PropertyImage = { url: string; alt: string };
 type PropertyFeature = { label: string; value: string };
+export type PropertyAvailabilityStatus = "available" | "reserved" | "signed" | "rented";
 
 export type CatalogProperty = {
   offerNumber: string;
   location: { streetAddress: string; city: string; country: string };
   rent?: string;
   description?: string;
+  availabilityStatus?: PropertyAvailabilityStatus;
   features: PropertyFeature[];
   media: {
     photos: PropertyImage[];
@@ -36,12 +38,15 @@ export function canonicalOfferIdFromRoute(routeOfferId: unknown): string | null 
   return normalizeOfferNumber(offerId) === offerId ? offerId : null;
 }
 
-function readRows(tab: unknown, columns: readonly string[]): unknown[][] | null {
+function readRows(tab: unknown, columns: readonly string[], optionalLastColumn?: string): unknown[][] | null {
   if (!Array.isArray(tab)) return null;
 
   const [header, ...rows] = tab;
-  if (!Array.isArray(header) || header.length !== columns.length ||
-    !columns.every((column, index) => header[index] === column)) return null;
+  if (!Array.isArray(header) ||
+    !columns.every((column, index) => header[index] === column) ||
+    !(header.length === columns.length ||
+      (optionalLastColumn && header.length === columns.length + 1 &&
+        header[columns.length] === optionalLastColumn))) return null;
 
   return rows.filter(Array.isArray);
 }
@@ -87,7 +92,7 @@ function readImageUrl(value: unknown, allowedHosts: ReadonlySet<string>): string
 
 function readProperty(
   offerNumber: string,
-  [, status, rawAddress, rawCity, rawCountry, rawRent, rawDescription]: unknown[],
+  [, status, rawAddress, rawCity, rawCountry, rawRent, rawDescription, rawAvailability]: unknown[],
 ): CatalogProperty | null {
   if (status !== "active") return null;
 
@@ -98,11 +103,17 @@ function readProperty(
   const description = readText(rawDescription, 4000, true);
   if (!streetAddress || !city || !country || rent === undefined || description === undefined) return null;
 
+  // Unknown or empty availability never hides the property or implies it is free.
+  const availabilityStatus: PropertyAvailabilityStatus | undefined =
+    rawAvailability === "available" || rawAvailability === "reserved" ||
+    rawAvailability === "signed" || rawAvailability === "rented" ? rawAvailability : undefined;
+
   return {
     offerNumber,
     location: { streetAddress, city, country },
     rent: rent ?? undefined,
     description: description ?? undefined,
+    availabilityStatus,
     features: [],
     media: { photos: [] },
   };
@@ -145,7 +156,12 @@ function orderedPropertyRows(
 export function parsePropertyCatalog(tabs: unknown): ReadonlyMap<string, CatalogProperty> | null {
   if (!tabs || typeof tabs !== "object" || Array.isArray(tabs)) return null;
   const workbook = tabs as Record<string, unknown>;
-  const properties = readRows(workbook.Properties, propertyCatalogTabs.Properties);
+  // Accept both the deployed seven-column schema and the new optional eighth
+  // availability column, so the Production sheet can be migrated without downtime.
+  const hasAvailabilityColumn = Array.isArray(workbook.Properties) &&
+    Array.isArray(workbook.Properties[0]) &&
+    workbook.Properties[0].length === propertyCatalogTabs.Properties.length + 1;
+  const properties = readRows(workbook.Properties, propertyCatalogTabs.Properties, "availabilityStatus");
   const media = readRows(workbook.Media, propertyCatalogTabs.Media);
   const features = readRows(workbook.Features, propertyCatalogTabs.Features);
   if (!properties || !media || !features) return null;
@@ -163,7 +179,8 @@ export function parsePropertyCatalog(tabs: unknown): ReadonlyMap<string, Catalog
 
     // A conflicting row blocks publication even if it is itself malformed or inactive.
     seen.add(offerNumber);
-    if (row[0] !== offerNumber || row.length > propertyCatalogTabs.Properties.length) continue;
+    if (row[0] !== offerNumber ||
+      row.length > propertyCatalogTabs.Properties.length + (hasAvailabilityColumn ? 1 : 0)) continue;
 
     const property = readProperty(offerNumber, row);
     if (property) catalog.set(offerNumber, property);
