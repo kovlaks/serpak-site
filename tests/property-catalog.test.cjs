@@ -61,6 +61,47 @@ test("catalog requires all three exact headers in their original order", () => {
   }
 });
 
+test("optional availability status supports legacy and new headers without hiding offers", () => {
+  const workbook = catalogWorkbook();
+  const old = parsePropertyCatalog(workbook);
+  assert.equal(old.get(existingOffer).availabilityStatus, undefined);
+
+  workbook.Properties[0].push("availabilityStatus");
+  workbook.Properties[1][7] = "available";
+  workbook.Properties[2][7] = "reserved";
+  assert.equal(parsePropertyCatalog(workbook).get(existingOffer).availabilityStatus, "available");
+  assert.equal(parsePropertyCatalog(workbook).get(newOffer).availabilityStatus, "reserved");
+
+  workbook.Properties[1][7] = "signed";
+  workbook.Properties[2][7] = "rented";
+  assert.equal(parsePropertyCatalog(workbook).get(existingOffer).availabilityStatus, "signed");
+  assert.equal(parsePropertyCatalog(workbook).get(newOffer).availabilityStatus, "rented");
+
+  workbook.Properties[1][7] = "";
+  workbook.Properties[2][7] = "unknown";
+  assert.equal(parsePropertyCatalog(workbook).get(existingOffer).availabilityStatus, undefined);
+  assert.equal(parsePropertyCatalog(workbook).get(newOffer).availabilityStatus, undefined);
+  assert.equal(parsePropertyCatalog(workbook).get(newOffer).offerNumber, newOffer);
+
+  workbook.Properties[0][7] = "incorrectHeader";
+  assert.equal(parsePropertyCatalog(workbook), null);
+});
+
+test("catalog batch read accepts eight-column Properties grid in live responses", async (t) => {
+  const getActiveProperty = configure(t);
+  const catalog = catalogWorkbook();
+  catalog.Properties[0].push("availabilityStatus");
+  catalog.Properties[1][7] = "available";
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (String(url) === oauthUrl) return googleFetch(url, options, { catalog });
+    const data = sheetBatch(catalog, ranges.catalog);
+    data.valueRanges[0].range = "Properties!A1:H500";
+    return Response.json(data);
+  });
+  assert.equal((await getActiveProperty(existingRoute)).availabilityStatus, "available");
+  assert.equal(fetch.mock.callCount(), 2);
+});
+
 test("catalog publishes valid active records and rejects conflicting or invalid offer IDs", () => {
   const workbook = catalogWorkbook();
   workbook.Properties.push(

@@ -38,11 +38,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 const pending = "Dane w przygotowaniu.";
 
+const availabilityLabels = {
+  available: "Dostępne",
+  reserved: "Zarezerwowane",
+  signed: "Umowa podpisana",
+  rented: "Wynajęte",
+} as const;
+
 export default async function PropertyPage({ params }: PageProps) {
   const property = await getActiveProperty(params.offerId);
   if (!property) notFound();
 
-  const { offerNumber, location, media, rent, features, description } = property;
+  const { offerNumber, location, media, rent, features, description, availabilityStatus } = property;
   const [mainPhoto, ...galleryPhotos] = media.photos;
 
   return (
@@ -61,6 +68,11 @@ export default async function PropertyPage({ params }: PageProps) {
         <section className={styles.hero} aria-labelledby="property-title">
           <div className={styles.heroText}>
             <div>
+              {availabilityStatus && (
+                <span className={styles.availabilityBadge} data-status={availabilityStatus}>
+                  {availabilityLabels[availabilityStatus]}
+                </span>
+              )}
               <p className={styles.offerNumber}>Oferta <span>{offerNumber}</span></p>
               <h1 id="property-title">{location.streetAddress}</h1>
               <dl className={styles.location}>
