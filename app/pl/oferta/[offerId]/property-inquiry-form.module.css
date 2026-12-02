@@ -1,0 +1,131 @@
+.form {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.15rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: #0c2d3a;
+}
+
+.optional {
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: #506168;
+}
+
+.required {
+  color: #8d380d;
+}
+
+.control {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #aebdb9;
+  border-radius: 0.55rem;
+  background: #fffefa;
+  padding: 0.75rem 0.85rem;
+  color: #0c2d3a;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+.control::placeholder {
+  color: #67787b;
+}
+
+.control:focus-visible {
+  outline: 2px solid #0c2d3a;
+  outline-offset: 2px;
+  border-color: #0c2d3a;
+}
+
+.control[aria-invalid="true"] {
+  border-color: #a33a24;
+}
+
+textarea.control {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.actions {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.submit {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.9rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.7rem 1.3rem;
+  border: 1px solid #0c2d3a;
+  border-radius: 0.55rem;
+  background: #0c2d3a;
+  color: #fffefa;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.submit:hover:not(:disabled) {
+  background: #174453;
+}
+
+.submit:focus-visible {
+  outline: 2px solid #0c2d3a;
+  outline-offset: 3px;
+}
+
+.submit:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.success,
+.error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.success {
+  color: #1d5b3e;
+}
+
+.error {
+  color: #983b27;
+}
+
+.privacy {
+  margin: 0;
+  color: #506168;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.privacy a {
+  font-weight: 600;
+  color: #0c2d3a;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 30rem) {
+  .submit {
+    width: 100%;
+  }
+}
