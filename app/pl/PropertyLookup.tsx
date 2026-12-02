@@ -76,7 +76,7 @@ export default function PropertyLookup() {
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
-                placeholder="Numer oferty, np. 01U-1126"
+                placeholder="np. 01U-1126"
                 value={offerNumber}
                 disabled={!isReady}
                 readOnly={isPending}
