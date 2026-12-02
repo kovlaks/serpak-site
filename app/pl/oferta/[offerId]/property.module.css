@@ -86,6 +86,54 @@ main.container {
   margin-bottom: clamp(1.5rem, 3vw, 2.5rem);
 }
 
+.availabilityBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  padding: 0.35rem 0.85rem;
+  margin-bottom: 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+  line-height: 1.3;
+}
+
+.availabilityBadge::before {
+  content: "";
+  flex: none;
+  width: 0.46rem;
+  height: 0.46rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.availabilityBadge[data-status="available"] {
+  color: #236641;
+  background: #dcefe1;
+  border-color: #b7d8c0;
+}
+
+.availabilityBadge[data-status="reserved"] {
+  color: #78520b;
+  background: #f9edca;
+  border-color: #e6d29e;
+}
+
+.availabilityBadge[data-status="signed"] {
+  color: #275b89;
+  background: #deebf8;
+  border-color: #bed4e8;
+}
+
+.availabilityBadge[data-status="rented"] {
+  color: #4a565a;
+  background: #e5e9e9;
+  border-color: #cbd4d5;
+}
+
 .offerNumber {
   color: var(--muted);
   font-size: 0.875rem;
