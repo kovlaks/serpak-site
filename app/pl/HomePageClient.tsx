@@ -77,12 +77,6 @@ const advantages = [
 
 const additionalServices = [
   {
-    title: "Indywidualna umowa najmu",
-    description: "Projekt umowy dopasowany do konkretnej nieruchomości i warunków najmu.",
-    price: "Wycena indywidualna",
-    href: "/pl/umowa-najmu",
-  },
-  {
     title: "Wirtualny spacer 3D",
     description: "Interaktywna prezentacja mieszkania lub domu.",
     price: "Od 500 zł brutto",
@@ -227,7 +221,7 @@ export default function HomePageClient() {
               <p className={`mt-3 ${bodyClass}`}>
                 Wybrane usługi możesz zamówić także niezależnie od kompleksowego pośrednictwa.
               </p>
-              <ul className="mt-5 grid gap-3 sm:gap-4 md:grid-cols-3">
+              <ul className="mt-5 grid gap-3 sm:gap-4 md:grid-cols-2">
                 {additionalServices.map(({ title, description, price, note, href }) => (
                   <li key={title} className={`flex min-w-0 flex-col bg-white/5 p-5 ${panelClass}`}>
                     <h4 className="font-serif text-xl text-white sm:text-2xl">{title}</h4>
