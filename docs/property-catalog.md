@@ -6,7 +6,7 @@ The Polish property pages use the private Google Sheets workbook already configu
 
 Use the reporting workbook selected by `OWNER_REPORTS_SHEET_ID`. Keep the workbook **Restricted**, disable **Publish to web**, and keep the reporting service account as a **Viewer**. Agency staff edit the workbook. Owners use their PIN to see their own report on the website. [Service-account setup](owner-reports.md#configure-private-google-access)
 
-Create tabs named `Properties`, `Media` and `Features`. Put the headers in row 1 in the order shown. Use one row per record, starting in row 2. Format `offerId` columns as **Plain text**. Use the same exact offer number in all seven tabs. The format is two digits, an uppercase ASCII letter, `/` and four digits. Keep `Statistics`, `Viewings`, `Progress` and `Updates` with their existing headers and formats. [Reporting schemas](owner-reports.md#spreadsheet-template)
+Create tabs named `Properties`, `Media` and `Features`. Put the headers in row 1 in the order shown. The `Properties` tab has an additional optional eighth column `availabilityStatus` after `description`. The app accepts both the previous seven-column header and the new eight-column header during migration. Use one row per record, starting in row 2. Format `offerId` columns as **Plain text**. Use the same exact offer number in all seven tabs. The format is two digits, an uppercase ASCII letter, `/` and four digits. Keep `Statistics`, `Viewings`, `Progress` and `Updates` with their existing headers and formats. [Reporting schemas](owner-reports.md#spreadsheet-template)
 
 Only enter information intended for the public page in the three catalog tabs. Keep PINs, signing keys, service-account credentials and owner document URLs in server-side configuration. Keep statistics, viewings, progress and agency updates in the reporting tabs.
 
@@ -15,8 +15,8 @@ The examples below use a fictional offer number, address, image URLs and video I
 ### Properties
 
 ```tsv
-offerId	status	streetAddress	city	country	rent	description
-02U/1226	draft	ul. Przykładowa 22	Warszawa	Polska	4 300 zł / miesiąc	Jasne mieszkanie z balkonem i osobną kuchnią.
+offerId	status	streetAddress	city	country	rent	description	availabilityStatus
+02U/1226	draft	ul. Przykładowa 22	Warszawa	Polska	4 300 zł / miesiąc	Jasne mieszkanie z balkonem i osobną kuchnią.	available
 ```
 
 | Column | Accepted value |
@@ -28,6 +28,9 @@ offerId	status	streetAddress	city	country	rent	description
 | `country` | Required text, up to 100 characters. |
 | `rent` | Optional text, up to 100 characters. Include currency and billing period as they should appear on the page. Format the column as **Plain text**. |
 | `description` | Optional text, up to 4,000 characters. Format the column as **Plain text**. |
+| `availabilityStatus` | Optional public availability badge. Use `available` (Dostępne), `reserved` (Zarezerwowane), `signed` (Umowa podpisana), or `rented` (Wynajęte). Leave empty to show no badge. |
+
+The existing `status` controls **publication** (`draft`, `active`, `archived`), independently of `availabilityStatus`, which controls the **public badge** above the offer number and street address. An unknown availability value shows no badge rather than implying the property is available. To edit availability, use the validation dropdown in column H of the Production sheet. No redeployment is needed when changing the value.
 
 Keep exactly one row per offer number across all statuses. A duplicate, a conflicting row or a second form of the same number with different case or surrounding whitespace hides the offer until the conflict is resolved. An invalid field hides the offer. Blank optional fields show the existing placeholders.
 
