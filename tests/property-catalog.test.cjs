@@ -157,6 +157,23 @@ test("custom public media hosts must match exactly, and private Drive and Docs h
   assert.deepEqual(parsePropertyCatalog(catalog).get(newOffer).media.photos, [{ url: approved, alt: "Zdjęcie" }]);
 });
 
+test("catalog accepts Google responses clipped to the actual grid width", async (t) => {
+  const getActiveProperty = configure(t);
+  const catalog = catalogWorkbook();
+  const fetch = t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (String(url) === oauthUrl) return googleFetch(url, options, { catalog });
+    const data = sheetBatch(catalog, ranges.catalog);
+    for (const [index, lastColumn] of ["G", "E", "D"].entries()) {
+      data.valueRanges[index].range = `${["Properties", "Media", "Features"][index]}!A1:${lastColumn}500`;
+    }
+    return Response.json(data);
+  });
+  const property = await getActiveProperty(existingRoute);
+  assert.equal(property.offerNumber, existingOffer);
+  assert.equal(property.media.youtubeVideoId, existingVideo);
+  assert.equal(fetch.mock.callCount(), 2);
+});
+
 test("runtime shares one catalog batch and refreshes after 30 seconds", async (t) => {
   const getActiveProperty = configure(t);
   let now = Date.now();
