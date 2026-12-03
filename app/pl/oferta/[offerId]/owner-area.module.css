@@ -96,19 +96,6 @@
   font-size: clamp(1.4rem, 3vw, 1.85rem);
 }
 
-.ownerPhotos {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-  gap: 0.625rem;
-}
-
-.ownerPhotos img {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border-radius: 0.75rem;
-  object-fit: cover;
-}
-
 .reportHeader p {
   max-width: 62ch;
   margin-top: 0.5rem;
