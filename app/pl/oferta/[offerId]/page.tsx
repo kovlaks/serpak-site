@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getActiveProperty } from "../../../../lib/property-catalog";
+import { getPropertyGallery } from "../../../../lib/sanity-property-gallery";
 import OwnerArea from "./OwnerArea";
 import PropertyWalkthrough from "./PropertyWalkthrough";
 import PropertyInquiryForm from "./PropertyInquiryForm";
@@ -50,7 +51,10 @@ export default async function PropertyPage({ params }: PageProps) {
   if (!property) notFound();
 
   const { offerNumber, location, media, rent, features, description, availabilityStatus } = property;
-  const [mainPhoto, ...galleryPhotos] = media.photos;
+  const [mainPhoto, ...galleryPhotos] = await getPropertyGallery(offerNumber, "publicPhotos", media.photos);
+  const mainPhotoSizes = galleryPhotos.length
+    ? "(min-width: 80rem) 51rem, (min-width: 40rem) 65vw, 92vw"
+    : "(min-width: 80rem) 72rem, 92vw";
 
   return (
     <div className={styles.page}>
@@ -88,7 +92,14 @@ export default async function PropertyPage({ params }: PageProps) {
           <section aria-label="Zdjęcia nieruchomości">
             <div className={styles.gallery}>
               {mainPhoto ? (
-                <img className={styles.mainPhoto} src={mainPhoto.url} alt={mainPhoto.alt} referrerPolicy="no-referrer" />
+                <img
+                  className={styles.mainPhoto}
+                  src={mainPhoto.url}
+                  srcSet={mainPhoto.srcSet}
+                  sizes={mainPhoto.srcSet ? mainPhotoSizes : undefined}
+                  alt={mainPhoto.alt}
+                  referrerPolicy="no-referrer"
+                />
               ) : (
                 <div className={`${styles.placeholder} ${styles.mainPhoto}`}>
                   <div className={styles.placeholderLabel}>
@@ -100,9 +111,16 @@ export default async function PropertyPage({ params }: PageProps) {
               )}
               {galleryPhotos.length > 0 ? (
                 <ul className={styles.gallerySide}>
-                  {galleryPhotos.map((photo) => (
-                    <li key={photo.url}>
-                      <img src={photo.url} alt={photo.alt} loading="lazy" referrerPolicy="no-referrer" />
+                  {galleryPhotos.map((photo, index) => (
+                    <li key={`${photo.url}-${index}`}>
+                      <img
+                        src={photo.url}
+                        srcSet={photo.srcSet}
+                        sizes={photo.srcSet ? "(min-width: 80rem) 21rem, (min-width: 40rem) 27vw, 46vw" : undefined}
+                        alt={photo.alt}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                      />
                     </li>
                   ))}
                 </ul>
