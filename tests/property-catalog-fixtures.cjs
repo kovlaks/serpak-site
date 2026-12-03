@@ -8,6 +8,7 @@ const sheetId = "fictional-property-catalog-sheet";
 const oauthUrl = "https://oauth2.googleapis.com/token";
 const sheetUrl = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGet`;
 const redisUrl = "https://fictional-property-catalog.upstash.io";
+const sanityQueryUrl = "https://e2iepzk2.api.sanity.io/v2025-02-19/data/query/production";
 const driveLinks = {
   existing: "https://drive.google.com/drive/folders/fictional-existing-folder",
   new: "https://drive.google.com/drive/folders/fictional-new-folder",
@@ -117,6 +118,25 @@ function googleFetch(input, options, { catalog, reports = reportingWorkbook() })
   return reports ? Response.json(sheetBatch(reports, ranges.reports)) : new Response("Mock Google error", { status: 503 });
 }
 
+function sanityFetch(url, options, { responses, queriesFile }) {
+  const { appendFileSync } = require("node:fs");
+  assert.equal(url.origin + url.pathname, sanityQueryUrl);
+  assert.equal(options?.method ?? "GET", "GET");
+  assert.equal(new Headers(options?.headers).get("authorization"), null);
+  assert.equal(url.searchParams.get("perspective"), "published");
+  assert.equal(JSON.parse(url.searchParams.get("$propertyIdentifier")), existingOffer);
+  const query = url.searchParams.get("query");
+  assert.match(query, /\$propertyIdentifier\b/);
+  const galleries = ["publicPhotos", "ownerPhotos"].filter((field) => query.includes(field));
+  assert.equal(galleries.length, 1, "Reading one gallery must not query the other gallery.");
+  const [gallery] = galleries;
+  appendFileSync(queriesFile, `${gallery}\n`);
+  const result = responses[gallery];
+  if (result === "http-error") return new Response("Mock Sanity error", { status: 503 });
+  if (result === "network-error") throw new TypeError("Mock Sanity network error");
+  return Response.json({ result: result ?? null });
+}
+
 // The route test starts Next with this module preloaded and substitutes only upstream requests.
 if (process.env.PROPERTY_CATALOG_TEST_SERVER === "1") {
   const { readFileSync } = require("node:fs");
@@ -135,6 +155,12 @@ if (process.env.PROPERTY_CATALOG_TEST_SERVER === "1") {
     if (String(url) === oauthUrl || url.origin === new URL(sheetUrl).origin) {
       const workbooks = JSON.parse(readFileSync(process.env.PROPERTY_CATALOG_TEST_WORKBOOK, "utf8"));
       return googleFetch(url, options, workbooks);
+    }
+    if (url.hostname.endsWith(".sanity.io")) {
+      return sanityFetch(url, options, {
+        responses: JSON.parse(readFileSync(process.env.PROPERTY_CATALOG_TEST_SANITY_STATE, "utf8")),
+        queriesFile: process.env.PROPERTY_CATALOG_TEST_SANITY_QUERIES,
+      });
     }
     return fetch(input, options);
   };
