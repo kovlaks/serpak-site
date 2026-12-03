@@ -39,49 +39,27 @@ function makeAssertion({ email, privateKey }: ReturnType<typeof readCredentials>
   return `${signedInput}.${sign("RSA-SHA256", Buffer.from(signedInput), privateKey).toString("base64url")}`;
 }
 
-export async function readGoogleSpreadsheetTabs(
-  tabHeaders: Readonly<Record<string, readonly string[]>>,
-  diagnose?: (category: string) => void,
-) {
+export async function readGoogleSpreadsheetTabs(tabHeaders: Readonly<Record<string, readonly string[]>>) {
   const sheetId = process.env.OWNER_REPORTS_SHEET_ID;
   const credentials = process.env.OWNER_REPORTS_GOOGLE_CREDENTIALS;
-  const validSheetId = Boolean(sheetId && /^[A-Za-z0-9_-]{1,256}$/.test(sheetId));
-  if (!validSheetId || !credentials) {
-    if (!sheetId) diagnose?.("missing-sheet-id");
-    else if (!validSheetId) diagnose?.("invalid-sheet-id");
-    if (!credentials) diagnose?.("missing-google-credentials");
-    return null;
-  }
+  if (!sheetId || !/^[A-Za-z0-9_-]{1,256}$/.test(sheetId) || !credentials) return null;
 
   const requestOptions = {
     cache: "no-store",
     redirect: "error",
     signal: AbortSignal.timeout(8_000),
   } as const;
-  let assertion: string;
-  try {
-    assertion = makeAssertion(readCredentials(credentials));
-  } catch (error) {
-    diagnose?.("invalid-google-credentials");
-    throw error;
-  }
   const tokenResponse = await fetch(tokenUrl, {
     ...requestOptions,
     method: "POST",
-    body: new URLSearchParams({ grant_type: jwtGrant, assertion }),
-  }).catch((error: unknown) => {
-    diagnose?.("oauth-network-failure");
-    throw error;
+    body: new URLSearchParams({
+      grant_type: jwtGrant,
+      assertion: makeAssertion(readCredentials(credentials)),
+    }),
   });
-  if (!tokenResponse.ok) {
-    diagnose?.(`oauth-http-${tokenResponse.status}`);
-    return null;
-  }
+  if (!tokenResponse.ok) return null;
   const { access_token: accessToken } = await tokenResponse.json() as { access_token?: unknown };
-  if (typeof accessToken !== "string" || !accessToken) {
-    diagnose?.("missing-google-access-token");
-    return null;
-  }
+  if (typeof accessToken !== "string" || !accessToken) return null;
 
   const sheetUrl = new URL(`https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values:batchGet`);
   sheetUrl.searchParams.set("majorDimension", "ROWS");
@@ -100,21 +78,12 @@ export async function readGoogleSpreadsheetTabs(
   const response = await fetch(sheetUrl, {
     ...requestOptions,
     headers: { Authorization: `Bearer ${accessToken}` },
-  }).catch((error: unknown) => {
-    diagnose?.("sheets-network-failure");
-    throw error;
   });
-  if (!response.ok) {
-    diagnose?.(`sheets-http-${response.status}`);
-    return null;
-  }
+  if (!response.ok) return null;
   const { valueRanges } = await response.json() as {
     valueRanges?: { range?: unknown; majorDimension?: unknown; values?: unknown }[];
   };
-  if (!Array.isArray(valueRanges) || valueRanges.length !== tabs.length) {
-    diagnose?.("unexpected-sheet-ranges");
-    return null;
-  }
+  if (!Array.isArray(valueRanges) || valueRanges.length !== tabs.length) return null;
 
   // Google returns the requested ranges in order. Confirm each range before parsing its rows.
   const rows: Record<string, unknown> = {};
@@ -125,10 +94,7 @@ export async function readGoogleSpreadsheetTabs(
       typeof result?.range !== "string" ||
       !returnedRange.test(result.range) ||
       result.majorDimension !== "ROWS"
-    ) {
-      diagnose?.("unexpected-sheet-range-format");
-      return null;
-    }
+    ) return null;
     rows[name] = result.values;
   }
   return rows;

@@ -15,21 +15,14 @@ const failureLifetimeMs = 5_000;
 let cached: { catalog: Catalog; expiresAt: number } | undefined;
 let pending: Promise<Catalog> | undefined;
 
-async function refreshCatalog(offerId: string): Promise<Catalog> {
-  const tracePreview = offerId === "01U/1126" && process.env.VERCEL_ENV === "preview" &&
-    process.env.VERCEL_GIT_COMMIT_REF === "codex/property-sanity-01";
-  const categories: string[] = [];
-  const diagnose = tracePreview ? (category: string) => categories.push(category) : undefined;
+async function refreshCatalog(): Promise<Catalog> {
   let catalog: Catalog = null;
   try {
-    const tabs = await readGoogleSpreadsheetTabs(propertyCatalogTabs, diagnose);
+    const tabs = await readGoogleSpreadsheetTabs(propertyCatalogTabs);
     catalog = parsePropertyCatalog(tabs);
-    if (tabs && !catalog) diagnose?.("invalid-catalog-tabs");
-    else if (catalog && !catalog.has(offerId)) diagnose?.("no-active-pilot-row");
   } catch {
-    if (categories.length === 0) diagnose?.("catalog-read-failed");
+    // Keep details of spreadsheet and credential failures on the server.
   }
-  if (categories.length > 0) console.warn(`PROPERTY_SANITY_01_PREVIEW_404=${categories.join(",")}`);
 
   cached = { catalog, expiresAt: Date.now() + (catalog ? catalogLifetimeMs : failureLifetimeMs) };
   return catalog;
@@ -41,7 +34,7 @@ export async function getActiveProperty(routeOfferId: string): Promise<CatalogPr
 
   if (cached && cached.expiresAt > Date.now()) return cached.catalog?.get(offerId) ?? null;
 
-  pending ??= refreshCatalog(offerId).finally(() => { pending = undefined; });
+  pending ??= refreshCatalog().finally(() => { pending = undefined; });
   const catalog = await pending;
   return catalog?.get(offerId) ?? null;
 }
