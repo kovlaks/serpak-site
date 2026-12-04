@@ -14,7 +14,7 @@ import { signInOwner, signOutOwner } from "./owner-actions";
 import styles from "./owner-area.module.css";
 
 export default async function OwnerArea({ offerId }: { offerId: string }) {
-  const token = cookies().get(ownerSessionCookie)?.value;
+  const token = (await cookies()).get(ownerSessionCookie)?.value;
   const report = await loadOwnerReport(offerId, token);
   const isSignedIn = report.kind !== "unauthenticated";
   const isConfigured = Boolean(getOwnerAccessConfig(offerId));
