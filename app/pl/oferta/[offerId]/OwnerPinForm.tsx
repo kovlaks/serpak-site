@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import styles from "./owner-area.module.css";
 
 type OwnerPinFormProps = {
@@ -17,7 +18,7 @@ function SubmitPin() {
 }
 
 export default function OwnerPinForm({ signIn }: OwnerPinFormProps) {
-  const [error, action] = useFormState(signIn, null);
+  const [error, action] = useActionState(signIn, null);
 
   return (
     <form className={styles.pin} action={action} aria-describedby={error ? "owner-pin-error" : undefined}>

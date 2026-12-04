@@ -18,7 +18,7 @@ export async function signInOwner(offerId: string, _previousError: string | null
   if (!config) return "Raport właściciela jest obecnie niedostępny.";
 
   const pin = formData.get("pin");
-  const result = await checkOwnerPin(offerId, pin, config, headers().get("x-vercel-forwarded-for"));
+  const result = await checkOwnerPin(offerId, pin, config, (await headers()).get("x-vercel-forwarded-for"));
   if (result === "unavailable") return "Raport właściciela jest obecnie niedostępny.";
   if (result === "limited") return "Zbyt wiele prób. Spróbuj ponownie później.";
   if (result === "incorrect") {
@@ -29,11 +29,11 @@ export async function signInOwner(offerId: string, _previousError: string | null
 
   const scope = process.env.OWNER_REPORTS_MODE === "sheet" ? "sheet" : "demo";
   const { value, maxAge } = createOwnerSession(offerId, config, scope);
-  cookies().set(ownerSessionCookie, value, { ...ownerCookieOptions(offerId), maxAge });
+  (await cookies()).set(ownerSessionCookie, value, { ...ownerCookieOptions(offerId), maxAge });
   return null;
 }
 
 export async function signOutOwner(offerId: string) {
   if (!canonicalOfferIdFromRoute(offerId)) return;
-  cookies().set(ownerSessionCookie, "", { ...ownerCookieOptions(offerId), maxAge: 0 });
+  (await cookies()).set(ownerSessionCookie, "", { ...ownerCookieOptions(offerId), maxAge: 0 });
 }
