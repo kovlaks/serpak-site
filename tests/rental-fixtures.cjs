@@ -50,6 +50,16 @@ function relativeDate(days) {
   return new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
 }
 
+function agencyInstallments({ offerId, agreementId, title, payments }) {
+  return payments.map(({ dueIn, amount, paid = false, details = [] }, index) => {
+    const installment = `${index + 1}/${payments.length}`;
+    return [
+      `${agreementId}-${index + 1}`, offerId, agreementId, `${title}, rata ${installment}`, installment,
+      relativeDate(dueIn), amount, paid ? "paid" : "pending", paid ? relativeDate(-1) : "", ...details,
+    ];
+  });
+}
+
 function tenantPinHash(propertyId, id, pin) {
   return createHmac("sha256", principle).update(JSON.stringify(["rental-tenant-pin-v1", propertyId, id, pin])).digest("hex");
 }
@@ -236,6 +246,6 @@ function rentalFetch(url, options) {
 }
 
 module.exports = {
-  agencyRecords, expiredTenantCookie, headers, nextTenantDrive, nextTenantPin, nextTenancyId, nonSharedName, oldTenantName, ownerName, rentalEnvironment,
+  agencyInstallments, agencyRecords, expiredTenantCookie, headers, nextTenantDrive, nextTenantPin, nextTenancyId, nonSharedName, oldTenantName, ownerName, rentalEnvironment,
   rentalFetch, rentalRedis, rentalWorkbook, tenantDrive, tenantName, tenantPin, tenancyId,
 };

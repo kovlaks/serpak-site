@@ -8,7 +8,7 @@ const FORM_ENDPOINT = "https://formspree.io/f/xwvyennd";
 
 type SubmissionStatus = { kind: "success" | "error" | "validation"; message: string };
 
-export default function PropertyInquiryForm({ offerNumber }: { offerNumber: string }) {
+export default function PropertyInquiryForm({ offerNumber, compact }: { offerNumber: string; compact?: boolean }) {
   const nameId = useId();
   const phoneId = useId();
   const offerId = useId();
@@ -79,7 +79,7 @@ export default function PropertyInquiryForm({ offerNumber }: { offerNumber: stri
   };
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate aria-label="Zapytanie o nieruchomość">
+    <form className={compact ? `${styles.form} ${styles.compact}` : styles.form} onSubmit={handleSubmit} noValidate aria-label="Zapytanie o nieruchomość">
       <div className={styles.field}>
         <label htmlFor={nameId}>Imię <span className={styles.optional}>(opcjonalnie)</span></label>
         <input
