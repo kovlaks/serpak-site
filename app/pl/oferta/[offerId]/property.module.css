@@ -20,6 +20,12 @@ main.container {
   padding-bottom: clamp(2rem, 6vw, 5rem);
 }
 
+.clientAreas {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .page :is(a, button, summary):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;

@@ -71,10 +71,11 @@ function ReportProgress({ progress }: { progress: OwnerReportData["progress"] })
   );
 }
 
-export default function OwnerReport({ data, isDemo, driveFolderUrl }: {
+export default function OwnerReport({ data, isDemo, driveFolderUrl, includeDocuments = true }: {
   data: OwnerReportData | null;
   isDemo: boolean;
   driveFolderUrl: string | undefined;
+  includeDocuments?: boolean;
 }) {
   return (
     <div className={styles.report}>
@@ -133,7 +134,7 @@ export default function OwnerReport({ data, isDemo, driveFolderUrl }: {
         </>
       )}
 
-      <section aria-labelledby="owner-documents">
+      {includeDocuments && <section aria-labelledby="owner-documents">
         <h4 id="owner-documents">Dokumenty</h4>
         {driveFolderUrl ? (
           <>
@@ -147,7 +148,7 @@ export default function OwnerReport({ data, isDemo, driveFolderUrl }: {
         ) : (
           <p className={styles.documentNotice}>Dokumenty nie zostały jeszcze udostępnione.</p>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

@@ -62,12 +62,12 @@ function trustedClientAddress(vercelAddress: string | null) {
   return Buffer.from(hex, "hex").join(".");
 }
 
-function propertyKey(offerId: string) {
+function propertyKey(offerId: string, role: "owner" | "tenant" = "owner") {
   // Keep the property and its address keys in the same Redis hash slot.
-  return `owner-pin:v1:{${offerId}}:failures`;
+  return `${role}-pin:v1:{${offerId}}:failures`;
 }
 
-async function evaluate(keys: string[], mode: "probe" | "match" | "failure") {
+export async function redisProtectionCommand(command: string[]) {
   const config = getRedisConfig();
   if (!config) return undefined;
 
@@ -75,10 +75,7 @@ async function evaluate(keys: string[], mode: "probe" | "match" | "failure") {
     const response = await fetch(config.url, {
       method: "POST",
       headers: { Authorization: `Bearer ${config.token}`, "Content-Type": "application/json" },
-      body: JSON.stringify([
-        "EVAL", evaluateAttempt, String(keys.length), ...keys,
-        mode, String(windowMs), String(addressLimit), String(propertyLimit), randomUUID(),
-      ]),
+      body: JSON.stringify(command),
       cache: "no-store",
       redirect: "error",
       signal: AbortSignal.timeout(3_000),
@@ -92,16 +89,24 @@ async function evaluate(keys: string[], mode: "probe" | "match" | "failure") {
   }
 }
 
+function evaluate(keys: string[], mode: "probe" | "match" | "failure") {
+  return redisProtectionCommand([
+    "EVAL", evaluateAttempt, String(keys.length), ...keys,
+    mode, String(windowMs), String(addressLimit), String(propertyLimit), randomUUID(),
+  ]);
+}
+
 export async function limitOwnerPinAttempt(
   offerId: string,
   vercelAddress: string | null,
   signingKey: Buffer,
   matches: boolean,
+  role: "owner" | "tenant" = "owner",
 ) {
   const addressHash = createHmac("sha256", signingKey)
-    .update(JSON.stringify(["owner-pin-address-v1", offerId, trustedClientAddress(vercelAddress)]))
+    .update(JSON.stringify([`${role}-pin-address-v1`, offerId, trustedClientAddress(vercelAddress)]))
     .digest("hex");
-  const key = propertyKey(offerId);
+  const key = propertyKey(offerId, role);
   const result = await evaluate([key, `${key}:address:${addressHash}`], matches ? "match" : "failure");
 
   if (result === 0) return "limited";
@@ -110,7 +115,7 @@ export async function limitOwnerPinAttempt(
   return "unavailable";
 }
 
-export async function isOwnerPinProtectionActive(offerId: string) {
+export async function isOwnerPinProtectionActive(offerId: string, role: "owner" | "tenant" = "owner") {
   // EVAL runs a write-class command even for reads, so a read-only token cannot pass this probe.
-  return await evaluate([propertyKey(offerId)], "probe") === 1;
+  return await evaluate([propertyKey(offerId, role)], "probe") === 1;
 }
