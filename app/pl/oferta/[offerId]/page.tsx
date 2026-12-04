@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getActiveProperty } from "../../../../lib/property-catalog";
+import { getPropertyRentalDates, getTenantAcquisition } from "../../../../lib/property-rental-milestones";
 import { getPropertyGallery, pilotGalleryProperty } from "../../../../lib/sanity-property-gallery";
 import OwnerArea from "./OwnerArea";
 import TenantArea from "./TenantArea";
@@ -41,6 +42,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 const pending = "Dane w przygotowaniu.";
+const refinedOfferNumber = "01U-1126";
 
 const availabilityLabels = {
   available: "Dostępne",
@@ -49,12 +51,33 @@ const availabilityLabels = {
   rented: "Wynajęte",
 } as const;
 
+function formatCalendarDate(value: string) {
+  return value.split("-").reverse().join(".");
+}
+
+function cleanCompletedOfferDescription(description?: string) {
+  return description
+    ?.replace(/^PRZYKŁAD ZREALIZOWANEJ OFERTY\.?(?=\s|$)\s*/, "")
+    .replace(/\s*Prezentowane kwoty i warunki dotyczą zakończonej oferty, a nie aktualnej dostępności mieszkania\./g, "")
+    .trim();
+}
+
 export default async function PropertyPage({ params }: PageProps) {
   const { offerId } = await params;
   const property = await getActiveProperty(offerId);
   if (!property) notFound();
 
   const { offerNumber, location, media, rent, features, description, availabilityStatus } = property;
+  const refinedOffer = offerNumber === refinedOfferNumber;
+  const publicDescription = refinedOffer ? cleanCompletedOfferDescription(description) : description;
+  const tenantAcquisition = availabilityStatus === "rented"
+    ? getTenantAcquisition(getPropertyRentalDates(offerNumber))
+    : null;
+  const availabilityBadge = availabilityStatus && (
+    <span className={styles.availabilityBadge} data-status={availabilityStatus}>
+      {availabilityLabels[availabilityStatus]}
+    </span>
+  );
   const photos = await getPropertyGallery(offerNumber, "publicPhotos", media.photos);
   const [mainPhoto, ...galleryPhotos] = photos;
   const mainPhotoSizes = galleryPhotos.length
@@ -77,11 +100,29 @@ export default async function PropertyPage({ params }: PageProps) {
         <section className={styles.hero} aria-labelledby="property-title">
           <div className={styles.heroText}>
             <div>
-              {availabilityStatus && (
-                <span className={styles.availabilityBadge} data-status={availabilityStatus}>
-                  {availabilityLabels[availabilityStatus]}
-                </span>
-              )}
+              {tenantAcquisition ? (
+                <div className={styles.rentalStatus}>
+                  <div className={styles.rentalStatusHeader}>
+                    {availabilityBadge}
+                    <p>{tenantAcquisition.durationLabel}</p>
+                  </div>
+                  <div className={styles.rentalDates}>
+                    <dl>
+                      <dt>Umowa pośrednictwa</dt>
+                      <dd><time dateTime={tenantAcquisition.brokerageAgreementSignedOn}>
+                        {formatCalendarDate(tenantAcquisition.brokerageAgreementSignedOn)}
+                      </time></dd>
+                    </dl>
+                    <span className={styles.rentalDateArrow} aria-hidden="true">→</span>
+                    <dl>
+                      <dt>Znalezienie najemców</dt>
+                      <dd><time dateTime={tenantAcquisition.tenantsFoundOn}>
+                        {formatCalendarDate(tenantAcquisition.tenantsFoundOn)}
+                      </time></dd>
+                    </dl>
+                  </div>
+                </div>
+              ) : availabilityBadge}
               <p className={styles.offerNumber}>Oferta <span>{offerNumber}</span></p>
               <h1 id="property-title">{location.streetAddress}</h1>
               <dl className={styles.location}>
@@ -152,10 +193,12 @@ export default async function PropertyPage({ params }: PageProps) {
                 ))}
               </dl>
             </section>
-            <section aria-labelledby="opis">
-              <h2 id="opis">Opis nieruchomości</h2>
-              <p>{description ?? pending}</p>
-            </section>
+            {publicDescription !== "" && (
+              <section aria-labelledby="opis">
+                <h2 id="opis">Opis nieruchomości</h2>
+                <p>{publicDescription ?? pending}</p>
+              </section>
+            )}
           </div>
 
           <section className={`${styles.card} ${styles.video}`} id="spacer-wideo" aria-labelledby="video-title">
@@ -179,7 +222,7 @@ export default async function PropertyPage({ params }: PageProps) {
             )}
           </section>
 
-          <section className={`${styles.card} ${styles.contact}`} id="kontakt" aria-labelledby="contact-title">
+          <section className={`${styles.card} ${styles.contact}${refinedOffer ? ` ${styles.compactContact}` : ""}`} id="kontakt" aria-labelledby="contact-title">
             <h2 id="contact-title">Kontakt z agencją</h2>
             <p>Zapytaj o ofertę <strong>{offerNumber}</strong>.</p>
             <address className={styles.contactLinks}>
@@ -189,7 +232,7 @@ export default async function PropertyPage({ params }: PageProps) {
             <div className={styles.contactInquiry}>
               <h3>Zapytaj o to mieszkanie</h3>
               <p>Masz pytanie dotyczące tej nieruchomości? Zostaw numer telefonu, a skontaktujemy się z Tobą.</p>
-              <PropertyInquiryForm offerNumber={offerNumber} />
+              <PropertyInquiryForm offerNumber={offerNumber} compact={refinedOffer} />
             </div>
           </section>
         </div>

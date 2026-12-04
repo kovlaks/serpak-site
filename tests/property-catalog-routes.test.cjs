@@ -140,6 +140,59 @@ test("the built site serves active Sheets offers with property metadata and keep
   assert.match(await failedLogin.text(), /Raport właściciela jest obecnie niedostępny/);
 });
 
+test("the Polish pilot keeps its rented status and surrounding offer content with the tenant acquisition dates", async (t) => {
+  const removedHeading = "PRZYKŁAD ZREALIZOWANEJ OFERTY";
+  const removedSentence = "Prezentowane kwoty i warunki dotyczą zakończonej oferty, a nie aktualnej dostępności mieszkania.";
+  const description = "Mieszkanie jest już wynajęte.\n\nFikcyjna treść oferty.";
+  const catalog = catalogWithPilotPhoto();
+  catalog.Properties[0].push("availabilityStatus");
+  catalog.Properties[1][5] = "2 500 zł";
+  catalog.Properties[1][6] = `${removedHeading}. ${description} ${removedSentence}`;
+  catalog.Properties[1][7] = "rented";
+  catalog.Properties[2][6] = `${removedHeading}. ${description} ${removedSentence}`;
+  catalog.Properties[2][7] = "rented";
+  catalog.Properties[7][7] = "available";
+  const server = await startNext(t, { catalog });
+
+  const pilot = await page(server, existingPath);
+  assert.equal(pilot.response.status, 200);
+  assert.match(pilot.html, /data-status="rented"[^>]*>Wynajęte</);
+  assert.match(pilot.html, /Najemcy znalezieni w 6 dni/);
+  assert.match(pilot.html, /Umowa pośrednictwa[\s\S]*?<time datetime="2026-11-11">11\.11\.2026<\/time>/i);
+  assert.match(pilot.html, /Znalezienie najemców[\s\S]*?<time datetime="2026-11-17">17\.11\.2026<\/time>/i);
+  assert.ok(pilot.html.includes(description));
+  assert.ok(!pilot.html.includes(removedHeading));
+  assert.ok(!pilot.html.includes(removedSentence));
+  assert.ok(pilot.html.includes("2 500 zł"));
+  assert.ok(publicImageSources(pilot.html).includes(catalogPhotoUrl));
+  assert.ok(pilot.html.includes(`href="https://www.youtube.com/watch?v=${existingVideo}"`));
+  const contact = pilot.html.match(/<section\b[^>]*\sid="kontakt"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(contact);
+  assert.match(contact, /Kontakt z agencją/);
+  assert.match(contact, /href="tel:\+48453053969"/);
+  assert.match(contact, /href="mailto:kontakt@serpakowski.pl"/);
+  assert.match(contact, /name="offer_number"[^>]*value="01U-1126"/);
+
+  const otherRented = await page(server, newPath);
+  assert.match(otherRented.html, /data-status="rented"[^>]*>Wynajęte</);
+  assert.doesNotMatch(otherRented.html, /Umowa pośrednictwa|Znalezienie najemców|Najemcy znalezieni w/);
+  assert.ok(otherRented.html.includes(removedHeading));
+  assert.ok(otherRented.html.includes(removedSentence));
+  const available = await page(server, "/pl/oferta/06U-1226");
+  assert.match(available.html, /data-status="available"[^>]*>Dostępne</);
+  assert.doesNotMatch(available.html, /Najemcy znalezieni w/);
+  assert.match(available.html, /Zapytaj o to mieszkanie/);
+
+  for (const language of ["en", "ru"]) {
+    const home = await page(server, `/${language}`);
+    assert.equal(home.response.status, 200);
+    assert.match(home.html, new RegExp(`<html[^>]+lang="${language}"`));
+    assert.doesNotMatch(home.html, /Najemcy znalezieni w|Rozliczenia z agencją/);
+    const offer = await page(server, `/${language}/oferta/${existingOffer}`);
+    assert.equal(offer.response.status, 404);
+  }
+});
+
 test("catalog outages hide property pages and preserve the Polish homepage video lookup", async (t) => {
   const server = await startNext(t, { catalog: null });
   const unavailable = await page(server, existingPath);

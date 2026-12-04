@@ -26,17 +26,19 @@ export type AgencySettlement = {
   transferReference?: string;
 };
 
+type AgencySettlementSummary = {
+  totalGrosz: number;
+  receivedGrosz: number;
+  remainingGrosz: number;
+  upcoming?: AgencySettlement;
+};
+
 export type AgencySettlementResult =
   | { kind: "unauthorized" | "unconfigured" | "unavailable" }
   | {
     kind: "ready";
     records: AgencySettlement[];
-    summary: {
-      totalGrosz: number;
-      receivedGrosz: number;
-      remainingGrosz: number;
-      upcoming?: AgencySettlement;
-    };
+    summary: AgencySettlementSummary;
   };
 
 function readInstallment(value: unknown) {
@@ -87,6 +89,11 @@ export function parseAgencySettlements(rows: RentalRows, propertyId: string, tod
     })
     .sort((left, right) => left.dueOn.localeCompare(right.dueOn) || left.id.localeCompare(right.id));
 
+  return { records, summary: summarizeAgencySettlements(records) };
+}
+
+// Records arrive in due-date order from the parser, including when filtered by agreement.
+export function summarizeAgencySettlements(records: AgencySettlement[]): AgencySettlementSummary {
   let totalGrosz = 0;
   let receivedGrosz = 0;
   for (const record of records) {
@@ -96,13 +103,10 @@ export function parseAgencySettlements(rows: RentalRows, propertyId: string, tod
   if (!Number.isSafeInteger(totalGrosz)) throw invalidWorkbook();
 
   return {
-    records,
-    summary: {
-      totalGrosz,
-      receivedGrosz,
-      remainingGrosz: totalGrosz - receivedGrosz,
-      upcoming: records.find(({ status }) => status === "pending"),
-    },
+    totalGrosz,
+    receivedGrosz,
+    remainingGrosz: totalGrosz - receivedGrosz,
+    upcoming: records.find(({ status }) => status === "pending"),
   };
 }
 

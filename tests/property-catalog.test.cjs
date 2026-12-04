@@ -19,6 +19,10 @@ const {
   canonicalOfferIdFromRoute,
   parsePropertyCatalog,
 } = require(join(output, "lib/property-catalog-schema.js"));
+const {
+  getPropertyRentalDates,
+  getTenantAcquisition,
+} = require(join(output, "lib/property-rental-milestones.js"));
 
 function configure(t, overwrites = {}) {
   const env = {
@@ -83,6 +87,29 @@ test("optional availability status supports legacy and new headers without hidin
 
   workbook.Properties[0][7] = "incorrectHeader";
   assert.equal(parsePropertyCatalog(workbook), null);
+});
+
+test("tenant acquisition uses each property's validated calendar dates and Polish day labels", () => {
+  const pilot = getPropertyRentalDates(existingOffer);
+  assert.deepEqual(pilot, {
+    brokerageAgreementSignedOn: "2026-11-11",
+    tenantsFoundOn: "2026-11-17",
+  });
+  assert.equal(getTenantAcquisition(pilot).durationLabel, "Najemcy znalezieni w 6 dni");
+  assert.equal(getTenantAcquisition(getPropertyRentalDates(newOffer)), null);
+
+  function acquisition(start, end) {
+    return getTenantAcquisition({ brokerageAgreementSignedOn: start, tenantsFoundOn: end });
+  }
+  assert.equal(acquisition("2026-11-11", "2026-11-11").durationLabel, "Najemcy znalezieni w 0 dni");
+  assert.equal(acquisition("2026-11-11", "2026-11-12").durationLabel, "Najemcy znalezieni w 1 dzień");
+  assert.equal(acquisition("2026-03-28", "2026-03-30").durationLabel, "Najemcy znalezieni w 2 dni");
+  assert.equal(acquisition("2024-02-28", "2024-03-01").durationLabel, "Najemcy znalezieni w 2 dni");
+  assert.equal(acquisition("2026-11-11", undefined), null);
+  assert.equal(acquisition(undefined, "2026-11-17"), null);
+  assert.equal(acquisition("2026-02-29", "2026-03-01"), null);
+  assert.equal(acquisition("2026-11-11", "17.11.2026"), null);
+  assert.equal(acquisition("2026-11-17", "2026-11-11"), null);
 });
 
 test("catalog batch read accepts eight-column Properties grid in live responses", async (t) => {

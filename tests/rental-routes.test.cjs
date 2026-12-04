@@ -3,7 +3,7 @@ const { test } = require("node:test");
 const { catalogWorkbook, driveLinks, existingOffer, existingVideo, newOffer } = require("./property-catalog-fixtures.cjs");
 const { assertPrivate, formFields, mockPin, page, secondPin, signIn, startNext, submit } = require("./property-catalog-harness.cjs");
 const {
-  agencyRecords, expiredTenantCookie, nextTenantDrive, nextTenantPin, nextTenancyId, nonSharedName, oldTenantName, ownerName,
+  agencyInstallments, agencyRecords, expiredTenantCookie, nextTenantDrive, nextTenantPin, nextTenancyId, nonSharedName, oldTenantName, ownerName,
   rentalWorkbook, tenantDrive, tenantName, tenantPin, tenancyId,
 } = require("./rental-fixtures.cjs");
 
@@ -46,6 +46,14 @@ function settlementRow(section, description) {
   const row = section.match(/<li\b[^>]*>[\s\S]*?<\/li>/g)?.find((entry) => entry.includes(description));
   assert.ok(row, `Settlement entry is present: ${description}`);
   return row;
+}
+
+function progressLists(section) {
+  return section.match(/<ol\b[^>]*aria-label="Postęp spłaty rat"[^>]*>[\s\S]*?<\/ol>/g) ?? [];
+}
+
+function indicatorStates(markup) {
+  return [...markup.matchAll(/<li\b[^>]*data-state="([^"]+)"/g)].map(([, state]) => state);
 }
 
 async function startPortal(t, { rental = workbook(), notify = false } = {}) {
@@ -135,10 +143,13 @@ test("owner agency settlements have independent totals and protected read-only h
   assert.equal(summaryValue(section, "Łączna kwota do rozliczenia"), "472,90 zł");
   assert.equal(summaryValue(section, "Wpłaty otrzymane"), "105,25 zł");
   assert.equal(summaryValue(section, "Pozostało do zapłaty"), "367,65 zł");
-  assert.match(summaryValue(section, "Najbliższa płatność"), /320,50 zł/);
+  assert.match(summaryValue(section, "Następna płatność"), /320,50 zł$/);
   assertPresent(settlementRow(section, agencyRecords.paidDescription), "1/12", "Opłacono", server.readRental().AgencySettlements[1][8]);
-  assertPresent(settlementRow(section, agencyRecords.oneTimeDescription), "Oczekuje na płatność");
+  const oneTime = settlementRow(section, agencyRecords.oneTimeDescription);
+  assertPresent(oneTime, "Oczekuje na płatność", "320,50 zł", "Zobacz szczegóły", agencyRecords.bankAccount);
+  assert.doesNotMatch(oneTime, /<details\b[^>]*\sopen\b/);
   assertPresent(settlementRow(section, agencyRecords.overdueDescription), "Termin płatności minął");
+  assert.deepEqual(progressLists(section), []);
   assert.doesNotMatch(section, /<(?:form|input|button|select|textarea)\b/i);
 
   const initialSettlements = server.readRental().AgencySettlements;
@@ -156,6 +167,103 @@ test("owner agency settlements have independent totals and protected read-only h
   const other = await page(server, otherPath, otherCookie);
   assertPresent(agencySection(other.html), agencyRecords.otherDescription);
   assertAbsent(other.html, agencyRecords.paidDescription, agencyRecords.note, agencyRecords.recipient, agencyRecords.bankAccount);
+});
+
+test("authorized agency installment groups render independently with an accessible closed schedule", async (t) => {
+  const rental = workbook();
+  const header = rental.AgencySettlements[0];
+  const title = "Prowizja za pośrednictwo";
+  const nextPaymentLabel = "Następna płatność";
+  const installments = agencyInstallments({
+    offerId: existingOffer,
+    agreementId: "test-prowizja",
+    title,
+    payments: Array.from({ length: 12 }, (_, index) => ({
+      amount: 250,
+      dueIn: index === 0 ? -5 : 10 + index,
+      paid: index === 0,
+      details: index === 0 ? [agencyRecords.note, agencyRecords.recipient, agencyRecords.bankAccount, agencyRecords.reference] : [],
+    })),
+  });
+  rental.AgencySettlements = [header, ...installments];
+  const { server, signedOut } = await startPortal(t, { rental });
+  const ownerCookie = await login(server, signedOut, "owner");
+  async function render(records) {
+    rental.AgencySettlements = [header, ...records];
+    server.setRental(rental);
+    return agencySection((await page(server, path, ownerCookie)).html);
+  }
+
+  const section = await render(installments);
+  assert.ok(section.includes(`<h4>${title}</h4>`));
+  assertPresent(plain(section), title, "12 rat po 250 zł", nextPaymentLabel);
+  const initialProgress = progressLists(section);
+  assert.equal(initialProgress.length, 1);
+  assert.deepEqual(indicatorStates(initialProgress[0]), ["paid", "next", ...Array(10).fill("pending")]);
+  assertPresent(initialProgress[0], "Opłacono", "Oczekuje na płatność");
+  assert.match(summaryValue(section, "Łączna kwota"), /^3 ?000 zł$/);
+  assert.equal(summaryValue(section, "Opłacono"), "250 zł");
+  assert.match(summaryValue(section, "Pozostało do zapłaty"), /^2 ?750 zł$/);
+  assert.equal(section.split(nextPaymentLabel).length, 2);
+  assert.match(section, new RegExp(`<dt>${nextPaymentLabel}<\\/dt><dd><time datetime="${installments[1][5]}"`, "i"));
+  assert.match(summaryValue(section, nextPaymentLabel), /250 zł$/);
+  const details = section.match(/<details\b[^>]*>[\s\S]*?<\/details>/)?.[0];
+  assert.ok(details, "The installment schedule has a details disclosure.");
+  assert.doesNotMatch(details, /^<details\b[^>]*\sopen\b/);
+  assertPresent(details, "Zobacz szczegóły", "Ukryj szczegóły", "<table", "1/12", "12/12",
+    title, installments[0][5], installments[0][8], "250 zł", "Opłacono", "Oczekuje na płatność",
+    agencyRecords.note, agencyRecords.recipient, agencyRecords.bankAccount, agencyRecords.reference);
+  assert.equal([...details.matchAll(/<tbody\b[^>]*>[\s\S]*?<\/tbody>/g)]
+    .flatMap(([body]) => body.match(/<tr\b/g) ?? []).length, 12);
+
+  const second = agencyInstallments({
+    offerId: existingOffer,
+    agreementId: "test-druga-umowa",
+    title: "Usługa dodatkowa w ratach",
+    payments: [{ amount: 90.5, dueIn: -3 }, { amount: 120, dueIn: 4, paid: true }],
+  });
+  for (const row of second) {
+    row[2] = installments[0][2];
+    row[3] = row[3].replace(", rata", " — rata");
+  }
+  const outOfOrder = installments.map((row) => row.slice());
+  outOfOrder[1][5] = second[0][5];
+  outOfOrder[2][6] = 300;
+  outOfOrder[3][7] = "paid";
+  outOfOrder[3][8] = installments[0][8];
+  const oneTime = workbook().AgencySettlements[2];
+  const mixed = await render([...outOfOrder, ...second, oneTime]);
+  assertPresent(plain(mixed), title, "Usługa dodatkowa w ratach", "210,50 zł", "12 rat", "2 raty");
+  assert.match(plain(mixed), /3 ?050 zł/);
+  assertAbsent(plain(mixed), "12 rat po", "2 raty po");
+  const mixedProgress = progressLists(mixed);
+  const mixedLists = mixedProgress.map(indicatorStates);
+  assert.deepEqual(mixedLists.find((list) => list.length === 12),
+    ["paid", "overdue", "next", "paid", ...Array(8).fill("pending")]);
+  assert.deepEqual(mixedLists.find((list) => list.length === 2), ["overdue", "paid"]);
+  assert.equal(mixedLists.length, 2);
+  assert.equal(mixed.split(nextPaymentLabel).length, 2);
+  assert.match(mixed, new RegExp(`<dt>${nextPaymentLabel}<\\/dt><dd><time datetime="${oneTime[5]}"`, "i"));
+  assert.match(summaryValue(mixed, nextPaymentLabel), /320,50 zł$/);
+  for (const progress of mixedProgress) assertPresent(progress, "Termin płatności minął");
+  assertPresent(settlementRow(mixed, agencyRecords.oneTimeDescription), "320,50 zł", oneTime[5], "Oczekuje na płatność");
+
+  const paid = installments.map((row) => [...row.slice(0, 7), "paid", installments[0][8], ...row.slice(9)]);
+  const paidSection = await render(paid);
+  assert.deepEqual(indicatorStates(progressLists(paidSection)[0]), Array(12).fill("paid"));
+  assert.match(summaryValue(paidSection, "Opłacono"), /^3 ?000 zł$/);
+  assert.equal(summaryValue(paidSection, "Pozostało do zapłaty"), "0 zł");
+  assertAbsent(paidSection, nextPaymentLabel);
+
+  const overdue = await render(second);
+  assert.deepEqual(indicatorStates(progressLists(overdue)[0]), ["overdue", "paid"]);
+  assert.equal(summaryValue(overdue, "Pozostało do zapłaty"), "90,50 zł");
+  assertAbsent(overdue, nextPaymentLabel);
+
+  const ambiguous = await render([...second, ["duplicate-sequence", ...second[0].slice(1)]]);
+  assert.deepEqual(progressLists(ambiguous), []);
+  assert.equal(ambiguous.split("<h4").length - 1, 3);
+  assertPresent(ambiguous, "90,50 zł", "120 zł", "Termin płatności minął", "Opłacono");
 });
 
 test("agency Sheets corrections and owner history survive tenancy changes without becoming tenant-visible", async (t) => {

@@ -124,6 +124,29 @@ textarea.control {
   text-underline-offset: 0.2em;
 }
 
+.form.compact {
+  gap: 0.65rem;
+  margin-top: 0.7rem;
+}
+
+.compact .field,
+.compact .actions {
+  gap: 0.3rem;
+}
+
+.compact .control {
+  padding-block: 0.6rem;
+}
+
+.compact textarea.control {
+  min-height: 5.5rem;
+}
+
+.compact .submit {
+  min-height: 2.75rem;
+  padding-block: 0.55rem;
+}
+
 @media (max-width: 30rem) {
   .submit {
     width: 100%;
