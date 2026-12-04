@@ -56,6 +56,10 @@ function indicatorStates(markup) {
   return [...markup.matchAll(/<li\b[^>]*data-state="([^"]+)"/g)].map(([, state]) => state);
 }
 
+function indicatorMarks(markup) {
+  return [...markup.matchAll(/<span\b[^>]*aria-hidden="true"[^>]*>([^<]*)<\/span>/g)].map(([, mark]) => mark);
+}
+
 async function startPortal(t, { rental = workbook(), notify = false } = {}) {
   const server = await startNext(t, { catalog: catalogWorkbook(), rental, notify });
   const signedOut = await page(server, path);
@@ -200,6 +204,7 @@ test("authorized agency installment groups render independently with an accessib
   const initialProgress = progressLists(section);
   assert.equal(initialProgress.length, 1);
   assert.deepEqual(indicatorStates(initialProgress[0]), ["paid", "next", ...Array(10).fill("pending")]);
+  assert.deepEqual(indicatorMarks(initialProgress[0]), ["✓", ...Array(11).fill("")]);
   assertPresent(initialProgress[0], "Opłacono", "Oczekuje na płatność");
   assert.match(summaryValue(section, "Łączna kwota"), /^3 ?000 zł$/);
   assert.equal(summaryValue(section, "Opłacono"), "250 zł");
@@ -245,7 +250,11 @@ test("authorized agency installment groups render independently with an accessib
   assert.equal(mixed.split(nextPaymentLabel).length, 2);
   assert.match(mixed, new RegExp(`<dt>${nextPaymentLabel}<\\/dt><dd><time datetime="${oneTime[5]}"`, "i"));
   assert.match(summaryValue(mixed, nextPaymentLabel), /320,50 zł$/);
-  for (const progress of mixedProgress) assertPresent(progress, "Termin płatności minął");
+  for (const progress of mixedProgress) {
+    assertPresent(progress, "Termin płatności minął");
+    const expectedMarks = indicatorStates(progress).map((state) => state === "paid" ? "✓" : "");
+    assert.deepEqual(indicatorMarks(progress), expectedMarks);
+  }
   assertPresent(settlementRow(mixed, agencyRecords.oneTimeDescription), "320,50 zł", oneTime[5], "Oczekuje na płatność");
 
   const paid = installments.map((row) => [...row.slice(0, 7), "paid", installments[0][8], ...row.slice(9)]);

@@ -13,7 +13,6 @@ const statusLabels = {
   paid: "Opłacono",
   overdue: "Termin płatności minął",
 } as const;
-const progressMarks = { paid: "✓", next: "→", pending: "", overdue: "!" };
 const installmentLabels: Partial<Record<Intl.LDMLPluralRule, string>> = { one: "rata", few: "raty" };
 
 type SettlementSummary = ReturnType<typeof summarizeAgencySettlements>;
@@ -104,7 +103,7 @@ function InstallmentProgress({ records, upcoming }: { records: AgencyInstallment
         const label = `Rata ${record.installment}: ${statusLabels[record.status]}${state === "next" ? " (najbliższa rata)" : ""}`;
         return (
           <li key={record.id} className={styles.step} data-state={state} title={label}>
-            <span className={styles.marker} aria-hidden="true">{progressMarks[state]}</span>
+            <span className={styles.marker} aria-hidden="true">{record.status === "paid" && "✓"}</span>
             <span className={styles.visuallyHidden}>{label}</span>
           </li>
         );

@@ -48,9 +48,9 @@
 }
 
 .progress {
+  --marker-size: clamp(0.9rem, 4.5vw, 1.25rem);
   display: flex;
   min-width: 0;
-  max-width: 36rem;
   overflow-x: auto;
   padding-block: 0.2rem;
 }
@@ -64,18 +64,22 @@
 .step {
   position: relative;
   display: grid;
-  place-items: center;
-  flex: 1 0 1.125rem;
-  max-width: 3rem;
+  align-items: center;
+  justify-items: start;
+  flex: 1 0 calc(var(--marker-size) + 0.25rem);
+}
+
+.step:last-child {
+  flex: 0 0 var(--marker-size);
 }
 
 .step:not(:last-child)::after {
   content: "";
   position: absolute;
   top: 50%;
-  inset-inline-start: 50%;
+  inset-inline-start: calc(var(--marker-size) / 2);
   width: 100%;
-  border-top: 1px solid #b9bfba;
+  border-top: 1px solid #c9cfc5;
 }
 
 .marker {
@@ -83,33 +87,20 @@
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 0.95rem;
-  height: 0.95rem;
+  width: var(--marker-size);
+  height: var(--marker-size);
   border-radius: 50%;
-  border: 1px solid #76817e;
-  background: #fffdfa;
-  color: #4a5b60;
-  font-size: 0.72rem;
+  border: 1px solid #e6d29e;
+  background: #f9edca;
+  font-size: calc(var(--marker-size) * 0.67);
   font-weight: 750;
   line-height: 1;
 }
 
 .step[data-state='paid'] .marker {
-  border-color: #235d41;
-  background: #235d41;
-  color: #fffdfa;
-}
-
-.step[data-state='next'] .marker {
-  border-color: #8d5f17;
-  background: #f7edd6;
-  color: #69460d;
-}
-
-.step[data-state='overdue'] .marker {
-  border-color: #a52c39;
-  background: #fbe9e9;
-  color: #8e2230;
+  border-color: #b7d8c0;
+  background: #dcefe1;
+  color: #236641;
 }
 
 .toggle {
