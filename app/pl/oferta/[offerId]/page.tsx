@@ -98,31 +98,32 @@ export default async function PropertyPage({ params }: PageProps) {
 
       <main className={styles.container}>
         <section className={styles.hero} aria-labelledby="property-title">
+          {tenantAcquisition && (
+            <div className={styles.rentalStatus}>
+              <div className={styles.rentalStatusHeader}>
+                {availabilityBadge}
+                <p>{tenantAcquisition.durationLabel}</p>
+              </div>
+              <div className={styles.rentalDates}>
+                <dl>
+                  <dt>Umowa pośrednictwa</dt>
+                  <dd><time dateTime={tenantAcquisition.brokerageAgreementSignedOn}>
+                    {formatCalendarDate(tenantAcquisition.brokerageAgreementSignedOn)}
+                  </time></dd>
+                </dl>
+                <span className={styles.rentalDateArrow} aria-hidden="true">→</span>
+                <dl>
+                  <dt>Znalezienie najemców</dt>
+                  <dd><time dateTime={tenantAcquisition.tenantsFoundOn}>
+                    {formatCalendarDate(tenantAcquisition.tenantsFoundOn)}
+                  </time></dd>
+                </dl>
+              </div>
+            </div>
+          )}
           <div className={styles.heroText}>
             <div>
-              {tenantAcquisition ? (
-                <div className={styles.rentalStatus}>
-                  <div className={styles.rentalStatusHeader}>
-                    {availabilityBadge}
-                    <p>{tenantAcquisition.durationLabel}</p>
-                  </div>
-                  <div className={styles.rentalDates}>
-                    <dl>
-                      <dt>Umowa pośrednictwa</dt>
-                      <dd><time dateTime={tenantAcquisition.brokerageAgreementSignedOn}>
-                        {formatCalendarDate(tenantAcquisition.brokerageAgreementSignedOn)}
-                      </time></dd>
-                    </dl>
-                    <span className={styles.rentalDateArrow} aria-hidden="true">→</span>
-                    <dl>
-                      <dt>Znalezienie najemców</dt>
-                      <dd><time dateTime={tenantAcquisition.tenantsFoundOn}>
-                        {formatCalendarDate(tenantAcquisition.tenantsFoundOn)}
-                      </time></dd>
-                    </dl>
-                  </div>
-                </div>
-              ) : availabilityBadge}
+              {!tenantAcquisition && availabilityBadge}
               <p className={styles.offerNumber}>Oferta <span>{offerNumber}</span></p>
               <h1 id="property-title">{location.streetAddress}</h1>
               <dl className={styles.location}>
@@ -182,7 +183,7 @@ export default async function PropertyPage({ params }: PageProps) {
           </section>
         </section>
 
-        <div className={styles.detailsGrid}>
+        <div className={`${styles.detailsGrid}${refinedOffer ? ` ${styles.refinedDetailsGrid}` : ""}`}>
           <div className={`${styles.card} ${styles.details}`}>
             <section aria-labelledby="informacje">
               <h2 id="informacje">Informacje o nieruchomości</h2>
@@ -201,26 +202,30 @@ export default async function PropertyPage({ params }: PageProps) {
             )}
           </div>
 
-          <section className={`${styles.card} ${styles.video}`} id="spacer-wideo" aria-labelledby="video-title">
-            <h2 id="video-title">Spacer wideo</h2>
-            {media.youtubeVideoId
-              ? <PropertyWalkthrough youtubeVideoId={media.youtubeVideoId} />
-              : <p>Spacer wideo w przygotowaniu.</p>}
-          </section>
+          <div className={styles.presentation}>
+            <section className={`${styles.card} ${styles.video}`} id="spacer-wideo" aria-labelledby="video-title">
+              <h2 id="video-title">Spacer wideo</h2>
+              {media.youtubeVideoId
+                ? <PropertyWalkthrough youtubeVideoId={media.youtubeVideoId} />
+                : <p>Spacer wideo w przygotowaniu.</p>}
+            </section>
 
-          <section className={`${styles.card} ${styles.plan}`} aria-labelledby="rzut">
-            <h2 id="rzut">Rzut 2D</h2>
-            {media.floorPlan ? (
-              <img src={media.floorPlan.url} alt={media.floorPlan.alt} loading="lazy" referrerPolicy="no-referrer" />
-            ) : (
-              <div className={`${styles.placeholder} ${styles.planPlaceholder}`}>
-                <div className={styles.placeholderLabel}>
-                  <span className={styles.planIcon} aria-hidden="true" />
-                  <p>Rzut w przygotowaniu</p>
+            <section className={`${styles.card} ${styles.plan}`} aria-labelledby="rzut">
+              <h2 id="rzut">{refinedOffer ? "Plan 2D" : "Rzut 2D"}</h2>
+              {media.floorPlan ? (
+                <img src={media.floorPlan.url} alt={media.floorPlan.alt} loading="lazy" referrerPolicy="no-referrer" />
+              ) : refinedOffer ? (
+                <p className={styles.planPending}>Plan 2D w przygotowaniu.</p>
+              ) : (
+                <div className={`${styles.placeholder} ${styles.planPlaceholder}`}>
+                  <div className={styles.placeholderLabel}>
+                    <span className={styles.planIcon} aria-hidden="true" />
+                    <p>Rzut w przygotowaniu</p>
+                  </div>
                 </div>
-              </div>
-            )}
-          </section>
+              )}
+            </section>
+          </div>
 
           <section className={`${styles.card} ${styles.contact}${refinedOffer ? ` ${styles.compactContact}` : ""}`} id="kontakt" aria-labelledby="contact-title">
             <h2 id="contact-title">Kontakt z agencją</h2>

@@ -45,6 +45,12 @@ function ownerImageSources(html) {
   return imageSources(section[0]);
 }
 
+function floorPlanSection(html) {
+  const section = html.match(/<section\b[^>]*aria-labelledby="rzut"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section, "The Polish floor plan section is present.");
+  return section;
+}
+
 function assertSanityImages(sources, photos) {
   assert.equal(sources.length, photos.length);
   for (const [index, source] of sources.entries()) {
@@ -56,8 +62,10 @@ function assertSanityImages(sources, photos) {
 
 test("the built site serves active Sheets offers with property metadata and keeps owner material private", async (t) => {
   const catalog = catalogWorkbook();
+  const pilotPlanUrl = "https://lh3.googleusercontent.com/d/test-pilot-catalog-floorplan";
   catalog.Properties[1][0] = "01U/1126";
   catalog.Media.push(
+    [existingOffer, "floorplan", pilotPlanUrl, "Rzut oferty testowej", 1],
     ["06U-1226", "photo", "https://lh3.googleusercontent.com/d/test-route-photo", "Zdjęcie testowe", 1],
     ["06U-1226", "floorplan", "https://lh3.googleusercontent.com/d/test-route-plan", "Rzut testowy", 2],
   );
@@ -79,6 +87,11 @@ test("the built site serves active Sheets offers with property metadata and keep
   assert.match(existing.html, /name="offer_number"[^>]*value="01U-1126"/);
   assert.ok(existing.html.includes(`href="https://www.youtube.com/watch?v=${existingVideo}"`));
   assert.match(existing.html, /Odtwórz spacer wideo/);
+  const pilotPlan = floorPlanSection(existing.html);
+  assert.match(pilotPlan, /<h2 id="rzut">Plan 2D<\/h2>/);
+  assert.deepEqual(imageSources(pilotPlan), [pilotPlanUrl]);
+  assert.match(pilotPlan, /alt="Rzut oferty testowej"/);
+  assert.doesNotMatch(pilotPlan, /w przygotowaniu/);
   assert.match(added.html, /<title>ul\. Przykładowa 22, Gdańsk \| SERPAKOWSKI<\/title>/);
   assert.match(added.html, /<link rel="canonical" href="https:\/\/[^"]+\/pl\/oferta\/02U-1226"\s*\/>/);
   assert.match(added.html, /Zdjęcia w przygotowaniu/);
@@ -166,6 +179,11 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
   assert.ok(pilot.html.includes("2 500 zł"));
   assert.ok(publicImageSources(pilot.html).includes(catalogPhotoUrl));
   assert.ok(pilot.html.includes(`href="https://www.youtube.com/watch?v=${existingVideo}"`));
+  const pilotPlan = floorPlanSection(pilot.html);
+  assert.match(pilotPlan, /<h2 id="rzut">Plan 2D<\/h2>/);
+  assert.match(pilotPlan, /Plan 2D w przygotowaniu\./);
+  assert.deepEqual(imageSources(pilotPlan), []);
+  assert.ok(pilot.html.indexOf('id="spacer-wideo"') < pilot.html.indexOf(pilotPlan));
   const contact = pilot.html.match(/<section\b[^>]*\sid="kontakt"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert.ok(contact);
   assert.match(contact, /Kontakt z agencją/);
@@ -175,6 +193,7 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
 
   const otherRented = await page(server, newPath);
   assert.match(otherRented.html, /data-status="rented"[^>]*>Wynajęte</);
+  assert.match(floorPlanSection(otherRented.html), /<h2 id="rzut">Rzut 2D<\/h2>/);
   assert.doesNotMatch(otherRented.html, /Umowa pośrednictwa|Znalezienie najemców|Najemcy znalezieni w/);
   assert.ok(otherRented.html.includes(removedHeading));
   assert.ok(otherRented.html.includes(removedSentence));
@@ -187,7 +206,7 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
     const home = await page(server, `/${language}`);
     assert.equal(home.response.status, 200);
     assert.match(home.html, new RegExp(`<html[^>]+lang="${language}"`));
-    assert.doesNotMatch(home.html, /Najemcy znalezieni w|Rozliczenia z agencją/);
+    assert.doesNotMatch(home.html, /Najemcy znalezieni w|Rozliczenia z agencją|Plan 2D/);
     const offer = await page(server, `/${language}/oferta/${existingOffer}`);
     assert.equal(offer.response.status, 404);
   }
