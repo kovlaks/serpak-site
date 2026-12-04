@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getActiveProperty } from "../../../../lib/property-catalog";
-import { getPropertyGallery } from "../../../../lib/sanity-property-gallery";
+import { getPropertyGallery, pilotGalleryProperty } from "../../../../lib/sanity-property-gallery";
 import OwnerArea from "./OwnerArea";
+import PropertyPhotoCarousel from "./PropertyPhotoCarousel";
 import PropertyWalkthrough from "./PropertyWalkthrough";
 import PropertyInquiryForm from "./PropertyInquiryForm";
 import styles from "./property.module.css";
@@ -51,7 +52,8 @@ export default async function PropertyPage({ params }: PageProps) {
   if (!property) notFound();
 
   const { offerNumber, location, media, rent, features, description, availabilityStatus } = property;
-  const [mainPhoto, ...galleryPhotos] = await getPropertyGallery(offerNumber, "publicPhotos", media.photos);
+  const photos = await getPropertyGallery(offerNumber, "publicPhotos", media.photos);
+  const [mainPhoto, ...galleryPhotos] = photos;
   const mainPhotoSizes = galleryPhotos.length
     ? "(min-width: 80rem) 51rem, (min-width: 40rem) 65vw, 92vw"
     : "(min-width: 80rem) 72rem, 92vw";
@@ -90,7 +92,9 @@ export default async function PropertyPage({ params }: PageProps) {
           </div>
 
           <section aria-label="Zdjęcia nieruchomości">
-            <div className={styles.gallery}>
+            {offerNumber === pilotGalleryProperty && mainPhoto ? (
+              <PropertyPhotoCarousel photos={photos} sizes="(min-width: 80rem) 72rem, 92vw" />
+            ) : <div className={styles.gallery}>
               {mainPhoto ? (
                 <img
                   className={styles.mainPhoto}
@@ -130,7 +134,7 @@ export default async function PropertyPage({ params }: PageProps) {
                   <div className={styles.placeholder}><span className={styles.photoIcon} /></div>
                 </div>
               )}
-            </div>
+            </div>}
           </section>
         </section>
 

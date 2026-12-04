@@ -9,6 +9,7 @@ import { canonicalOfferIdFromRoute } from "../../../../lib/property-catalog-sche
 import { getPropertyGallery } from "../../../../lib/sanity-property-gallery";
 import OwnerPinForm from "./OwnerPinForm";
 import OwnerReport from "./OwnerReport";
+import PropertyPhotoCarousel from "./PropertyPhotoCarousel";
 import { signInOwner, signOutOwner } from "./owner-actions";
 import styles from "./owner-area.module.css";
 
@@ -54,20 +55,7 @@ export default async function OwnerArea({ offerId }: { offerId: string }) {
           <div className={styles.reportHeader}>
             <h3 id="owner-photos-title">Zdjęcia dla właściciela</h3>
           </div>
-          <ul className={styles.ownerPhotos}>
-            {ownerPhotos.map((photo, index) => (
-              <li key={`${photo.url}-${index}`}>
-                <img
-                  src={photo.url}
-                  srcSet={photo.srcSet}
-                  sizes="(min-width: 80rem) 22rem, (min-width: 60rem) 29vw, (min-width: 40rem) 44vw, 84vw"
-                  alt={photo.alt}
-                  loading="lazy"
-                  referrerPolicy="no-referrer"
-                />
-              </li>
-            ))}
-          </ul>
+          <PropertyPhotoCarousel photos={ownerPhotos} sizes="(min-width: 80rem) 68rem, 84vw" lazy />
         </section>
       )}
     </section>
