@@ -2,7 +2,7 @@
 
 SERPAKOWSKI can maintain several properties in one private spreadsheet. Each owner signs in on the property page with the existing six-digit PIN. Google Drive document folders use their own sharing permissions. See the [owner PIN and Drive setup](owner-pin.md).
 
-The first property uses the offer number `01U/1126` in the spreadsheet and the page `/pl/oferta/01U-1126` on the website. Use the canonical offer number from the property listing in every row. The schema accepts two digits, an uppercase ASCII letter, a slash, and four digits. Match the exact offer number, including any leading zeroes.
+Use `01U-1126` for the first property's rows and `/pl/oferta/01U-1126` for its website page. Use the canonical offer number from the listing in every row, preserving leading zeroes. The schema accepts two digits, an uppercase ASCII letter, a hyphen and four digits. Existing exact slash-separated numbers such as `01U/1126` identify the same property while rows are migrated.
 
 ## Spreadsheet template
 
@@ -14,7 +14,7 @@ Before pasting or entering dates, format `Statistics!G:G`, `Viewings!B:B`, and `
 
 ```tsv
 offerId	olxViews	otodomViews	inquiries	scheduledViewings	completedViewings	updatedAt
-01U/1126	128	74	9	3	2	2026-10-15
+01U-1126	128	74	9	3	2	2026-10-15
 ```
 
 Maintain one row per property. Record OLX and Otodom views independently. The agency enters these counts manually. Use whole numbers greater than or equal to zero. Leave a metric blank when it is unknown and enter `0` for a confirmed zero. Set `updatedAt` to the date these statistics were last updated, or leave it blank if the date is unknown. An invalid metric or date excludes the row. When multiple valid statistics rows match one offer, the statistics for that offer are omitted until the duplicate is resolved.
@@ -23,8 +23,8 @@ Maintain one row per property. Record OLX and Otodom views independently. The ag
 
 ```tsv
 offerId	date	status	feedback
-01U/1126	2026-10-12	Odbyta	Osoba oglądająca poprosiła o więcej informacji o warunkach najmu.
-01U/1126	2026-10-16	Zaplanowana
+01U-1126	2026-10-12	Odbyta	Osoba oglądająca poprosiła o więcej informacji o warunkach najmu.
+01U-1126	2026-10-16	Zaplanowana
 ```
 
 Add one row per viewing. Update the row when its status changes. Enter a date and a short Polish status of up to 80 characters. Feedback is optional and limited to 500 characters. Keep feedback anonymous and leave out names, phone numbers, email addresses and identifying details. The dashboard shows up to 50 of the most recent valid viewings in chronological order.
@@ -33,13 +33,13 @@ Add one row per viewing. Update the row when its status changes. Enter a date an
 
 ```tsv
 offerId	stageId	state	note
-01U/1126	preparation	done	Materiały do ogłoszenia są gotowe.
-01U/1126	publication	done
-01U/1126	marketing	done
-01U/1126	viewings	current	Trwają prezentacje nieruchomości.
-01U/1126	tenant-selection	pending
-01U/1126	agreement	pending
-01U/1126	handover	pending
+01U-1126	preparation	done	Materiały do ogłoszenia są gotowe.
+01U-1126	publication	done
+01U-1126	marketing	done
+01U-1126	viewings	current	Trwają prezentacje nieruchomości.
+01U-1126	tenant-selection	pending
+01U-1126	agreement	pending
+01U-1126	handover	pending
 ```
 
 Maintain one row per stage for each property. Set `state` to `done`, `current` or `pending`. Optionally add a note of up to 500 characters. The dashboard follows the rental workflow order shown in the template. An omitted or conflicting stage has no reported state. Edit the existing row to update a stage.
@@ -48,15 +48,15 @@ Maintain one row per stage for each property. Set `state` to `done`, `current` o
 
 ```tsv
 offerId	date	message
-01U/1126	2026-10-15	Agencja zebrała informacje po pierwszych prezentacjach.
-01U/1126	2026-10-09	Ogłoszenie zostało opublikowane.
+01U-1126	2026-10-15	Agencja zebrała informacje po pierwszych prezentacjach.
+01U-1126	2026-10-09	Ogłoszenie zostało opublikowane.
 ```
 
 Add one row per agency update. A date and message are required. The message can be up to 500 characters. The dashboard shows up to 50 of the most recent valid updates, newest first.
 
 ### Add another property
 
-Add the property through the spreadsheet and configure its owner PIN and optional Drive folder. Add report rows in the four reporting tabs using the same canonical offer number with the slash. [Property catalog setup and publishing](property-catalog.md)
+Add the property through the spreadsheet and configure its owner PIN and optional Drive folder. Add report rows in the four reporting tabs using the same canonical offer number with the hyphen. [Property catalog setup and publishing](property-catalog.md)
 
 ## Configure private Google access
 
@@ -76,11 +76,11 @@ Add the property through the spreadsheet and configure its owner PIN and optiona
 | `UPSTASH_REDIS_REST_URL` | HTTPS REST endpoint for this environment's dedicated Upstash database. |
 | `UPSTASH_REDIS_REST_TOKEN` | Writable REST token from that database. Store as a Vercel Secret. |
 | `OWNER_SESSION_SECRET` | Stable, 64-character hexadecimal signing secret for the environment. Store as a Vercel Secret. |
-| `OWNER_PIN_01U_1126` | Six-digit PIN for offer `01U/1126`. Store each property's PIN as its own Vercel Secret. |
+| `OWNER_PIN_01U_1126` | Six-digit PIN for offer `01U-1126`. Store each property's PIN as its own Vercel Secret. |
 
 Keep these variables server-side. Keep credential files, private keys and secret values out of Git, logs and support messages. Use names without the `NEXT_PUBLIC_` prefix. Keep owner reporting data in the restricted spreadsheet and use only fictional rows in repository templates and test fixtures. See the [complete Redis and Vercel setup](owner-pin.md#set-up-the-persistent-pin-limiter).
 
-To run a local test, use a spreadsheet containing fictional data, a separate test Upstash database and disposable owner access settings. Prepare the four report tabs and the three catalog tabs with `01U/1126` marked `active` for the PIN below. Point `jq` at the downloaded key file outside the repository. Enter the test database's writable REST token at the prompt. [Catalog spreadsheet schema](property-catalog.md#prepare-the-workbook)
+To run a local test, use a spreadsheet containing fictional data, a separate test Upstash database and disposable owner access settings. Prepare the four report tabs and the three catalog tabs with `01U-1126` marked `active` for the PIN below. Point `jq` at the downloaded key file outside the repository. Enter the test database's writable REST token at the prompt. [Catalog spreadsheet schema](property-catalog.md#prepare-the-workbook)
 
 ```bash
 export OWNER_REPORTS_MODE=sheet
@@ -99,7 +99,7 @@ Open the property page and sign in with the local PIN. To return to the demonstr
 
 ## Manually activate Production sheet reports
 
-For existing live reports, preserve the current settings during catalog rollout. [Catalog migration](property-catalog.md#migrate-01u1126-before-rollout)
+The steps below apply to the first activation of live reports. Existing live reports use the current server settings during identifier migration. [Workbook migration](property-catalog.md#migrate-the-pilot-identifier-after-deployment)
 
 1. Use a protected Vercel Preview with separate Redis credentials, PINs, signing secret and a restricted spreadsheet containing fictional catalog and reporting data. Scope `OWNER_REPORTS_MODE=sheet`, `OWNER_REPORTS_SHEET_ID` and `OWNER_REPORTS_GOOGLE_CREDENTIALS` to that Preview. Use the **Secret** type for the Google credentials. Apply the settings on a new Preview deployment of the reviewed code. [Vercel environment variables](https://vercel.com/docs/environment-variables)
 2. Verify that a signed-out request shows no report and a correct PIN opens only the intended offer's rows. Check that a fictional row tagged to a different offer stays hidden. Check logout and the Drive link.

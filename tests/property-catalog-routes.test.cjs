@@ -16,12 +16,13 @@ const {
   existingVideo,
   newOffer,
   redisUrl,
+  reportingWorkbook,
   sheetsEnvironment,
 } = require("./property-catalog-fixtures.cjs");
 
 const root = resolve(__dirname, "..");
-const existingPath = `/pl/oferta/${existingOffer.replace("/", "-")}`;
-const newPath = `/pl/oferta/${newOffer.replace("/", "-")}`;
+const existingPath = `/pl/oferta/${existingOffer}`;
+const newPath = `/pl/oferta/${newOffer}`;
 const mockPin = "032467";
 const secondPin = "674230";
 const firstUpdate = "Fikcyjna prywatna aktualizacja pierwszej oferty.";
@@ -50,7 +51,7 @@ async function reservePort() {
   return port;
 }
 
-async function startNext(t, { catalog, reports, sanity = {} }) {
+async function startNext(t, { catalog, reports, sanity = [] }) {
   const buildDirectory = join(root, ".next");
   assert.ok(existsSync(join(buildDirectory, "BUILD_ID")), "Run npm run build before the route tests.");
   const scratch = mkdtempSync(join(tmpdir(), "serpak-catalog-routes-"));
@@ -66,7 +67,7 @@ async function startNext(t, { catalog, reports, sanity = {} }) {
     writeFileSync(workbookFile, JSON.stringify({ catalog: nextCatalog, reports: nextReports }));
   };
   const setRedis = (state) => writeFileSync(redisFile, state);
-  const setSanity = (responses) => writeFileSync(sanityFile, JSON.stringify(responses));
+  const setSanity = (documents) => writeFileSync(sanityFile, JSON.stringify(documents));
   const sanityQueries = () => readFileSync(sanityQueriesFile, "utf8").split("\n").filter(Boolean);
   const expireDataCache = () => {
     const fetchCache = join(scratchBuild, "cache", "fetch-cache");
@@ -196,11 +197,14 @@ function assertSanityImages(sources, photos) {
 
 test("the built site serves active Sheets offers with property metadata and keeps owner material private", async (t) => {
   const catalog = catalogWorkbook();
+  catalog.Properties[1][0] = "01U/1126";
   catalog.Media.push(
-    ["06U/1226", "photo", "https://lh3.googleusercontent.com/d/test-route-photo", "Zdjęcie testowe", 1],
-    ["06U/1226", "floorplan", "https://lh3.googleusercontent.com/d/test-route-plan", "Rzut testowy", 2],
+    ["06U-1226", "photo", "https://lh3.googleusercontent.com/d/test-route-photo", "Zdjęcie testowe", 1],
+    ["06U-1226", "floorplan", "https://lh3.googleusercontent.com/d/test-route-plan", "Rzut testowy", 2],
   );
-  const server = await startNext(t, { catalog });
+  const reports = reportingWorkbook();
+  reports.Updates[1][0] = "01U/1126";
+  const server = await startNext(t, { catalog, reports });
   const existing = await page(server, existingPath);
   const added = await page(server, newPath);
 
@@ -211,6 +215,9 @@ test("the built site serves active Sheets offers with property metadata and keep
     assert.doesNotMatch(html, /fictional-(existing|new)-folder|Fikcyjna prywatna aktualizacja/);
   }
   assert.match(existing.html, /<title>ul\. Pieskowa Skała 15, Warszawa \| SERPAKOWSKI<\/title>/);
+  assert.match(existing.html, /Oferta <span>01U-1126<\/span>/);
+  assert.match(existing.html, /<meta name="description" content="Oferta 01U-1126\./);
+  assert.match(existing.html, /name="offer_number"[^>]*value="01U-1126"/);
   assert.ok(existing.html.includes(`href="https://www.youtube.com/watch?v=${existingVideo}"`));
   assert.match(existing.html, /Odtwórz spacer wideo/);
   assert.match(added.html, /<title>ul\. Przykładowa 22, Gdańsk \| SERPAKOWSKI<\/title>/);
@@ -284,9 +291,16 @@ test("catalog outages hide property pages and preserve the Polish homepage video
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ offerNumber }),
   });
-  const existing = await request(" 01u/1126 ");
-  assert.equal(existing.status, 200);
-  assert.deepEqual(await existing.json(), { youtubeVideoId: existingVideo });
+  for (const identifier of ["01U-1126", "01U/1126", " 01u/1126 "]) {
+    const existing = await request(identifier);
+    assert.equal(existing.status, 200, identifier);
+    assert.deepEqual(await existing.json(), { youtubeVideoId: existingVideo });
+  }
+  for (const invalid of ["01U_1126", "01U--1126", "01U/11260", "01 U-1126", "01ſ-1126", "pl/oferta/01U-1126"]) {
+    const response = await request(invalid);
+    assert.equal(response.status, 400, invalid);
+    assert.deepEqual(await response.json(), { error: "invalid_offer_number" });
+  }
   const newCatalogOffer = await request(newOffer);
   assert.equal(newCatalogOffer.status, 404);
   assert.deepEqual(await newCatalogOffer.json(), { error: "offer_not_found" });
@@ -297,7 +311,7 @@ test("the pilot page renders independent published galleries across the existing
   const ownerPhotos = [firstOwnerPhoto, secondOwnerPhoto];
   const server = await startNext(t, {
     catalog: catalogWithPilotPhoto(),
-    sanity: { publicPhotos: { photos: publicPhotos }, ownerPhotos: { photos: ownerPhotos } },
+    sanity: [{ propertyIdentifier: "01U/1126", publicPhotos, ownerPhotos }],
   });
 
   const otherProperty = await page(server, newPath);
@@ -328,10 +342,21 @@ test("the pilot page renders independent published galleries across the existing
   assert.deepEqual(ownerImageSources(signedOutAgain.html), []);
   assert.ok(ownerPhotos.every(({ assetUrl }) => !signedOutAgain.html.includes(assetUrl)));
 
-  const reorderedPublic = [secondPublicPhoto, firstPublicPhoto];
-  server.setSanity({ publicPhotos: { photos: reorderedPublic }, ownerPhotos: { photos: ownerPhotos } });
+  server.setSanity([{ propertyIdentifier: existingOffer, publicPhotos, ownerPhotos }]);
   const cached = await page(server, existingPath);
   assertSanityImages(publicImageSources(cached.html), publicPhotos);
+  server.expireDataCache();
+  for (let attempt = 0; attempt < 30 && server.sanityQueries().length < 4; attempt++) {
+    await page(server, existingPath, cookie);
+    await delay(50);
+  }
+  assert.deepEqual(server.sanityQueries().slice(2).sort(), ["ownerPhotos", "publicPhotos"]);
+  const migrated = await page(server, existingPath, cookie);
+  assertSanityImages(publicImageSources(migrated.html), publicPhotos);
+  assertSanityImages(ownerImageSources(migrated.html), ownerPhotos);
+
+  const reorderedPublic = [secondPublicPhoto, firstPublicPhoto];
+  server.setSanity([{ propertyIdentifier: existingOffer, publicPhotos: reorderedPublic, ownerPhotos }]);
   server.expireDataCache();
   for (let attempt = 0; attempt < 30; attempt++) {
     const refreshed = await page(server, existingPath);
@@ -344,17 +369,16 @@ test("the pilot page renders independent published galleries across the existing
 });
 
 for (const [description, publicPhotos, expectedSources] of [
-  ["a missing document", null, [catalogPhotoUrl]],
   ["an upstream HTTP failure", "http-error", [catalogPhotoUrl]],
   ["a network failure", "network-error", [catalogPhotoUrl]],
-  ["only invalid references", { photos: [{ assetUrl: null }, { assetUrl: "https://example.com/image.jpg" }] }, [catalogPhotoUrl]],
-  ["an explicitly empty array", { photos: [] }, []],
-  ["an unset field on a published document", { photos: null }, []],
+  ["only invalid references", [{ assetUrl: null }, { assetUrl: "https://example.com/image.jpg" }], [catalogPhotoUrl]],
+  ["an explicitly empty array", [], []],
+  ["an unset field on a published document", null, []],
 ]) {
   test(`the pilot public gallery handles ${description}`, async (t) => {
     const server = await startNext(t, {
       catalog: catalogWithPilotPhoto(),
-      sanity: { publicPhotos, ownerPhotos: { photos: [firstOwnerPhoto] } },
+      sanity: [{ propertyIdentifier: existingOffer, publicPhotos, ownerPhotos: [firstOwnerPhoto] }],
     });
     const signedOut = await page(server, existingPath);
     assert.equal(signedOut.response.status, 200);
@@ -364,15 +388,35 @@ for (const [description, publicPhotos, expectedSources] of [
   });
 }
 
+test("the pilot galleries fall back when no matching document or equivalent duplicates exist", async (t) => {
+  for (const sanity of [
+    [{ propertyIdentifier: newOffer, publicPhotos: [firstPublicPhoto], ownerPhotos: [firstOwnerPhoto] }],
+    [
+      { propertyIdentifier: "01U/1126", publicPhotos: [firstPublicPhoto], ownerPhotos: [firstOwnerPhoto] },
+      { propertyIdentifier: existingOffer, publicPhotos: [secondPublicPhoto], ownerPhotos: [secondOwnerPhoto] },
+    ],
+  ]) {
+    const server = await startNext(t, { catalog: catalogWithPilotPhoto(), sanity });
+    const signedOut = await page(server, existingPath);
+    const login = await signIn(server, existingPath, signedOut.html, mockPin);
+    const session = login.headers.get("set-cookie");
+    assert.ok(session?.startsWith("owner_session=sheet."));
+    const signedIn = await page(server, existingPath, session.split(";")[0]);
+    assert.deepEqual(publicImageSources(signedIn.html), [catalogPhotoUrl]);
+    assert.deepEqual(ownerImageSources(signedIn.html), []);
+    assert.deepEqual(server.sanityQueries(), ["publicPhotos", "ownerPhotos"]);
+  }
+});
+
 test("the published empty public gallery survives a failed cache refresh", async (t) => {
   const server = await startNext(t, {
     catalog: catalogWithPilotPhoto(),
-    sanity: { publicPhotos: { photos: [] } },
+    sanity: [{ propertyIdentifier: existingOffer, publicPhotos: [] }],
   });
   assert.deepEqual(publicImageSources((await page(server, existingPath)).html), []);
   assert.deepEqual(server.sanityQueries(), ["publicPhotos"]);
 
-  server.setSanity({ publicPhotos: "http-error" });
+  server.setSanity([{ propertyIdentifier: existingOffer, publicPhotos: "http-error" }]);
   server.expireDataCache();
   assert.deepEqual(publicImageSources((await page(server, existingPath)).html), []);
   for (let attempt = 0; attempt < 30 && server.sanityQueries().length < 2; attempt++) await delay(50);
@@ -386,7 +430,11 @@ test("the published empty public gallery survives a failed cache refresh", async
 test("an intentionally empty owner gallery does not empty the public gallery", async (t) => {
   const server = await startNext(t, {
     catalog: catalogWithPilotPhoto(),
-    sanity: { publicPhotos: { photos: [firstPublicPhoto, { assetUrl: null }] }, ownerPhotos: { photos: [] } },
+    sanity: [{
+      propertyIdentifier: existingOffer,
+      publicPhotos: [firstPublicPhoto, { assetUrl: null }],
+      ownerPhotos: [],
+    }],
   });
   const signedOut = await page(server, existingPath);
   const login = await signIn(server, existingPath, signedOut.html, mockPin);

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useId, useRef, useState } from "react";
+import { normalizePropertyIdentifier } from "../../../../lib/property-identifier";
 import styles from "./property-inquiry-form.module.css";
 
 const FORM_ENDPOINT = "https://formspree.io/f/xwvyennd";
@@ -46,11 +47,11 @@ export default function PropertyInquiryForm({ offerNumber }: { offerNumber: stri
         body: JSON.stringify({
           name: name.trim(),
           phone: trimmedPhone,
-          offer_number: editableOfferNumber.trim(),
+          offer_number: normalizePropertyIdentifier(editableOfferNumber) ?? editableOfferNumber.trim(),
           original_offer_number: offerNumber,
           message: question.trim(),
           page_language: "pl",
-          source_page: `/pl/oferta/${offerNumber.replace("/", "-")}`,
+          source_page: `/pl/oferta/${offerNumber}`,
           source: "SERPAKOWSKI property page",
           submitted_at: new Date().toISOString(),
         }),

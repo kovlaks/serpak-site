@@ -1,8 +1,8 @@
 const assert = require("node:assert/strict");
 const { generateKeyPairSync } = require("node:crypto");
 
-const existingOffer = "01U/1126";
-const newOffer = "02U/1226";
+const existingOffer = "01U-1126";
+const newOffer = "02U-1226";
 const existingVideo = "Xm7hcoBWiHQ";
 const sheetId = "fictional-property-catalog-sheet";
 const oauthUrl = "https://oauth2.googleapis.com/token";
@@ -24,12 +24,12 @@ function catalogWorkbook() {
       ["offerId", "status", "streetAddress", "city", "country", "rent", "description"],
       [existingOffer, "active", "ul. Pieskowa Skała 15", "Warszawa", "Polska"],
       [newOffer, "active", "ul. Przykładowa 22", "Gdańsk", "Polska", "3 400 zł", "Fikcyjna oferta."],
-      ["03U/1226", "draft", "Nieopublikowany adres", "Gdańsk", "Polska"],
-      ["04U/1226", "archived", "Zarchiwizowany adres", "Gdańsk", "Polska"],
-      ["05U/1226", "active", "Pierwszy duplikat", "Gdańsk", "Polska"],
-      ["05U/1226", "active", "Drugi duplikat", "Gdańsk", "Polska"],
-      ["06U/1226", "active", "Oferta bez PIN-u", "Gdańsk", "Polska"],
-      ["07U/1226", "active", "Oferta z nieprawidłowym PIN-em", "Gdańsk", "Polska"],
+      ["03U-1226", "draft", "Nieopublikowany adres", "Gdańsk", "Polska"],
+      ["04U-1226", "archived", "Zarchiwizowany adres", "Gdańsk", "Polska"],
+      ["05U-1226", "active", "Pierwszy duplikat", "Gdańsk", "Polska"],
+      ["05U-1226", "active", "Drugi duplikat", "Gdańsk", "Polska"],
+      ["06U-1226", "active", "Oferta bez PIN-u", "Gdańsk", "Polska"],
+      ["07U-1226", "active", "Oferta z nieprawidłowym PIN-em", "Gdańsk", "Polska"],
     ],
     Media: [
       ["offerId", "type", "urlOrVideoId", "altText", "displayOrder"],
@@ -118,23 +118,29 @@ function googleFetch(input, options, { catalog, reports = reportingWorkbook() })
   return reports ? Response.json(sheetBatch(reports, ranges.reports)) : new Response("Mock Google error", { status: 503 });
 }
 
-function sanityFetch(url, options, { responses, queriesFile }) {
+function sanityFetch(url, options, { documents, queriesFile }) {
   const { appendFileSync } = require("node:fs");
   assert.equal(url.origin + url.pathname, sanityQueryUrl);
   assert.equal(options?.method ?? "GET", "GET");
   assert.equal(new Headers(options?.headers).get("authorization"), null);
   assert.equal(url.searchParams.get("perspective"), "published");
-  assert.equal(JSON.parse(url.searchParams.get("$propertyIdentifier")), existingOffer);
+  const identifiers = JSON.parse(url.searchParams.get("$propertyIdentifiers"));
+  assert.deepEqual(identifiers, [existingOffer, "01U/1126"]);
   const query = url.searchParams.get("query");
-  assert.match(query, /\$propertyIdentifier\b/);
+  assert.match(query, /propertyIdentifier in \$propertyIdentifiers/);
+  assert.match(query, /\[0\.\.\.2\]/);
   const galleries = ["publicPhotos", "ownerPhotos"].filter((field) => query.includes(field));
   assert.equal(galleries.length, 1, "Reading one gallery must not query the other gallery.");
   const [gallery] = galleries;
   appendFileSync(queriesFile, `${gallery}\n`);
-  const result = responses[gallery];
-  if (result === "http-error") return new Response("Mock Sanity error", { status: 503 });
-  if (result === "network-error") throw new TypeError("Mock Sanity network error");
-  return Response.json({ result: result ?? null });
+  const matches = documents.filter(({ propertyIdentifier }) => identifiers.includes(propertyIdentifier)).slice(0, 2);
+  if (matches.some((document) => document[gallery] === "http-error")) {
+    return new Response("Mock Sanity error", { status: 503 });
+  }
+  if (matches.some((document) => document[gallery] === "network-error")) {
+    throw new TypeError("Mock Sanity network error");
+  }
+  return Response.json({ result: matches.map((document) => ({ photos: document[gallery] ?? null })) });
 }
 
 // The route test starts Next with this module preloaded and substitutes only upstream requests.
@@ -158,7 +164,7 @@ if (process.env.PROPERTY_CATALOG_TEST_SERVER === "1") {
     }
     if (url.hostname.endsWith(".sanity.io")) {
       return sanityFetch(url, options, {
-        responses: JSON.parse(readFileSync(process.env.PROPERTY_CATALOG_TEST_SANITY_STATE, "utf8")),
+        documents: JSON.parse(readFileSync(process.env.PROPERTY_CATALOG_TEST_SANITY_STATE, "utf8")),
         queriesFile: process.env.PROPERTY_CATALOG_TEST_SANITY_QUERIES,
       });
     }
@@ -176,6 +182,7 @@ module.exports = {
   oauthUrl,
   ranges,
   redisUrl,
+  reportingWorkbook,
   sheetBatch,
   sheetsEnvironment,
 };

@@ -1,6 +1,7 @@
 import "server-only";
 
-import { isYouTubeVideoId, normalizeOfferNumber } from "./property-video/validation";
+import { normalizePropertyIdentifier, parsePropertyIdentifier } from "./property-identifier";
+import { isYouTubeVideoId } from "./property-video/validation";
 
 export const propertyCatalogTabs = {
   Properties: ["offerId", "status", "streetAddress", "city", "country", "rent", "description"],
@@ -32,10 +33,8 @@ const googleImageHost = "lh3.googleusercontent.com";
 const dnsHostname = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/;
 
 export function canonicalOfferIdFromRoute(routeOfferId: unknown): string | null {
-  if (typeof routeOfferId !== "string" || routeOfferId.length !== 8 || routeOfferId[3] !== "-") return null;
-
-  const offerId = routeOfferId.replace("-", "/");
-  return normalizeOfferNumber(offerId) === offerId ? offerId : null;
+  const offerId = parsePropertyIdentifier(routeOfferId);
+  return offerId === routeOfferId ? offerId : null;
 }
 
 function readRows(tab: unknown, columns: readonly string[], optionalLastColumn?: string): unknown[][] | null {
@@ -143,9 +142,10 @@ function orderedPropertyRows(
 ) {
   const ordered: { property: CatalogProperty; row: unknown[]; order: number }[] = [];
   for (const row of rows) {
-    if (row.length !== columns || typeof row[0] !== "string") continue;
+    if (row.length !== columns) continue;
 
-    const property = catalog.get(row[0]);
+    const offerId = parsePropertyIdentifier(row[0]);
+    const property = offerId && catalog.get(offerId);
     const order = readDisplayOrder(row[columns - 1]);
     if (property && order !== null) ordered.push({ property, row, order });
   }
@@ -169,7 +169,7 @@ export function parsePropertyCatalog(tabs: unknown): ReadonlyMap<string, Catalog
   const catalog = new Map<string, CatalogProperty>();
   const seen = new Set<string>();
   for (const row of properties) {
-    const offerNumber = normalizeOfferNumber(row[0]);
+    const offerNumber = normalizePropertyIdentifier(row[0]);
     if (!offerNumber) continue;
 
     if (seen.has(offerNumber)) {
@@ -179,7 +179,7 @@ export function parsePropertyCatalog(tabs: unknown): ReadonlyMap<string, Catalog
 
     // A conflicting row blocks publication even if it is itself malformed or inactive.
     seen.add(offerNumber);
-    if (row[0] !== offerNumber ||
+    if (!parsePropertyIdentifier(row[0]) ||
       row.length > propertyCatalogTabs.Properties.length + (hasAvailabilityColumn ? 1 : 0)) continue;
 
     const property = readProperty(offerNumber, row);

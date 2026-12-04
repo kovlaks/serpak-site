@@ -1,6 +1,6 @@
 # Owner PIN access
 
-The public page for offer `01U/1126` is available at `/pl/oferta/01U-1126`. The owner PIN opens the dashboard and its Dokumenty section. Reports use fictional data by default. A configured Google Drive folder link appears in Dokumenty after sign-in.
+The public page for offer `01U-1126` is available at `/pl/oferta/01U-1126`. The owner PIN opens the dashboard and its Dokumenty section. Reports use fictional data by default. A configured Google Drive folder link appears in Dokumenty after sign-in.
 
 ## Set up the persistent PIN limiter
 
@@ -12,7 +12,7 @@ The public page for offer `01U/1126` is available at `/pl/oferta/01U-1126`. The 
 ## Configure the first property on Vercel
 
 1. In the project's Vercel dashboard, open **Settings → Environment Variables**. Choose **Production** for the public deployment. If testing in **Preview**, use separate values scoped to that environment.
-2. Add `OWNER_PIN_01U_1126` as a **Secret** (formerly **Sensitive**). Set it to a randomly chosen PIN of exactly six digits `0`–`9`. Leading zeroes are valid. Use a unique PIN for each property.
+2. Add `OWNER_PIN_01U_1126` as a **Secret** (formerly **Sensitive**). For future properties, use `OWNER_PIN_` followed by the offer number with its hyphen replaced by `_`. Set it to a randomly chosen PIN of exactly six digits `0`–`9`. Leading zeroes are valid. Use a unique PIN for each property.
 3. Keep the existing `OWNER_SESSION_SECRET` or generate one with `openssl rand -hex 32` for a new environment. Store the 64 hexadecimal characters as a **Secret** in the same environment. Use the same value across instances and deployments in that environment.
 4. Configure both Upstash variables before releasing the code so new PIN sign-ins are available on the first deployment. Leave `OWNER_REPORTS_MODE` unset or set it to `demo`. When you deploy the reviewed code, open the property page and verify that the PIN unlocks the demonstration report.
 
@@ -23,7 +23,7 @@ Keep the PIN, signing secret and Redis credentials in server-side environment co
 1. Create a dedicated folder in Google Drive for each property. Put only files intended for that property's owner in the folder. Keep internal agency folders private.
 2. Open **Share** and set **General access** to **Restricted**. Keep public link sharing disabled.
 3. Grant **Viewer** access only to the owner's individual Google account email address and copy the folder link.
-4. In **Settings → Environment Variables** on Vercel, add the HTTPS folder link as the optional server-side value `OWNER_DRIVE_FOLDER_01U_1126`. For future properties, use `OWNER_DRIVE_FOLDER_` followed by the offer number with `/` replaced by `_`. Keep folder URLs out of GitHub.
+4. In **Settings → Environment Variables** on Vercel, add the HTTPS folder link as the optional server-side value `OWNER_DRIVE_FOLDER_01U_1126`. For future properties, use `OWNER_DRIVE_FOLDER_` followed by the offer number with its hyphen replaced by `_`. Keep folder URLs out of GitHub.
 5. Redeploy the intended environment to activate the setting.
 6. On the property page, sign in with the PIN and open **Otwórz dokumenty w Google Drive**. Verify that the intended owner can browse and download the shared files while signed into their Google account. Check that a Google account without permission is denied access by Drive.
 
@@ -32,6 +32,8 @@ The PIN unlocks the website dashboard. Google Drive separately checks the Google
 To revoke access, remove the owner's permission in Google Drive. This also applies to previously copied links. To remove the dashboard link, delete the property's `OWNER_DRIVE_FOLDER_…` variable in Vercel and redeploy.
 
 ## Sessions and revocation
+
+The property URL already uses `01U-1126`, the identifier used to scope owner cookies, session signatures and Redis rate limits. When replacing legacy `01U/1126` in the workbook and Sanity, keep the existing PIN and Drive environment variables, signing secret and Redis database. Existing sessions keep their original expiry.
 
 The server verifies the PIN and the persistent limit before issuing a signed cookie for the property. The cookie is `HttpOnly`, `Secure` and `SameSite=Lax`. The server validates the signature, property and expiry before rendering the report. Existing demo sessions continue to work in demo mode through their original expiry. Switching to `sheet` requires signing in again with Redis active. Sessions expire eight hours after sign-in. Signing out clears the cookie in the current browser. A copied cookie can still grant access until it expires or the PIN or signing secret changes.
 

@@ -1,5 +1,6 @@
 const assert = require("node:assert/strict");
 const { execFile, spawn, spawnSync } = require("node:child_process");
+const { createHmac } = require("node:crypto");
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
@@ -10,7 +11,7 @@ const { promisify } = require("node:util");
 const output = process.env.OWNER_REPORT_TEST_OUTPUT_DIR;
 const accessModule = join(output, "lib/owner-access.js");
 const protectionModule = join(output, "lib/owner-pin-protection.js");
-const { checkOwnerPin, getOwnerAccessConfig } = require(accessModule);
+const { checkOwnerPin, getOwnerAccessConfig, getOwnerDriveFolderUrl, getOwnerSessionScope, ownerCookieOptions } = require(accessModule);
 const { isOwnerPinProtectionActive } = require(protectionModule);
 const execute = promisify(execFile);
 
@@ -94,6 +95,33 @@ test("valid, incorrect and malformed PIN submissions all pass through Redis", as
   assert.deepEqual(modes, ["match", "failure", "failure", "failure"]);
 });
 
+test("existing owner sessions, cookie paths and underscore-suffixed Drive settings still work", (t) => {
+  const driveFolder = "https://drive.google.com/drive/folders/fictional-owner-folder";
+  configure(t, { OWNER_DRIVE_FOLDER_01U_1126: driveFolder, OWNER_DRIVE_FOLDER_02U_1126: undefined });
+  const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+  const signingKey = Buffer.from(process.env.OWNER_SESSION_SECRET, "hex");
+
+  for (const [scope, purpose, prefix] of [
+    ["demo", "owner-session-v1", ""],
+    ["sheet", "owner-session-sheet-v1", "sheet."],
+  ]) {
+    const signature = createHmac("sha256", signingKey)
+      .update(JSON.stringify([purpose, "01U-1126", expiresAt, validPin]))
+      .digest("base64url");
+    const existingCookie = `${prefix}${expiresAt}.${signature}`;
+
+    assert.equal(getOwnerSessionScope(routeOffer, existingCookie), scope);
+    assert.equal(getOwnerSessionScope(otherOffer, existingCookie), undefined);
+    assert.equal(getOwnerSessionScope("01U/1126", existingCookie), undefined);
+  }
+
+  assert.deepEqual(ownerCookieOptions(routeOffer), {
+    httpOnly: true, secure: true, sameSite: "lax", path: "/pl/oferta/01U-1126",
+  });
+  assert.equal(getOwnerDriveFolderUrl(routeOffer), driveFolder);
+  assert.equal(getOwnerDriveFolderUrl(otherOffer), undefined);
+});
+
 test("PIN authentication fails closed without usable Redis configuration", async (t) => {
   configure(t, { UPSTASH_REDIS_REST_TOKEN: undefined });
   const config = getOwnerAccessConfig(routeOffer);
@@ -137,8 +165,8 @@ test("hashes and normalizes trusted Vercel addresses and uses a shared fallback 
   t.mock.method(globalThis, "fetch", async (url, options) => {
     const command = redisRequest(url, options);
     assertPinCommand(command);
-    const [, , , , addressKey] = command;
-    keys.push(addressKey);
+    const [, , , propertyKey, addressKey] = command;
+    keys.push({ propertyKey, addressKey });
     return Response.json({ result: -1 });
   });
 
@@ -158,7 +186,13 @@ test("hashes and normalizes trusted Vercel addresses and uses a shared fallback 
 
   const [
     ipv4Key, mappedKey, ipv6Key, compressedKey, listKey, missingKey, otherPropertyKey, rotatedKey, offVercelKey,
-  ] = keys;
+  ] = keys.map(({ addressKey }) => addressKey);
+  const previousPropertyKey = "owner-pin:v1:{01U-1126}:failures";
+  const previousAddressHash = createHmac("sha256", config.signingKey)
+    .update(JSON.stringify(["owner-pin-address-v1", "01U-1126", address]))
+    .digest("hex");
+  assert.equal(keys[0].propertyKey, previousPropertyKey);
+  assert.equal(ipv4Key, `${previousPropertyKey}:address:${previousAddressHash}`);
   assert.equal(ipv4Key, mappedKey);
   assert.equal(ipv6Key, compressedKey);
   assert.equal(listKey, missingKey);
@@ -167,7 +201,7 @@ test("hashes and normalizes trusted Vercel addresses and uses a shared fallback 
   assert.notEqual(ipv4Key, otherPropertyKey);
   assert.notEqual(ipv4Key, rotatedKey);
   assert.notEqual(ipv4Key, missingKey);
-  for (const key of keys) {
+  for (const { addressKey: key } of keys) {
     assert.ok(!key.includes(address));
     assert.ok(!key.includes("2001:db8::1"));
     assert.ok(!key.includes(ipv6));

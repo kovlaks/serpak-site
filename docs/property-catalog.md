@@ -1,12 +1,12 @@
 # Add and manage rental properties
 
-The Polish property pages use the private Google Sheets workbook already configured for owner reports. A property with offer number `02U/1226` opens at `/pl/oferta/02U-1226` when published. Property pages are accessible to anyone with the URL. They carry `noindex, nofollow` and are outside the site navigation and sitemap. The homepage video lookup continues to use its existing registry.
+The Polish property pages use the private Google Sheets workbook already configured for owner reports. A property with offer number `02U-1226` opens at `/pl/oferta/02U-1226` when published. Property pages are accessible to anyone with the URL. They carry `noindex, nofollow` and are outside the site navigation and sitemap. The homepage video lookup continues to use its existing registry.
 
 ## Prepare the workbook
 
 Use the reporting workbook selected by `OWNER_REPORTS_SHEET_ID`. Keep the workbook **Restricted**, disable **Publish to web**, and keep the reporting service account as a **Viewer**. Agency staff edit the workbook. Owners use their PIN to see their own report on the website. [Service-account setup](owner-reports.md#configure-private-google-access)
 
-Create tabs named `Properties`, `Media` and `Features`. Put the headers in row 1 in the order shown. The `Properties` tab has an additional optional eighth column `availabilityStatus` after `description`. The app accepts both the previous seven-column header and the new eight-column header during migration. Use one row per record, starting in row 2. Format `offerId` columns as **Plain text**. Use the same exact offer number in all seven tabs. The format is two digits, an uppercase ASCII letter, `/` and four digits. Keep `Statistics`, `Viewings`, `Progress` and `Updates` with their existing headers and formats. [Reporting schemas](owner-reports.md#spreadsheet-template)
+Create tabs named `Properties`, `Media` and `Features`. Put the headers in row 1 in the order shown. The `Properties` tab has an additional optional eighth column `availabilityStatus` after `description`. The app accepts both the previous seven-column header and the new eight-column header during migration. Use one row per record, starting in row 2. Format `offerId` columns as **Plain text**. Use the same canonical offer number in all seven tabs. The format is two digits, an uppercase ASCII letter, a hyphen and four digits (`^[0-9]{2}[A-Z]-[0-9]{4}$`). Keep leading zeroes. Existing uppercase, slash-separated offer numbers remain readable, including when a property's rows use different separators across tabs. Keep `Statistics`, `Viewings`, `Progress` and `Updates` with their existing headers and formats. [Reporting schemas](owner-reports.md#spreadsheet-template)
 
 Only enter information intended for the public page in the three catalog tabs. Keep PINs, signing keys, service-account credentials and owner document URLs in server-side configuration. Keep statistics, viewings, progress and agency updates in the reporting tabs.
 
@@ -16,12 +16,12 @@ The examples below use a fictional offer number, address, image URLs and video I
 
 ```tsv
 offerId	status	streetAddress	city	country	rent	description	availabilityStatus
-02U/1226	draft	ul. Przykładowa 22	Warszawa	Polska	4 300 zł / miesiąc	Jasne mieszkanie z balkonem i osobną kuchnią.	available
+02U-1226	draft	ul. Przykładowa 22	Warszawa	Polska	4 300 zł / miesiąc	Jasne mieszkanie z balkonem i osobną kuchnią.	available
 ```
 
 | Column | Accepted value |
 | --- | --- |
-| `offerId` | Required canonical offer number, for example `02U/1226`. |
+| `offerId` | Required canonical offer number, for example `02U-1226`. |
 | `status` | Required. Use exactly `draft`, `active` or `archived`. Only `active` publishes a page. |
 | `streetAddress` | Required text, up to 180 characters. Enter the street and building number. |
 | `city` | Required text, up to 100 characters. |
@@ -32,15 +32,15 @@ offerId	status	streetAddress	city	country	rent	description	availabilityStatus
 
 The existing `status` controls **publication** (`draft`, `active`, `archived`), independently of `availabilityStatus`, which controls the **public badge** above the offer number and street address. An unknown availability value shows no badge rather than implying the property is available. To edit availability, use the validation dropdown in column H of the Production sheet. No redeployment is needed when changing the value.
 
-Keep exactly one row per offer number across all statuses. A duplicate, a conflicting row or a second form of the same number with different case or surrounding whitespace hides the offer until the conflict is resolved. An invalid field hides the offer. Blank optional fields show the existing placeholders.
+Keep exactly one row per offer number across all statuses. A duplicate, a conflicting row or a second form of the same number with a different separator, case or surrounding whitespace hides the offer until the conflict is resolved. An invalid field hides the offer. Blank optional fields show the existing placeholders.
 
 ### Media
 
 ```tsv
 offerId	type	urlOrVideoId	altText	displayOrder
-02U/1226	photo	https://lh3.googleusercontent.com/d/FICTIONAL_PHOTO_ID	Salon z wyjściem na balkon	10
-02U/1226	floorplan	https://lh3.googleusercontent.com/d/FICTIONAL_PLAN_ID	Rzut mieszkania z dwoma pokojami	10
-02U/1226	youtube	FakeVideo01		10
+02U-1226	photo	https://lh3.googleusercontent.com/d/FICTIONAL_PHOTO_ID	Salon z wyjściem na balkon	10
+02U-1226	floorplan	https://lh3.googleusercontent.com/d/FICTIONAL_PLAN_ID	Rzut mieszkania z dwoma pokojami	10
+02U-1226	youtube	FakeVideo01		10
 ```
 
 | Column | Accepted value |
@@ -59,8 +59,8 @@ Invalid rows are skipped. The page shows up to 24 different photos, using the fi
 
 ```tsv
 offerId	label	value	displayOrder
-02U/1226	Powierzchnia	52 m²	10
-02U/1226	Pokoje	2 pokoje	20
+02U-1226	Powierzchnia	52 m²	10
+02U-1226	Pokoje	2 pokoje	20
 ```
 
 | Column | Accepted value |
@@ -74,7 +74,7 @@ The page displays up to 50 valid features and keeps the first valid occurrence o
 
 ## Configure owner access on Vercel
 
-In **Settings → Environment Variables**, choose the scope for the intended deployment. Properties with public content can be published before owner access is configured. To enable owner access for the example offer, add a unique random PIN of exactly six digits as the Vercel Secret `OWNER_PIN_02U_1226`. Leading zeroes are valid. To derive the variable suffix, replace the slash in the canonical offer number with an underscore. Use a hyphen in the public route.
+In **Settings → Environment Variables**, choose the scope for the intended deployment. Properties with public content can be published before owner access is configured. To enable owner access for the example offer, add a unique random PIN of exactly six digits as the Vercel Secret `OWNER_PIN_02U_1226`. Leading zeroes are valid. To derive the variable suffix, replace the hyphen in the canonical offer number with an underscore. Use a hyphen in the public route.
 
 | Variable | Setting |
 | --- | --- |
@@ -99,13 +99,13 @@ After adding or changing any environment variable, manually **Redeploy** the int
 
 Manage access and revocation in Google Drive. Removing the Vercel variable and redeploying removes the dashboard link. To revoke access to already copied folder links, remove the owner's Google Drive permission. [Drive setup and revocation](owner-pin.md#set-up-the-owners-google-drive-folder)
 
-## Migrate `01U/1126` before rollout
+## Migrate the pilot identifier after deployment
 
-1. Prepare a protected Preview with a separate restricted workbook, Upstash database, test owner permissions and fictional reporting data.
-2. Before deploying the reviewed code to Preview, add the three catalog tabs to its workbook. Add one `Properties` row for `01U/1126` with status `active` and use the existing address `ul. Pieskowa Skała 15`, `Warszawa`, `Polska`. Leave `rent` and `description` blank to keep the current placeholders. Add a `Media` row for `01U/1126` with type `youtube`, ID `Xm7hcoBWiHQ` and `displayOrder` of `10`. Leave the other media and features empty to keep the current presentation. [Existing video registry](../lib/property-video/registry.ts)
-3. Verify `/pl/oferta/01U-1126` in Preview. Check the address, video and Polish homepage video lookup. Verify that a signed-out request shows no owner report or Drive link, then sign in and check the test report and folder. Add a fictional second offer and verify that it appears through its own route with an `active` row.
-4. Before releasing the reviewed code, add the verified catalog rows and all three headers to the existing Production workbook. Keep the four reporting tabs and their rows tagged `01U/1126`. Keep the current PIN, Drive folder variable, signing secret, Redis configuration and report variables. Keep the current deployment in place until the catalog rows and service-account access have been checked.
-5. After the manual release, repeat the first-offer check at `/pl/oferta/01U-1126` and verify the Polish homepage lookup. If the catalog is unavailable, the route returns 404. Use the rollback below if the first offer cannot be restored by correcting the workbook or service access.
+1. After verifying the compatible release at `/pl/oferta/01U-1126`, open the restricted Production workbook whose ID matches `OWNER_REPORTS_SHEET_ID` in the Production scope.
+2. In Google Sheets, open **Edit → Find and replace**. Enter `01U/1126` in **Find** and `01U-1126` in **Replace with**. Set **Search** to **Specific range** and enable **Match case** and **Match entire cell contents**. Leave regular expression search and search within formulas disabled.
+3. For each of `Properties!A2:A`, `Media!A2:A`, `Features!A2:A`, `Statistics!A2:A`, `Viewings!A2:A`, `Progress!A2:A` and `Updates!A2:A`, select that range and click **Replace all**. Check any existing equivalent records for conflicts before replacing their identifiers. Some tabs may have no matches. Keep the existing headers, other columns and workbook permissions.
+4. Open the existing property gallery document with **Numer nieruchomości** set to `01U/1126`. Change that field to `01U-1126` and publish the existing document with both galleries intact and in their current order. [Sanity Studio](https://serpakowski.sanity.studio/)
+5. After the catalog and gallery caches refresh, reopen the listing and check the offer number, public photos and video lookup. Sign in with the existing PIN and verify the report, owner photos and Drive link, then sign out.
 
 ## Publish another property
 
