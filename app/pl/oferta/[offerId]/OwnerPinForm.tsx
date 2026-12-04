@@ -5,26 +5,30 @@ import styles from "./owner-area.module.css";
 
 type OwnerPinFormProps = {
   signIn: (previousError: string | null, formData: FormData) => Promise<string | null>;
+  role?: "owner" | "tenant";
+  submitLabel?: string;
 };
 
-function SubmitPin() {
+function SubmitPin({ label }: { label: string }) {
   const { pending } = useFormStatus();
   return (
     <button className={styles.button} type="submit" disabled={pending}>
-      {pending ? "Sprawdzanie…" : "Otwórz raport"}
+      {pending ? "Sprawdzanie…" : label}
     </button>
   );
 }
 
-export default function OwnerPinForm({ signIn }: OwnerPinFormProps) {
+export default function OwnerPinForm({ signIn, role = "owner", submitLabel = "Otwórz raport" }: OwnerPinFormProps) {
   const [error, action] = useFormState(signIn, null);
+  const fieldId = `${role}-pin`;
+  const errorId = `${fieldId}-error`;
 
   return (
-    <form className={styles.pin} action={action} aria-describedby={error ? "owner-pin-error" : undefined}>
-      <label htmlFor="owner-pin">Kod PIN (6 cyfr)</label>
+    <form className={styles.pin} action={action} aria-describedby={error ? errorId : undefined}>
+      <label htmlFor={fieldId}>Kod PIN (6 cyfr)</label>
       <div className={styles.pinControls}>
         <input
-          id="owner-pin"
+          id={fieldId}
           name="pin"
           type="password"
           inputMode="numeric"
@@ -34,9 +38,9 @@ export default function OwnerPinForm({ signIn }: OwnerPinFormProps) {
           maxLength={6}
           required
         />
-        <SubmitPin />
+        <SubmitPin label={submitLabel} />
       </div>
-      {error && <p id="owner-pin-error" role="alert">{error}</p>}
+      {error && <p id={errorId} role="alert">{error}</p>}
     </form>
   );
 }

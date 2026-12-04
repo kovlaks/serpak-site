@@ -1,0 +1,527 @@
+const assert = require("node:assert/strict");
+const { test } = require("node:test");
+const { catalogWorkbook, driveLinks, existingOffer, existingVideo, newOffer } = require("./property-catalog-fixtures.cjs");
+const { assertPrivate, formFields, mockPin, page, secondPin, signIn, startNext, submit } = require("./property-catalog-harness.cjs");
+const {
+  agencyRecords, expiredTenantCookie, nextTenantDrive, nextTenantPin, nextTenancyId, nonSharedName, oldTenantName, ownerName,
+  rentalWorkbook, tenantDrive, tenantName, tenantPin, tenancyId,
+} = require("./rental-fixtures.cjs");
+
+const path = `/pl/oferta/${existingOffer}`;
+const otherPath = `/pl/oferta/${newOffer}`;
+const ownerReport = "Fikcyjna prywatna aktualizacja pierwszej oferty.";
+const paymentId = "payment-1";
+const paymentDescription = "Przykładowy czynsz";
+const paidInFull = "Wpłata potwierdzona";
+const requestSuccess = "Dziękujemy za zgłoszenie. Nasz zespół skontaktuje się z Tobą.";
+const tenantPaymentHeading = /<h3[^>]*>Harmonogram płatności<\/h3>/;
+
+function workbook(settings) {
+  return rentalWorkbook({ offerId: existingOffer, otherOffer: newOffer, ...settings });
+}
+
+function assertAbsent(html, ...values) {
+  for (const value of values) assert.ok(!html.includes(value), `Private value was unexpectedly rendered: ${value}`);
+}
+
+function assertPresent(html, ...values) {
+  for (const value of values) assert.ok(html.includes(value), `Expected value was absent: ${value}`);
+}
+
+function agencySection(html) {
+  const section = html.match(/<section\b[^>]*>(?:(?!<section\b)[\s\S])*?<h3[^>]*>Rozliczenia z agencją<\/h3>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section, "The owner agency settlement section is present.");
+  return section;
+}
+
+function plain(markup) {
+  return markup.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+}
+
+function summaryValue(section, field) {
+  return plain(section.match(new RegExp(`<dt>${field}<\\/dt><dd>([\\s\\S]*?)<\\/dd>`))?.[1] ?? "");
+}
+
+function settlementRow(section, description) {
+  const row = section.match(/<li\b[^>]*>[\s\S]*?<\/li>/g)?.find((entry) => entry.includes(description));
+  assert.ok(row, `Settlement entry is present: ${description}`);
+  return row;
+}
+
+async function startPortal(t, { rental = workbook(), notify = false } = {}) {
+  const server = await startNext(t, { catalog: catalogWorkbook(), rental, notify });
+  const signedOut = await page(server, path);
+  return { server, signedOut };
+}
+
+function assertSession(response, name) {
+  const setCookie = response.headers.get("set-cookie");
+  assert.ok(setCookie?.startsWith(`${name}=`));
+  assert.match(setCookie, /HttpOnly/);
+  assert.match(setCookie, /Secure/);
+  assert.match(setCookie, /SameSite=lax/i);
+  assert.ok(setCookie.includes(`Path=${path}`));
+  return setCookie.split(";")[0];
+}
+
+async function login(server, signedOut, role) {
+  const result = await signIn(server, path, signedOut.html, role === "tenant" ? tenantPin : mockPin, role);
+  return assertSession(result, `${role}_session`);
+}
+
+function action(html, intent, overrides = {}) {
+  const fields = formFields(html, "intent", intent);
+  for (const [name, value] of Object.entries(overrides)) fields.set(name, value);
+  return fields;
+}
+
+function serviceOptions(html) {
+  const dropdown = html.match(/<select[^>]+name="serviceId"[^>]*>[^]*?<\/select>/)?.[0];
+  assert.ok(dropdown, "The service selector is present.");
+  return [...dropdown.matchAll(/<option[^>]+value="([^"]+)"/g)].map(([, value]) => value);
+}
+
+async function act(server, html, cookie, intent, overrides) {
+  const result = await submit(server, path, action(html, intent, overrides), cookie);
+  assert.ok([200, 303].includes(result.status), `Unexpected action response ${result.status} for ${intent}`);
+  const body = await result.text();
+  assertAbsent(body, "mock-rental-google-token", "fictional-rental-operations-sheet");
+  return body;
+}
+
+test("unconfigured rental access leaves the existing public property and owner reporting available", async (t) => {
+  const { server, signedOut } = await startPortal(t, { rental: null });
+  assert.equal(signedOut.response.status, 200);
+  assertPrivate(signedOut.response);
+  assertPresent(signedOut.html, "Strefa właściciela", existingVideo, "Zapytaj o to mieszkanie");
+  assertAbsent(signedOut.html, "Strefa najemcy", "Informacje o najmie", ownerName, tenantDrive);
+  const ownerCookie = await login(server, signedOut, "owner");
+  const owner = await page(server, path, ownerCookie);
+  assertPresent(owner.html, ownerReport, driveLinks.existing);
+  assert.doesNotMatch(owner.html, tenantPaymentHeading);
+  assertAbsent(owner.html, tenantDrive);
+});
+
+test("owner agency settlements have independent totals and protected read-only history", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const privateValues = [
+    "Rozliczenia z agencją", agencyRecords.paidDescription, agencyRecords.oneTimeDescription,
+    agencyRecords.agreementId, agencyRecords.note, agencyRecords.recipient, agencyRecords.bankAccount,
+    agencyRecords.reference, agencyRecords.otherDescription, "472,90 zł", "367,65 zł",
+  ];
+  assertAbsent(signedOut.html, ...privateValues);
+  assert.deepEqual(server.agencyQueries(), []);
+
+  const tenantCookie = await login(server, signedOut, "tenant");
+  const tenant = await page(server, path, tenantCookie);
+  assertAbsent(tenant.html, ...privateValues);
+  assertPrivate(tenant.response);
+  for (const cookie of [undefined, tenantCookie]) {
+    const rsc = await server.request(path, { headers: { RSC: "1", ...(cookie ? { Cookie: cookie } : {}) } });
+    assertPrivate(rsc);
+    assertAbsent(await rsc.text(), ...privateValues);
+  }
+  assert.deepEqual(server.agencyQueries(), []);
+
+  const ownerCookie = await login(server, signedOut, "owner");
+  const owner = await page(server, path, ownerCookie);
+  assertPrivate(owner.response);
+  const section = agencySection(owner.html);
+  assert.match(owner.html, tenantPaymentHeading);
+  assertPresent(owner.html, paymentDescription);
+  assertPresent(section, "Harmonogram płatności i rozliczenia za usługi SERPAKOWSKI Nieruchomości.",
+    agencyRecords.note, agencyRecords.recipient, agencyRecords.bankAccount, agencyRecords.reference);
+  assertAbsent(section, paymentDescription, "Przykładowa kaucja", agencyRecords.otherDescription);
+  assert.equal(summaryValue(section, "Łączna kwota do rozliczenia"), "472,90 zł");
+  assert.equal(summaryValue(section, "Wpłaty otrzymane"), "105,25 zł");
+  assert.equal(summaryValue(section, "Pozostało do zapłaty"), "367,65 zł");
+  assert.match(summaryValue(section, "Najbliższa płatność"), /320,50 zł/);
+  assertPresent(settlementRow(section, agencyRecords.paidDescription), "1/12", "Opłacono", server.readRental().AgencySettlements[1][8]);
+  assertPresent(settlementRow(section, agencyRecords.oneTimeDescription), "Oczekuje na płatność");
+  assertPresent(settlementRow(section, agencyRecords.overdueDescription), "Termin płatności minął");
+  assert.doesNotMatch(section, /<(?:form|input|button|select|textarea)\b/i);
+
+  const initialSettlements = server.readRental().AgencySettlements;
+  await act(server, owner.html, ownerCookie, "confirm-payment", { recordId: "agency-overdue", status: "paid" });
+  await act(server, owner.html, ownerCookie, "confirm-payment", { intent: "confirm-agency-payment", recordId: "agency-overdue" });
+  assert.deepEqual(server.readRental().AgencySettlements, initialSettlements);
+  assert.deepEqual(server.readRental().PaymentEvents, [server.readRental().PaymentEvents[0]]);
+  assert.ok(server.agencyQueries().every((kind) => kind === "read"));
+
+  const reads = server.agencyQueries().length;
+  const unauthorized = await page(server, otherPath, ownerCookie);
+  assertAbsent(unauthorized.html, ...privateValues);
+  assert.equal(server.agencyQueries().length, reads);
+  const otherCookie = (await signIn(server, otherPath, unauthorized.html, secondPin)).headers.get("set-cookie").split(";")[0];
+  const other = await page(server, otherPath, otherCookie);
+  assertPresent(agencySection(other.html), agencyRecords.otherDescription);
+  assertAbsent(other.html, agencyRecords.paidDescription, agencyRecords.note, agencyRecords.recipient, agencyRecords.bankAccount);
+});
+
+test("agency Sheets corrections and owner history survive tenancy changes without becoming tenant-visible", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const ownerCookie = await login(server, signedOut, "owner");
+  const oldTenantCookie = await login(server, signedOut, "tenant");
+  const previous = agencySection((await page(server, path, ownerCookie)).html);
+  const newWorkbook = workbook({ nextTenancy: true });
+  const oldDueOn = newWorkbook.AgencySettlements[3][5];
+  newWorkbook.AgencySettlements[3][7] = "paid";
+  newWorkbook.AgencySettlements[3][8] = oldDueOn;
+  newWorkbook.AgencySettlements[3][9] = "Fikcyjna korekta dokonana przez agencję.";
+  server.setRental(newWorkbook);
+
+  const corrected = agencySection((await page(server, path, ownerCookie)).html);
+  assert.equal(summaryValue(previous, "Wpłaty otrzymane"), "105,25 zł");
+  assert.equal(summaryValue(corrected, "Wpłaty otrzymane"), "152,40 zł");
+  assert.equal(summaryValue(corrected, "Pozostało do zapłaty"), "320,50 zł");
+  assertPresent(settlementRow(corrected, agencyRecords.overdueDescription), "Opłacono", "Fikcyjna korekta dokonana przez agencję.");
+  assertPresent(corrected, agencyRecords.paidDescription, agencyRecords.oneTimeDescription);
+
+  const afterRollover = await page(server, path, oldTenantCookie);
+  const nextCookie = assertSession(await signIn(server, path, afterRollover.html, nextTenantPin, "tenant"), "tenant_session");
+  for (const result of [afterRollover, await page(server, path, nextCookie)]) {
+    assertAbsent(result.html, "Rozliczenia z agencją", agencyRecords.paidDescription, agencyRecords.note, agencyRecords.bankAccount);
+  }
+
+  for (const row of newWorkbook.Tenancies.slice(1).filter(([id]) => id === existingOffer)) {
+    row[2] = "ended";
+    row[3] = false;
+  }
+  server.setRental(newWorkbook);
+  const ownerWithoutTenant = await page(server, path, ownerCookie);
+  assertPresent(agencySection(ownerWithoutTenant.html), agencyRecords.paidDescription, agencyRecords.oneTimeDescription);
+  assert.doesNotMatch(ownerWithoutTenant.html, tenantPaymentHeading);
+  assertAbsent(ownerWithoutTenant.html, "Strefa najemcy");
+
+  newWorkbook.AgencySettlements = newWorkbook.AgencySettlements.filter((row) => row[1] !== existingOffer);
+  server.setRental(newWorkbook);
+  const empty = await page(server, path, ownerCookie);
+  assertPresent(agencySection(empty.html), "Brak rozliczeń do wyświetlenia.");
+  assertAbsent(empty.html, agencyRecords.paidDescription, agencyRecords.otherDescription);
+
+  server.setRental(null);
+  const unavailable = await page(server, path, ownerCookie);
+  assert.equal(unavailable.response.status, 200);
+  assertAbsent(unavailable.html, agencyRecords.paidDescription, agencyRecords.otherDescription, "Brak rozliczeń do wyświetlenia.");
+  assertPresent(agencySection(unavailable.html), "Rozliczenia są obecnie niedostępne.");
+  assertPresent(unavailable.html, ownerReport, driveLinks.existing);
+
+  const reads = server.agencyQueries().length;
+  server.setRedis("offline");
+  server.setRental(workbook());
+  const redisOutage = await page(server, path, ownerCookie);
+  assertAbsent(redisOutage.html, agencyRecords.paidDescription, agencyRecords.bankAccount);
+  assert.equal(server.agencyQueries().length, reads);
+});
+
+test("malformed agency settlement rows fail closed without taking down the rental payment schedule", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const ownerCookie = await login(server, signedOut, "owner");
+  const original = workbook();
+  const wrongProperty = structuredClone(original);
+  wrongProperty.AgencySettlements.at(-1)[7] = "unknown";
+  server.setRental(wrongProperty);
+  assertPresent(agencySection((await page(server, path, ownerCookie)).html), agencyRecords.paidDescription);
+
+  for (const [field, invalid] of [
+    [4, "13/12"], [5, "2026-02-31"], [6, 105.257], [7, "overdue"],
+  ]) {
+    const modified = structuredClone(original);
+    modified.AgencySettlements[1][field] = invalid;
+    server.setRental(modified);
+    const owner = await page(server, path, ownerCookie);
+    assert.match(owner.html, tenantPaymentHeading);
+    assertPresent(owner.html, paymentDescription);
+    assertPresent(agencySection(owner.html), "Rozliczenia są obecnie niedostępne.");
+    assertAbsent(owner.html, agencyRecords.paidDescription, agencyRecords.oneTimeDescription, agencyRecords.note);
+  }
+});
+
+test("separate cookies gate private contacts, approved services and role-specific documents", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  assertPrivate(signedOut.response);
+  assertPresent(signedOut.html, "Strefa właściciela", "Strefa najemcy", existingVideo);
+  assertAbsent(signedOut.html, ownerName, tenantName, tenantDrive, driveLinks.existing, paymentDescription,
+    "Fikcyjna instrukcja płatności", "tenantPinHash", "fictional-rental-operations-sheet");
+
+  const [ownerCookie, tenantCookie] = await Promise.all([
+    login(server, signedOut, "owner"),
+    login(server, signedOut, "tenant"),
+  ]);
+  const [owner, tenant] = await Promise.all([
+    page(server, path, ownerCookie),
+    page(server, path, tenantCookie),
+  ]);
+  assertPrivate(owner.response);
+  assertPrivate(tenant.response);
+  assertPresent(owner.html, "Informacje o najmie", "Dane najemców", tenantName, 'href="tel:+48000100002"',
+    driveLinks.existing, ownerReport, "Harmonogram płatności", "Termin płatności minął",
+    "Usterki i naprawy", "Asystent Najmu", "Przedłużenie umowy najmu", "500 zł brutto", "0 zł",
+    "Indywidualna oferta dla tej nieruchomości.");
+  assertAbsent(owner.html, ownerName, nonSharedName, oldTenantName, tenantDrive, "Ubezpieczenie najemcy");
+  assertPresent(tenant.html, "Dane właściciela", ownerName, 'href="tel:+48000100001"', tenantDrive,
+    paymentDescription, "Czy chcesz przedłużyć najem mieszkania?", "Ubezpieczenie najemcy", "Poszukiwanie nowego mieszkania");
+  assertAbsent(tenant.html, tenantName, nonSharedName, oldTenantName, driveLinks.existing, ownerReport,
+    "Asystent Najmu", "Wirtualny spacer 3D", "Przedłużenie umowy najmu");
+
+  const wrongRole = await page(server, path, tenantCookie.replace(/^tenant_session=/, "owner_session="));
+  const otherProperty = await page(server, otherPath, tenantCookie);
+  const signedOutAgain = await page(server, path);
+  const expired = await page(server, path, expiredTenantCookie(existingOffer));
+  for (const result of [wrongRole, otherProperty, signedOutAgain, expired]) {
+    assertPrivate(result.response);
+    assertAbsent(result.html, ownerName, tenantName, tenantDrive, driveLinks.existing, paymentDescription);
+  }
+
+  assert.deepEqual(serviceOptions(owner.html), [
+    "assistant", "repairs", "cleaning", "owner-insurance", "annex", "renewal", "handover", "find-tenant", "tour-3d", "plan-2d",
+  ]);
+  assert.deepEqual(serviceOptions(tenant.html), ["repairs", "cleaning", "tenant-insurance", "find-home"]);
+
+  const both = await page(server, path, `${ownerCookie}; ${tenantCookie}`);
+  assertPresent(both.html, tenantName, ownerName, driveLinks.existing, tenantDrive);
+});
+
+test("tenant document access suppresses reused folders regardless of URL spelling", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const ownerCookie = await login(server, signedOut, "owner");
+  const tenantCookie = await login(server, signedOut, "tenant");
+  const tenant = await page(server, path, tenantCookie);
+  assertPresent(tenant.html, tenantDrive);
+
+  const collision = workbook();
+  const ownerFolderVariant = driveLinks.existing.replace("/drive/folders/", "/drive/u/1/folders/") + "?usp=sharing";
+  collision.Tenancies[2][11] = ownerFolderVariant;
+  server.setRental(collision);
+  const [ownerPage, tenantPage] = await Promise.all([
+    page(server, path, ownerCookie),
+    page(server, path, tenantCookie),
+  ]);
+  assertPresent(ownerPage.html, driveLinks.existing);
+  assertPresent(tenantPage.html, "Dokumenty nie zostały jeszcze udostępnione.");
+  assertAbsent(tenantPage.html, driveLinks.existing, ownerFolderVariant, tenantDrive);
+
+  const reusedTenantFolder = workbook({ nextTenancy: true });
+  reusedTenantFolder.Tenancies[3][11] = tenantDrive.replace("/drive/folders/", "/drive/u/1/folders/") + "?usp=sharing";
+  server.setRental(reusedTenantFolder);
+  const pageAfterHandover = await page(server, path, tenantCookie);
+  const nextCookie = assertSession(await signIn(server, path, pageAfterHandover.html, nextTenantPin, "tenant"), "tenant_session");
+  const nextTenantPage = await page(server, path, nextCookie);
+  assertPresent(nextTenantPage.html, "Dokumenty nie zostały jeszcze udostępnione.");
+  assertAbsent(nextTenantPage.html, tenantDrive, nextTenantDrive, "fictional-tenant-documents");
+});
+
+test("invalid role PINs and unavailable services fail closed, and tenant rollover revokes older sessions", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const wrongTenant = await signIn(server, path, signedOut.html, mockPin, "tenant");
+  const wrongOwner = await signIn(server, path, signedOut.html, tenantPin, "owner");
+  assert.equal(wrongTenant.headers.get("set-cookie"), null);
+  assert.equal(wrongOwner.headers.get("set-cookie"), null);
+  const tenantCookie = await login(server, signedOut, "tenant");
+  const oldTenant = await page(server, path, tenantCookie);
+  const staleForm = action(oldTenant.html, "declare-payment", { recordId: paymentId });
+
+  server.setRedis("offline");
+  const offline = await signIn(server, path, signedOut.html, tenantPin, "tenant");
+  assert.equal(offline.headers.get("set-cookie"), null);
+  server.setRedis("online");
+
+  server.setRental(null);
+  const outage = await page(server, path, tenantCookie);
+  assert.equal(outage.response.status, 200);
+  assertAbsent(outage.html, ownerName, tenantDrive, paymentDescription);
+
+  server.setRental(workbook({ nextTenancy: true }));
+  const afterRollover = await page(server, path, tenantCookie);
+  assertAbsent(afterRollover.html, ownerName, tenantDrive, nextTenantDrive, paymentDescription);
+  assert.equal((await signIn(server, path, afterRollover.html, tenantPin, "tenant")).headers.get("set-cookie"), null);
+
+  const nextCookie = assertSession(await signIn(server, path, afterRollover.html, nextTenantPin, "tenant"), "tenant_session");
+  const newTenant = await page(server, path, nextCookie);
+  assertPresent(newTenant.html, nextTenantDrive);
+  assertAbsent(newTenant.html, ownerName, tenantDrive, tenantName, oldTenantName, paymentDescription, "Archiwalna naprawa");
+  for (const cookie of [tenantCookie, nextCookie]) {
+    await (await submit(server, path, staleForm, cookie)).text();
+    assert.equal(server.readRental().PaymentEvents.length, 1);
+  }
+  assert.equal(server.readRental().Tenancies[3][1], nextTenancyId);
+});
+
+test("tenant rate limits are independent of owner login and cannot be bypassed with a valid tenant PIN", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  for (const invalidPin of ["111111", "222222", "333333", "444444", "wrong"]) {
+    const invalid = await signIn(server, path, signedOut.html, invalidPin, "tenant");
+    assert.equal(invalid.headers.get("set-cookie"), null);
+  }
+  const limited = await signIn(server, path, signedOut.html, tenantPin, "tenant");
+  assert.equal(limited.headers.get("set-cookie"), null);
+  assertPresent(await limited.text(), "Zbyt wiele prób.");
+  await login(server, signedOut, "owner");
+});
+
+test("owner and tenant payment submissions remain independent and idempotent under concurrency", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const ownerCookie = await login(server, signedOut, "owner");
+  const tenantCookie = await login(server, signedOut, "tenant");
+  const owner = await page(server, path, ownerCookie);
+  const tenant = await page(server, path, tenantCookie);
+
+  await act(server, owner.html, tenantCookie, "confirm-payment", { recordId: paymentId });
+  await act(server, tenant.html, tenantCookie, "declare-payment", { recordId: "other-payment" });
+  await act(server, tenant.html, tenantCookie, "declare-payment", { recordId: "retired-payment" });
+  await act(server, tenant.html, undefined, "declare-payment", { recordId: paymentId });
+  assert.equal(server.readRental().PaymentEvents.length, 1);
+
+  const declare = () => act(server, tenant.html, tenantCookie, "declare-payment", {
+    recordId: paymentId, amountPln: "0", propertyId: newOffer, role: "owner", at: "2020-01-01",
+  });
+  const confirm = () => act(server, owner.html, ownerCookie, "confirm-payment", { recordId: paymentId });
+  await Promise.all([declare(), confirm(), declare(), confirm()]);
+  // A concurrent request may return an in-progress state. Browser retries converge on the same recorded events.
+  await Promise.all([declare(), confirm()]);
+  const payments = server.readRental();
+  assert.equal(payments.Payments[1].at(-1), 2800);
+  assert.equal(payments.PaymentEvents.length, 3);
+  assert.deepEqual(payments.PaymentEvents.slice(1).map((row) => row.slice(1, 6)).sort(), [
+    [existingOffer, tenancyId, paymentId, "owner", "confirm"],
+    [existingOffer, tenancyId, paymentId, "tenant", "declare"],
+  ]);
+  for (const row of payments.PaymentEvents.slice(1)) assert.ok(Math.abs(Date.now() - Date.parse(row[6])) < 60_000);
+
+  for (const cookie of [ownerCookie, tenantCookie]) {
+    const current = await page(server, path, cookie);
+    assertPresent(current.html, paidInFull, "Przykładowa kaucja");
+  }
+
+  const fresh = await page(server, path, ownerCookie);
+  await act(server, fresh.html, ownerCookie, "confirm-payment", { recordId: "payment-2" });
+  let updated = await page(server, path, tenantCookie);
+  await act(server, updated.html, tenantCookie, "declare-payment", { recordId: "payment-2" });
+  assert.ok(server.readRental().PaymentEvents.some((row) => row[3] === "payment-2" && row[5] === "confirm"));
+  assert.ok(server.readRental().PaymentEvents.some((row) => row[3] === "payment-2" && row[5] === "declare"));
+
+  const corrected = server.readRental();
+  corrected.PaymentEvents.push([
+    "test-agency-correction", existingOffer, tenancyId, paymentId, "agency", "clear-confirmation",
+    new Date().toISOString(), "Fikcyjna korekta potwierdzenia.",
+  ]);
+  server.setRental(corrected);
+  updated = await page(server, path, tenantCookie);
+  const paymentRow = settlementRow(updated.html, paymentDescription);
+  assertPresent(paymentRow, "Płatność wysłana", "Termin płatności minął", "Deklaracja najemcy");
+  assertAbsent(paymentRow, paidInFull, "Potwierdzenie właściciela");
+  assert.equal(server.readRental().PaymentEvents.length, 6);
+});
+
+test("renewal interest and repairs persist for both parties with validated audit events", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const ownerCookie = await login(server, signedOut, "owner");
+  const tenantCookie = await login(server, signedOut, "tenant");
+  let owner = await page(server, path, ownerCookie);
+  let tenant = await page(server, path, tenantCookie);
+  const ownerNotice = "Najemca zgłosił zainteresowanie przedłużeniem najmu.";
+  assertAbsent(owner.html, ownerNotice);
+  await act(server, tenant.html, tenantCookie, "renew");
+  owner = await page(server, path, ownerCookie);
+  tenant = await page(server, path, tenantCookie);
+  assertPresent(owner.html, ownerNotice, "Zapytaj o przedłużenie umowy");
+  assertPresent(tenant.html, "Twoje zainteresowanie przedłużeniem najmu zostało przekazane właścicielowi.");
+  await act(server, tenant.html, tenantCookie, "withdraw-renewal");
+  assertAbsent((await page(server, path, ownerCookie)).html, ownerNotice);
+  assert.deepEqual(server.readRental().Renewals.slice(1).map((row) => row[4]), ["interest", "withdraw"]);
+
+  const report = { title: "Testowa naprawa", description: "Opis fikcyjnej usterki.", submissionId: "965c7a32-f3e2-412d-8dac-911f3c6b7b62" };
+  await act(server, tenant.html, tenantCookie, "report-repair", { ...report, description: "A".repeat(10_000) });
+  assert.equal(server.readRental().Repairs.length, 2);
+  await act(server, tenant.html, tenantCookie, "report-repair", report);
+  await act(server, tenant.html, tenantCookie, "report-repair", report);
+  owner = await page(server, path, ownerCookie);
+  assertPresent(owner.html, report.title, report.description, "Oznacz jako naprawione");
+  assertAbsent(owner.html, "Archiwalna naprawa");
+  await act(server, owner.html, ownerCookie, "resolve-repair");
+  tenant = await page(server, path, tenantCookie);
+  assertPresent(tenant.html, "Naprawione", "Otwórz ponownie");
+  await act(server, tenant.html, tenantCookie, "reopen-repair");
+  const repairEvents = server.readRental().Repairs.slice(2);
+  assert.deepEqual(repairEvents.map((row) => row.slice(4, 6)), [
+    ["tenant", "create"], ["owner", "resolve"], ["tenant", "reopen"],
+  ]);
+  assert.equal(new Set(repairEvents.map((row) => row[3])).size, 1);
+});
+
+test("service inquiries are role-filtered, private, idempotent and retained during notification outages", async (t) => {
+  const { server, signedOut } = await startPortal(t, { notify: true });
+  const ownerCookie = await login(server, signedOut, "owner");
+  const tenantCookie = await login(server, signedOut, "tenant");
+  const owner = await page(server, path, ownerCookie);
+  const tenant = await page(server, path, tenantCookie);
+  const description = "Fikcyjne zapytanie o przedłużenie umowy.";
+  const submissionId = "8a63e876-0f38-46d8-88b6-3a4b4754fe83";
+  const request = { description, serviceId: "renewal", submissionId };
+  await act(server, tenant.html, tenantCookie, "request-service", request);
+  assert.equal(server.readRental().ServiceRequests.length, 1);
+  assert.equal(server.readNotifications().length, 0);
+
+  const sent = await act(server, owner.html, ownerCookie, "request-service", {
+    ...request, role: "tenant", tenancyId,
+  });
+  assertPresent(sent, requestSuccess);
+  await act(server, owner.html, ownerCookie, "request-service", request);
+  const sentRows = server.readRental().ServiceRequests.slice(1);
+  assert.deepEqual(sentRows.map((row) => row[5]), ["accept", "notified"]);
+  const requestId = sentRows[0][3];
+  assert.match(requestId, /^[0-9a-f]{64}$/);
+  assert.deepEqual(sentRows[0].slice(1, 6), [existingOffer, tenancyId, requestId, "owner", "accept"]);
+  assert.equal(sentRows[0][7], "renewal");
+  assert.equal(sentRows[0][9], description);
+  assert.equal(server.readNotifications().length, 1);
+  const notification = JSON.stringify(server.readNotifications()[0]);
+  assertPresent(notification, existingOffer, tenancyId, "Właściciel", requestId, description);
+
+  server.setNotification("offline");
+  const offline = { description: "Fikcyjna prośba o organizację naprawy.", serviceId: "repairs", submissionId: "673e6094-f4ea-4a63-8ac3-4f2dc28b05a1" };
+  const rejected = await act(server, owner.html, ownerCookie, "request-service", { ...offline, description: "=FORMULA-TEST()" });
+  assertPresent(rejected, "bez znaków niedozwolonych w arkuszu");
+  assert.equal(server.readRental().ServiceRequests.length, 3);
+  assert.equal(server.readNotifications().length, 0);
+  const failureNotice = await act(server, owner.html, ownerCookie, "request-service", offline);
+  assertPresent(failureNotice, "Powiadomienie do zespołu nie zostało potwierdzone.");
+  await act(server, owner.html, ownerCookie, "request-service", offline);
+  const accepted = server.readRental().ServiceRequests.slice(3);
+  assert.deepEqual(accepted.map((row) => row[5]), ["accept", "notification-failed"]);
+  assert.equal(server.readNotifications().length, 1);
+  const tenantAfter = await page(server, path, tenantCookie);
+  assertAbsent(tenantAfter.html, description, offline.description, offline.submissionId, requestId);
+});
+
+test("agency service overrides update the catalogue and server-side allowed selections independently by role", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const [ownerCookie, tenantCookie] = await Promise.all([
+    login(server, signedOut, "owner"),
+    login(server, signedOut, "tenant"),
+  ]);
+  const before = await page(server, path, ownerCookie);
+  const operations = server.readRental();
+  operations.Services.push(
+    [existingOffer, "owner", "repairs", false],
+    [existingOffer, "owner", "tour-3d", true, 1, 450, "Fikcyjna cena indywidualna.", "", false, 10],
+    [existingOffer, "tenant", "cleaning", true, 1, "", "", true, true],
+  );
+  server.setRental(operations);
+  const [owner, tenant] = await Promise.all([
+    page(server, path, ownerCookie),
+    page(server, path, tenantCookie),
+  ]);
+  assert.deepEqual(serviceOptions(owner.html), [
+    "tour-3d", "assistant", "cleaning", "owner-insurance", "annex", "renewal", "handover", "find-tenant", "plan-2d",
+  ]);
+  assert.deepEqual(serviceOptions(tenant.html), ["cleaning", "repairs", "tenant-insurance", "find-home"]);
+  assertPresent(owner.html, "450 zł brutto", "Fikcyjna cena indywidualna.", "Indywidualny rabat dla Ciebie: 10%.");
+  assertAbsent(tenant.html, "450 zł brutto", "Fikcyjna cena indywidualna.", "Indywidualny rabat dla Ciebie: 10%.");
+  assertPresent(tenant.html, "Usługa realizowana przez naszych partnerów", "Wycena indywidualna");
+  const rejected = await act(server, before.html, ownerCookie, "request-service", {
+    serviceId: "repairs", description: "Fikcyjna próba po wyłączeniu usługi.",
+  });
+  assertPresent(rejected, "Wybierz dostępną usługę.");
+  assert.equal(server.readRental().ServiceRequests.length, 1);
+});

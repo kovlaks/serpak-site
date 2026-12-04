@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "test:owner-reports": "node tests/run-owner-reports.cjs",
-    "test:property-catalog:routes": "node --test tests/property-catalog-routes.test.cjs"
+    "test:property-catalog:routes": "node --test tests/property-catalog-routes.test.cjs",
+    "test:property-rental": "node --test tests/rental-routes.test.cjs"
   },
   "dependencies": {
     "next": "14.2.5",

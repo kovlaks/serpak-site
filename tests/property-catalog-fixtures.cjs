@@ -146,6 +146,7 @@ function sanityFetch(url, options, { documents, queriesFile }) {
 // The route test starts Next with this module preloaded and substitutes only upstream requests.
 if (process.env.PROPERTY_CATALOG_TEST_SERVER === "1") {
   const { readFileSync } = require("node:fs");
+  const { rentalFetch, rentalRedis } = require("./rental-fixtures.cjs");
   const fetch = globalThis.fetch;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input instanceof Request ? input.url : input);
@@ -154,10 +155,14 @@ if (process.env.PROPERTY_CATALOG_TEST_SERVER === "1") {
         return new Response("Mock Redis error", { status: 503 });
       }
       const command = JSON.parse(options.body);
+      const rentalResponse = rentalRedis(command);
+      if (rentalResponse) return rentalResponse;
       assert.equal(command[0], "EVAL");
       const mode = command[3 + Number(command[2])];
       return Response.json({ result: mode === "failure" ? -1 : 1 });
     }
+    const rentalResponse = rentalFetch(url, options);
+    if (rentalResponse) return rentalResponse;
     if (String(url) === oauthUrl || url.origin === new URL(sheetUrl).origin) {
       const workbooks = JSON.parse(readFileSync(process.env.PROPERTY_CATALOG_TEST_WORKBOOK, "utf8"));
       return googleFetch(url, options, workbooks);

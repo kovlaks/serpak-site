@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getActiveProperty } from "../../../../lib/property-catalog";
 import { getPropertyGallery, pilotGalleryProperty } from "../../../../lib/sanity-property-gallery";
 import OwnerArea from "./OwnerArea";
+import TenantArea from "./TenantArea";
 import PropertyPhotoCarousel from "./PropertyPhotoCarousel";
 import PropertyWalkthrough from "./PropertyWalkthrough";
 import PropertyInquiryForm from "./PropertyInquiryForm";
@@ -191,7 +192,10 @@ export default async function PropertyPage({ params }: PageProps) {
           </section>
         </div>
 
-        <OwnerArea offerId={params.offerId} />
+        <div className={styles.clientAreas}>
+          <OwnerArea offerId={params.offerId} />
+          <TenantArea offerId={params.offerId} />
+        </div>
       </main>
     </div>
   );
