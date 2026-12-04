@@ -96,7 +96,7 @@ export async function getRentalAccess(offerId: string, role: RentalRole): Promis
   const config = await getRentalSignInConfig(offerId, role);
   if (!config) return { kind: "unavailable" };
 
-  const jar = cookies();
+  const jar = await cookies();
   if (role === "tenant") {
     const token = jar.get(tenantSessionCookie)?.value;
     if (!isTenantSessionValid(config.tenancy, token, config.signingKey)) return { kind: "signedOut" };

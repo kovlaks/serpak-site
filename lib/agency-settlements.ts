@@ -108,7 +108,7 @@ export function parseAgencySettlements(rows: RentalRows, propertyId: string, tod
 
 export async function readAgencySettlements(offerId: string): Promise<AgencySettlementResult> {
   if (!canonicalOfferIdFromRoute(offerId)) return { kind: "unauthorized" };
-  const scope = getOwnerSessionScope(offerId, cookies().get(ownerSessionCookie)?.value);
+  const scope = getOwnerSessionScope(offerId, (await cookies()).get(ownerSessionCookie)?.value);
   if (!scope || scope !== (process.env.OWNER_REPORTS_MODE ?? "demo")) return { kind: "unauthorized" };
 
   try {

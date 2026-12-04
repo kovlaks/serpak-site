@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import styles from "./owner-area.module.css";
 
 type OwnerPinFormProps = {
@@ -19,7 +20,7 @@ function SubmitPin({ label }: { label: string }) {
 }
 
 export default function OwnerPinForm({ signIn, role = "owner", submitLabel = "Otwórz raport" }: OwnerPinFormProps) {
-  const [error, action] = useFormState(signIn, null);
+  const [error, action] = useActionState(signIn, null);
   const fieldId = `${role}-pin`;
   const errorId = `${fieldId}-error`;
 

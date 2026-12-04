@@ -35,7 +35,7 @@ export async function signInTenant(offerId: string, _previousError: string | nul
   const config = await getRentalSignInConfig(offerId, "tenant");
   if (!config) return unavailable;
   const pin = formData.get("pin");
-  const result = await checkTenantPin(config.tenancy, pin, config.signingKey, headers().get("x-vercel-forwarded-for"));
+  const result = await checkTenantPin(config.tenancy, pin, config.signingKey, (await headers()).get("x-vercel-forwarded-for"));
   if (result === "unavailable") return unavailable;
   if (result === "limited") return "Zbyt wiele prób. Spróbuj ponownie później.";
   if (result !== "valid") {
@@ -43,13 +43,13 @@ export async function signInTenant(offerId: string, _previousError: string | nul
   }
 
   const { value, maxAge } = createTenantSession(config.tenancy, config.signingKey);
-  cookies().set(tenantSessionCookie, value, { ...ownerCookieOptions(offerId), maxAge });
+  (await cookies()).set(tenantSessionCookie, value, { ...ownerCookieOptions(offerId), maxAge });
   return null;
 }
 
 export async function signOutTenant(offerId: string) {
   if (!canonicalOfferIdFromRoute(offerId)) return;
-  cookies().set(tenantSessionCookie, "", { ...ownerCookieOptions(offerId), maxAge: 0 });
+  (await cookies()).set(tenantSessionCookie, "", { ...ownerCookieOptions(offerId), maxAge: 0 });
 }
 
 function eventIdFor(role: RentalRole, intent: string, submissionId: string) {

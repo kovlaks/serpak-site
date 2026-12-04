@@ -9,19 +9,20 @@ import PropertyWalkthrough from "./PropertyWalkthrough";
 import PropertyInquiryForm from "./PropertyInquiryForm";
 import styles from "./property.module.css";
 
-type PageProps = { params: { offerId: string } };
+type PageProps = { params: Promise<{ offerId: string }> };
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const property = await getActiveProperty(params.offerId);
+  const { offerId } = await params;
+  const property = await getActiveProperty(offerId);
   if (!property) notFound();
 
   const { streetAddress, city } = property.location;
   const title = `${streetAddress}, ${city} | SERPAKOWSKI`;
   const details = property.media.youtubeVideoId ? "Spacer wideo i kontakt z agencją." : "Kontakt z agencją.";
   const description = `Oferta ${property.offerNumber}. ${streetAddress}, ${city}. ${details}`;
-  const path = `/pl/oferta/${params.offerId}`;
+  const path = `/pl/oferta/${offerId}`;
 
   return {
     title,
@@ -49,7 +50,8 @@ const availabilityLabels = {
 } as const;
 
 export default async function PropertyPage({ params }: PageProps) {
-  const property = await getActiveProperty(params.offerId);
+  const { offerId } = await params;
+  const property = await getActiveProperty(offerId);
   if (!property) notFound();
 
   const { offerNumber, location, media, rent, features, description, availabilityStatus } = property;
@@ -193,8 +195,8 @@ export default async function PropertyPage({ params }: PageProps) {
         </div>
 
         <div className={styles.clientAreas}>
-          <OwnerArea offerId={params.offerId} />
-          <TenantArea offerId={params.offerId} />
+          <OwnerArea offerId={offerId} />
+          <TenantArea offerId={offerId} />
         </div>
       </main>
     </div>

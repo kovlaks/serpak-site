@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import type { RentalService } from "../../../../lib/rental-services";
 import formStyles from "./property-inquiry-form.module.css";
 import styles from "./rental-portal.module.css";
@@ -12,9 +12,9 @@ type Action = (previous: ActionState, fields: FormData) => Promise<ActionState>;
 type FormIdentity = { action: Action; tenancyId: string; initialSubmissionId: string };
 
 function useRentalForm(action: Action, initialSubmissionId: string, clear?: () => void) {
-  const [state, dispatch] = useFormState(action, {});
+  const [state, dispatch] = useActionState(action, {});
   const [submissionId, setSubmissionId] = useState(initialSubmissionId);
-  const lastSuccess = useRef<ActionState>();
+  const lastSuccess = useRef<ActionState>(undefined);
 
   useEffect(() => {
     if (!state.ok || lastSuccess.current === state) return;
