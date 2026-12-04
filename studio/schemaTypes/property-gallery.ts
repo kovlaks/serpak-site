@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {parsePropertyIdentifier} from '../../lib/property-identifier'
 import {apiVersion} from '../project'
 import {GalleryInput} from './gallery-input'
 
@@ -18,14 +19,14 @@ export const propertyGallery = defineType({
       type: 'string',
       validation: (rule) => rule.required().custom(async (identifier, context) => {
         if (!identifier) return true
-        if (identifier !== identifier.trim() || !identifier.trim()) {
-          return 'Wpisz numer nieruchomości bez spacji na początku i na końcu.'
+        if (identifier !== parsePropertyIdentifier(identifier)) {
+          return 'Wpisz numer nieruchomości w formacie 01U-1126.'
         }
 
         const id = (context.document?._id ?? '').replace(/^drafts\./, '')
         const duplicate = await context.getClient({apiVersion}).withConfig({useCdn: false}).fetch<boolean>(
-          'defined(*[_type == "propertyGallery" && propertyIdentifier == $identifier && !(_id in $currentIds)][0]._id)',
-          {identifier, currentIds: [id, `drafts.${id}`]},
+          'defined(*[_type == "propertyGallery" && propertyIdentifier in $identifiers && !(_id in $currentIds)][0]._id)',
+          {identifiers: [identifier, identifier.replace('-', '/')], currentIds: [id, `drafts.${id}`]},
           {perspective: 'raw'},
         )
         return duplicate ? 'Ten numer nieruchomości jest już używany.' : true

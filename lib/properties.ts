@@ -2,6 +2,7 @@ import "server-only";
 
 import { findVideoOffer } from "./property-video/registry";
 import { isYouTubeVideoId } from "./property-video/validation";
+import { parsePropertyIdentifier } from "./property-identifier";
 
 type PropertyImage = { url: string; alt: string };
 
@@ -45,16 +46,16 @@ export type PrivatePropertyData = {
 
 // Only explicitly listed offers get a page. Location and video stay in the shared registry.
 const presentations: ReadonlyMap<string, PropertyPresentation> = new Map([
-  ["01U/1126", { media: {} }],
+  ["01U-1126", { media: {} }],
 ]);
 
 export function getPublicPropertyIds(): string[] {
-  return Array.from(presentations.keys(), (offerNumber) => offerNumber.replace("/", "-"));
+  return Array.from(presentations.keys());
 }
 
 export function findPublicProperty(offerId: string): PublicProperty | undefined {
-  const offerNumber = offerId.replace("-", "/");
-  if (offerNumber.replace("/", "-") !== offerId) return undefined;
+  const offerNumber = parsePropertyIdentifier(offerId);
+  if (!offerNumber) return undefined;
 
   const presentation = presentations.get(offerNumber);
   if (!presentation) return undefined;

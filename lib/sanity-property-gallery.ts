@@ -1,10 +1,11 @@
 import "server-only";
 
 import { unstable_cache } from "next/cache";
+import { parsePropertyIdentifier } from "./property-identifier";
 
 const projectId = "e2iepzk2";
 const dataset = "production";
-export const pilotGalleryProperty = "01U/1126";
+export const pilotGalleryProperty = "01U-1126";
 const imagePrefix = `https://cdn.sanity.io/images/${projectId}/${dataset}/`;
 
 type GalleryField = "publicPhotos" | "ownerPhotos";
@@ -42,8 +43,11 @@ function parsePhoto(value: unknown, index: number): GalleryPhoto | undefined {
 const readPublishedGallery = unstable_cache(async (field: GalleryField): Promise<GalleryPhoto[] | null> => {
   const url = new URL(`https://${projectId}.api.sanity.io/v2025-02-19/data/query/${dataset}`);
   url.searchParams.set("perspective", "published");
-  url.searchParams.set("$propertyIdentifier", JSON.stringify(pilotGalleryProperty));
-  url.searchParams.set("query", `*[_type == "propertyGallery" && propertyIdentifier == $propertyIdentifier][0]{
+  url.searchParams.set("$propertyIdentifiers", JSON.stringify([
+    pilotGalleryProperty,
+    pilotGalleryProperty.replace("-", "/"),
+  ]));
+  url.searchParams.set("query", `*[_type == "propertyGallery" && propertyIdentifier in $propertyIdentifiers][0...2]{
     "photos": ${field}[]{"assetUrl": asset->url, alt}
   }`);
 
@@ -56,9 +60,11 @@ const readPublishedGallery = unstable_cache(async (field: GalleryField): Promise
 
   const body: unknown = await response.json();
   if (!isRecord(body)) throw new Error("Invalid Sanity gallery response");
-  if (body.result === null) return null;
-  if (!isRecord(body.result)) throw new Error("Invalid Sanity gallery result");
-  const { photos } = body.result;
+  if (!Array.isArray(body.result)) throw new Error("Invalid Sanity gallery result");
+  if (body.result.length !== 1) return null;
+  const [document] = body.result;
+  if (!isRecord(document)) throw new Error("Invalid Sanity gallery document");
+  const { photos } = document;
   if (photos === null) return [];
   if (!Array.isArray(photos)) throw new Error("Invalid Sanity gallery field");
   const valid: GalleryPhoto[] = [];
@@ -75,7 +81,7 @@ export async function getPropertyGallery(
   field: GalleryField,
   fallback: GalleryPhoto[] = [],
 ): Promise<GalleryPhoto[]> {
-  if (propertyIdentifier !== pilotGalleryProperty) return fallback;
+  if (parsePropertyIdentifier(propertyIdentifier) !== pilotGalleryProperty) return fallback;
   try {
     return (await readPublishedGallery(field)) ?? fallback;
   } catch {

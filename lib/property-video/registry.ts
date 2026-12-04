@@ -13,7 +13,7 @@ type VideoOffer = {
 // Add real offers here. Include only the street name and building number in streetAddress.
 const videoOffers: readonly VideoOffer[] = [
   {
-    offerNumber: '01U/1126',
+    offerNumber: '01U-1126',
     country: 'Polska',
     city: 'Warszawa',
     streetAddress: 'ul. Pieskowa Skała 15',
@@ -22,5 +22,6 @@ const videoOffers: readonly VideoOffer[] = [
 ];
 
 export function findVideoOffer(offerNumber: string): VideoOffer | undefined {
-  return videoOffers.find((offer) => normalizeOfferNumber(offer.offerNumber) === offerNumber);
+  const identifier = normalizeOfferNumber(offerNumber);
+  return videoOffers.find((offer) => offer.offerNumber === identifier);
 }

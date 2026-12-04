@@ -19,8 +19,6 @@ const {
   canonicalOfferIdFromRoute,
   parsePropertyCatalog,
 } = require(join(output, "lib/property-catalog-schema.js"));
-const existingRoute = existingOffer.replace("/", "-");
-const newRoute = newOffer.replace("/", "-");
 
 function configure(t, overwrites = {}) {
   const env = {
@@ -98,20 +96,20 @@ test("catalog batch read accepts eight-column Properties grid in live responses"
     data.valueRanges[0].range = "Properties!A1:H500";
     return Response.json(data);
   });
-  assert.equal((await getActiveProperty(existingRoute)).availabilityStatus, "available");
+  assert.equal((await getActiveProperty(existingOffer)).availabilityStatus, "available");
   assert.equal(fetch.mock.callCount(), 2);
 });
 
 test("catalog publishes valid active records and rejects conflicting or invalid offer IDs", () => {
   const workbook = catalogWorkbook();
   workbook.Properties.push(
-    ["08U/1226", "active", "Oferta i szkic", "Gdańsk", "Polska"],
+    ["08U-1226", "active", "Oferta i szkic", "Gdańsk", "Polska"],
     ["08U/1226", "draft", "Oferta i szkic", "Gdańsk", "Polska"],
-    ["09U/1226", "active", "Inna wielkość liter", "Gdańsk", "Polska"],
+    ["09U-1226", "active", "Inna wielkość liter", "Gdańsk", "Polska"],
     [" 09u/1226 ", "active", "Inna wielkość liter", "Gdańsk", "Polska"],
-    ["10U/1226", "active", "", "Gdańsk", "Polska"],
-    ["11U-1226", "active", "Nieprawidłowy identyfikator", "Gdańsk", "Polska"],
-    ["12U/1226", "published", "Nieznany status", "Gdańsk", "Polska"],
+    ["10U-1226", "active", "", "Gdańsk", "Polska"],
+    ["11U_1226", "active", "Nieprawidłowy identyfikator", "Gdańsk", "Polska"],
+    ["12U-1226", "published", "Nieznany status", "Gdańsk", "Polska"],
   );
   const catalog = parsePropertyCatalog(workbook);
   const existing = catalog.get(existingOffer);
@@ -127,11 +125,30 @@ test("catalog publishes valid active records and rejects conflicting or invalid 
   ]);
   assert.equal(catalog.get(newOffer).rent, "3 400 zł");
   assert.equal(catalog.get(newOffer).description, "Fikcyjna oferta.");
-  assert.deepEqual([...catalog.keys()].sort(), [existingOffer, newOffer, "06U/1226", "07U/1226"].sort());
-  assert.equal(canonicalOfferIdFromRoute(newRoute), newOffer);
-  for (const invalid of [newOffer, "02u-1226", " 02U-1226", "02U-1226\n", "02U-12260", "02U%2F1226", ""]) {
+  assert.deepEqual([...catalog.keys()].sort(), [existingOffer, newOffer, "06U-1226", "07U-1226"].sort());
+  assert.equal(canonicalOfferIdFromRoute(newOffer), newOffer);
+  for (const invalid of ["02U/1226", "02u-1226", " 02U-1226", "02U-1226\n", "02U-12260", "02U%2F1226", ""]) {
     assert.ok(!canonicalOfferIdFromRoute(invalid), invalid);
   }
+});
+
+test("legacy and mixed catalog sheets produce the same canonical properties and preserve isolation", () => {
+  const canonical = parsePropertyCatalog(catalogWorkbook());
+  const legacy = catalogWorkbook();
+  for (const [, ...rows] of Object.values(legacy)) {
+    for (const row of rows) row[0] = row[0].replace("-", "/");
+  }
+  assert.deepEqual(parsePropertyCatalog(legacy), canonical);
+
+  const mixed = catalogWorkbook();
+  mixed.Properties[1][0] = "01U/1126";
+  mixed.Properties[6][0] = "05U/1226";
+  mixed.Features[1][0] = "02U/1226";
+  assert.deepEqual(parsePropertyCatalog(mixed), canonical);
+  assert.equal(canonical.has("05U-1226"), false);
+  assert.equal(canonical.has("01U/1126"), false);
+  assert.deepEqual(canonical.get(existingOffer).features, []);
+  assert.equal(canonical.get(newOffer).media.youtubeVideoId, undefined);
 });
 
 test("catalog drops malformed media and features, keeping ordered public media and partial offers", () => {
@@ -170,7 +187,7 @@ test("catalog drops malformed media and features, keeping ordered public media a
   ]);
   assert.deepEqual(property.media.floorPlan, { url: floorPlan, alt: "Rzut mieszkania" });
   assert.deepEqual(property.features.map(({ label }) => label), ["Powierzchnia", "Piętro"]);
-  const partial = catalog.get("06U/1226");
+  const partial = catalog.get("06U-1226");
   assert.deepEqual(partial.media.photos, []);
   assert.equal(partial.media.floorPlan, undefined);
   assert.equal(partial.media.youtubeVideoId, undefined);
@@ -209,7 +226,7 @@ test("catalog accepts Google responses clipped to the actual grid width", async 
     }
     return Response.json(data);
   });
-  const property = await getActiveProperty(existingRoute);
+  const property = await getActiveProperty(existingOffer);
   assert.equal(property.offerNumber, existingOffer);
   assert.equal(property.media.youtubeVideoId, existingVideo);
   assert.equal(fetch.mock.callCount(), 2);
@@ -221,14 +238,14 @@ test("runtime shares one catalog batch and refreshes after 30 seconds", async (t
   t.mock.method(Date, "now", () => now);
   const catalog = catalogWorkbook();
   const fetch = t.mock.method(globalThis, "fetch", async (url, options) => googleFetch(url, options, { catalog }));
-  for (const invalid of [newOffer, "02u-1226", "02U-1226\n"]) {
+  for (const invalid of ["02U/1226", "02u-1226", "02U-1226\n"]) {
     assert.equal(await getActiveProperty(invalid), null);
   }
   assert.equal(fetch.mock.callCount(), 0);
 
   const [existing, added, missing] = await Promise.all([
-    getActiveProperty(existingRoute),
-    getActiveProperty(newRoute),
+    getActiveProperty(existingOffer),
+    getActiveProperty(newOffer),
     getActiveProperty("20U-1226"),
   ]);
   assert.equal(existing.media.youtubeVideoId, existingVideo);
@@ -239,12 +256,12 @@ test("runtime shares one catalog batch and refreshes after 30 seconds", async (t
   catalog.Properties[2][1] = "archived";
   catalog.Properties.push(["20U/1226", "active", "Nowy adres", "Gdańsk", "Polska"]);
   now += 29_999;
-  assert.equal((await getActiveProperty(newRoute)).offerNumber, newOffer);
+  assert.equal((await getActiveProperty(newOffer)).offerNumber, newOffer);
   assert.equal(await getActiveProperty("20U-1226"), null);
   assert.equal(fetch.mock.callCount(), 2);
   now += 1;
-  assert.equal(await getActiveProperty(newRoute), null);
-  assert.equal((await getActiveProperty("20U-1226")).offerNumber, "20U/1226");
+  assert.equal(await getActiveProperty(newOffer), null);
+  assert.equal((await getActiveProperty("20U-1226")).offerNumber, "20U-1226");
   assert.equal(fetch.mock.callCount(), 4);
 });
 
@@ -254,21 +271,21 @@ test("an expired catalog fails closed and retries after a five-second failure ca
   let now = Date.now();
   t.mock.method(Date, "now", () => now);
   const fetch = t.mock.method(globalThis, "fetch", async (url, options) => googleFetch(url, options, { catalog }));
-  assert.equal((await getActiveProperty(existingRoute)).offerNumber, existingOffer);
+  assert.equal((await getActiveProperty(existingOffer)).offerNumber, existingOffer);
   now += 30_000;
 
   fetch.mock.mockImplementation(async (url, options) => {
     if (String(url) === oauthUrl) return googleFetch(url, options, { catalog });
     throw new Error("Confidential Google failure diagnostics");
   });
-  assert.equal(await getActiveProperty(existingRoute), null);
+  assert.equal(await getActiveProperty(existingOffer), null);
   now += 4_999;
-  assert.equal(await getActiveProperty(newRoute), null);
+  assert.equal(await getActiveProperty(newOffer), null);
   assert.equal(fetch.mock.callCount(), 4);
 
   fetch.mock.mockImplementation(async (url, options) => googleFetch(url, options, { catalog }));
   now += 1;
-  assert.equal((await getActiveProperty(existingRoute)).offerNumber, existingOffer);
+  assert.equal((await getActiveProperty(existingOffer)).offerNumber, existingOffer);
   assert.equal(fetch.mock.callCount(), 6);
 });
 
@@ -281,12 +298,12 @@ test("mistyped Sheets ranges and missing service configuration produce no public
     response.valueRanges[2].range = "Confidential!A1:E1000";
     return Response.json(response);
   });
-  assert.equal(await getActiveProperty(existingRoute), null);
+  assert.equal(await getActiveProperty(existingOffer), null);
   assert.equal(fetch.mock.callCount(), 0);
 
   process.env.OWNER_REPORTS_GOOGLE_CREDENTIALS = sheetsEnvironment().OWNER_REPORTS_GOOGLE_CREDENTIALS;
   delete require.cache[catalogModule];
   getActiveProperty = require(catalogModule).getActiveProperty;
-  assert.equal(await getActiveProperty(existingRoute), null);
+  assert.equal(await getActiveProperty(existingOffer), null);
   assert.equal(fetch.mock.callCount(), 2);
 });

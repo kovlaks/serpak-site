@@ -1,6 +1,6 @@
 import "server-only";
 
-import { normalizeOfferNumber } from "./property-video/validation";
+import { parsePropertyIdentifier } from "./property-identifier";
 
 export const ownerReportTabs = {
   Statistics: ["offerId", "olxViews", "otodomViews", "inquiries", "scheduledViewings", "completedViewings", "updatedAt"],
@@ -45,10 +45,6 @@ const recordLimit = 50;
 const statusLimit = 80;
 const detailLimit = 500;
 
-export function isCanonicalOfferId(value: unknown): value is string {
-  return typeof value === "string" && normalizeOfferNumber(value) === value;
-}
-
 function getPropertyRows(tab: unknown, columns: readonly string[], offerId: string): unknown[][] | null {
   if (!Array.isArray(tab)) return null;
 
@@ -57,7 +53,7 @@ function getPropertyRows(tab: unknown, columns: readonly string[], offerId: stri
     !columns.every((column, index) => header[index] === column)) return null;
 
   return rows.filter((row): row is unknown[] =>
-    Array.isArray(row) && row.length <= columns.length && row[0] === offerId);
+    Array.isArray(row) && row.length <= columns.length && parsePropertyIdentifier(row[0]) === offerId);
 }
 
 function parseDate(value: unknown): string | null {
@@ -129,13 +125,14 @@ function isValid<T>(entry: T | null): entry is T {
 }
 
 export function parseOwnerReport(tabs: unknown, offerId: string): OwnerReportData | null {
-  if (!isCanonicalOfferId(offerId) || typeof tabs !== "object" || tabs === null || Array.isArray(tabs)) return null;
+  const canonicalOfferId = parsePropertyIdentifier(offerId);
+  if (!canonicalOfferId || typeof tabs !== "object" || tabs === null || Array.isArray(tabs)) return null;
 
   const workbook = tabs as Record<string, unknown>;
-  const statistics = getPropertyRows(workbook.Statistics, ownerReportTabs.Statistics, offerId);
-  const viewings = getPropertyRows(workbook.Viewings, ownerReportTabs.Viewings, offerId);
-  const progress = getPropertyRows(workbook.Progress, ownerReportTabs.Progress, offerId);
-  const updates = getPropertyRows(workbook.Updates, ownerReportTabs.Updates, offerId);
+  const statistics = getPropertyRows(workbook.Statistics, ownerReportTabs.Statistics, canonicalOfferId);
+  const viewings = getPropertyRows(workbook.Viewings, ownerReportTabs.Viewings, canonicalOfferId);
+  const progress = getPropertyRows(workbook.Progress, ownerReportTabs.Progress, canonicalOfferId);
+  const updates = getPropertyRows(workbook.Updates, ownerReportTabs.Updates, canonicalOfferId);
   if (!statistics || !viewings || !progress || !updates) return null;
 
   const statisticsEntries = statistics.map(parseStatistics).filter(isValid);
