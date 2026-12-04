@@ -178,6 +178,16 @@ function rentalFetch(url, options) {
     if (!workbook) return new Response("Mock rental workbook outage", { status: 503 });
     if (url.pathname.endsWith("/values:batchGet")) {
       const ranges = url.searchParams.getAll("ranges");
+      const failure = workbook.requestFailure;
+      if (failure?.kind === "tenancy-read" && ranges.length === 1 && ranges[0].startsWith("Tenancies!")) {
+        if (failure.skip === 0) {
+          delete workbook.requestFailure;
+          writeFileSync(rentalFile, JSON.stringify(workbook));
+          return new Response("Mock tenancy read outage", { status: 503 });
+        }
+        failure.skip--;
+        writeFileSync(rentalFile, JSON.stringify(workbook));
+      }
       if (ranges.some((range) => range.replaceAll("'", "").startsWith("AgencySettlements!"))) {
         appendFileSync(agencyQueriesFile, "read\n");
       }
@@ -201,6 +211,11 @@ function rentalFetch(url, options) {
     assert.equal(majorDimension, "ROWS");
     assert.equal(values.length, 1);
     workbook[tab].push(values[0]);
+    if (workbook.requestFailure?.kind === "append-response" && workbook.requestFailure.tab === tab) {
+      delete workbook.requestFailure;
+      writeFileSync(rentalFile, JSON.stringify(workbook));
+      throw new TypeError("Mock connection loss after applying the rental append");
+    }
     writeFileSync(rentalFile, JSON.stringify(workbook));
     return Response.json({
       spreadsheetId: sheetId,

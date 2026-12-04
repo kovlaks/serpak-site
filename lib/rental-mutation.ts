@@ -37,13 +37,20 @@ export async function appendRentalEventOnce<K extends keyof RentalEvents>(
 ) {
   const key = `rental-event:v1:{${event.propertyId}}:${event.tenancyId}:${event.eventId}`;
   const lease = randomUUID();
-  // Retain the reservation if Sheets times out after accepting the append. Readers
-  // reconcile by event ID, and the same submission can never notify twice on retry.
   const result = await redisProtectionCommand(["SET", key, lease, "NX", "EX", "604800"]);
   if (result === null) {
     throw new RentalMutationError("Zapis oczekuje na potwierdzenie. Spróbuj ponownie za chwilę w tym samym formularzu.");
   }
   if (result !== "OK") throw new Error("Rental event reservation unavailable");
-  await appendRentalEvent(tab, event, tenancy);
-  await redisProtectionCommand(["EVAL", releaseLease, "1", key, lease]);
+
+  let retainReservation = false;
+  try {
+    await appendRentalEvent(tab, event, tenancy, () => {
+      retainReservation = true;
+    });
+    retainReservation = false;
+  } finally {
+    // Keep an uncertain append reserved so retries can reconcile by event ID.
+    if (!retainReservation) await redisProtectionCommand(["EVAL", releaseLease, "1", key, lease]);
+  }
 }

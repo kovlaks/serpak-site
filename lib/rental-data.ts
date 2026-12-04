@@ -467,7 +467,9 @@ export async function readServiceRequest(tenancy: RentalTenancy, role: RentalRol
   return request;
 }
 
-export async function appendRentalEvent<K extends EventTab>(tab: K, event: RentalEvents[K], tenancy?: RentalTenancy) {
+export async function appendRentalEvent<K extends EventTab>(
+  tab: K, event: RentalEvents[K], tenancy?: RentalTenancy, onAppendStart?: () => void,
+) {
   const parsed = eventParsers[tab](event);
   const sheet = await connectRentalSheet();
   if (!sheet) throw invalidWorkbook();
@@ -477,5 +479,7 @@ export async function appendRentalEvent<K extends EventTab>(tab: K, event: Renta
     throw new Error("Rental tenancy unavailable");
   }
   const values: Row = parsed;
-  await sheet.append(tab, rentalTabs[tab].map((column) => String(values[column] ?? "")));
+  const row = rentalTabs[tab].map((column) => String(values[column] ?? ""));
+  onAppendStart?.();
+  await sheet.append(tab, row);
 }

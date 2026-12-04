@@ -413,6 +413,47 @@ test("owner and tenant payment submissions remain independent and idempotent und
   assert.equal(server.readRental().PaymentEvents.length, 6);
 });
 
+test("the same payment form can be retried after a failure before the Sheets append", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const cookie = await login(server, signedOut, "tenant");
+  const tenant = await page(server, path, cookie);
+  const submitDeclaration = () => act(server, tenant.html, cookie, "declare-payment", { recordId: paymentId });
+
+  // Let both authorization reads succeed before failing the tenancy read that precedes the append.
+  server.setRental({ ...server.readRental(), requestFailure: { kind: "tenancy-read", skip: 2 } });
+  assertPresent(await submitDeclaration(), "Nie udało się potwierdzić zapisu. Spróbuj ponownie w tym samym formularzu.");
+  assert.equal(server.readRental().requestFailure, undefined);
+  assert.equal(server.readRental().PaymentEvents.length, 1);
+
+  await submitDeclaration();
+  await submitDeclaration();
+  const events = server.readRental().PaymentEvents.slice(1).map((row) => row.slice(1, 6));
+  assert.deepEqual(events, [[existingOffer, tenancyId, paymentId, "tenant", "declare"]]);
+});
+
+test("retries reconcile an ambiguous Sheets append without duplicating a payment event", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const cookie = await login(server, signedOut, "tenant");
+  const tenant = await page(server, path, cookie);
+  const submitDeclaration = () => act(server, tenant.html, cookie, "declare-payment", { recordId: paymentId });
+
+  server.setRental({ ...server.readRental(), requestFailure: { kind: "append-response", tab: "PaymentEvents" } });
+  assertPresent(await submitDeclaration(), "Nie udało się potwierdzić zapisu. Spróbuj ponownie w tym samym formularzu.");
+  const committed = server.readRental();
+  assert.equal(committed.requestFailure, undefined);
+  assert.equal(committed.PaymentEvents.length, 2);
+
+  // Simulate a read that has yet to reflect the committed append after the lost response.
+  server.setRental({ ...committed, PaymentEvents: committed.PaymentEvents.slice(0, 1) });
+  assertPresent(await submitDeclaration(), "Zapis oczekuje na potwierdzenie.");
+  assert.equal(server.readRental().PaymentEvents.length, 1);
+
+  server.setRental(committed);
+  const recovered = await submitDeclaration();
+  assert.doesNotMatch(recovered, /Zapis oczekuje na potwierdzenie|Nie udało się potwierdzić zapisu/);
+  assert.deepEqual(server.readRental().PaymentEvents, committed.PaymentEvents);
+});
+
 test("renewal interest and repairs persist for both parties with validated audit events", async (t) => {
   const { server, signedOut } = await startPortal(t);
   const ownerCookie = await login(server, signedOut, "owner");
