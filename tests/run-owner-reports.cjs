@@ -28,6 +28,7 @@ try {
     "next-env.d.ts",
     "lib/owner-reports.ts",
     "lib/property-catalog.ts",
+    "lib/property-public-pricing.ts",
     "lib/property-rental-milestones.ts",
     `${reportDirectory}/OwnerReport.tsx`,
   ]);

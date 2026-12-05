@@ -45,7 +45,8 @@ function AccessCard({ role, state, expanded, onToggle }: {
 
   return (
     <section id={id} className={`${styles.card} ${styles.roleCard}`}
-      aria-labelledby={titleId} data-login={state.kind === "signedOut" ? "true" : undefined}>
+      aria-labelledby={titleId} data-login={state.kind === "signedOut" ? "true" : undefined}
+      data-signed-in={state.kind === "signedIn" ? "true" : undefined}>
       <h2 id={titleId}>
         {state.kind === "signedOut" ? (
           <>
@@ -67,12 +68,9 @@ function AccessCard({ role, state, expanded, onToggle }: {
         <p className={styles.notice}>Raport właściciela jest obecnie niedostępny.</p>
       )}
       {state.kind === "signedIn" && (
-        <div className={styles.sessionControls}>
-          <a className={styles.dashboardLink} href={`#${id}-panel`}>Otwórz strefę</a>
-          <form action={state.signOut}>
-            <button className={styles.signOut} type="submit">Wyloguj się</button>
-          </form>
-        </div>
+        <form action={state.signOut}>
+          <button className={styles.signOut} type="submit">Wyloguj się</button>
+        </form>
       )}
     </section>
   );

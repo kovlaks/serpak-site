@@ -36,6 +36,14 @@
   padding: 0;
 }
 
+.roleCard[data-signed-in] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.25rem;
+}
+
 .roleCard h2 {
   font-size: 1rem;
   font-weight: 700;
@@ -100,8 +108,7 @@
   font-size: 0.8125rem;
 }
 
-.pinControls,
-.sessionControls {
+.pinControls {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 0.5rem;
@@ -109,7 +116,6 @@
 
 .pinControls input,
 .button,
-.dashboardLink,
 .signOut {
   min-height: 2.75rem;
   padding: 0.4rem 0.65rem;
@@ -133,7 +139,6 @@
 }
 
 .button,
-.dashboardLink,
 .signOut {
   display: inline-flex;
   align-items: center;
@@ -143,14 +148,12 @@
   white-space: nowrap;
 }
 
-.button,
-.dashboardLink {
+.button {
   color: white;
   background: var(--access-ink);
 }
 
-.button:focus-visible,
-.dashboardLink:focus-visible {
+.button:focus-visible {
   outline-color: var(--access-ink);
 }
 

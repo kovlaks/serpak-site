@@ -426,6 +426,43 @@ test("separate cookies gate private contacts, approved services and role-specifi
   assertPresent(both.html, tenantName, ownerName, driveLinks.existing, tenantDrive);
 });
 
+test("authenticated access cards show only role-specific logout and render dashboards automatically", async (t) => {
+  const { server, signedOut } = await startPortal(t);
+  const roles = [
+    { role: "owner", id: "strefa-wlasciciela", privateDetail: ownerReport },
+    { role: "tenant", id: "strefa-najemcy", privateDetail: tenantDrive },
+  ];
+  const cookies = await Promise.all(roles.map(({ role }) => login(server, signedOut, role)));
+  const combined = cookies.join("; ");
+  const both = await page(server, path, combined);
+  assertAbsent(both.html, "Otwórz strefę");
+
+  for (const [index, { role, id, privateDetail }] of roles.entries()) {
+    const card = both.html.match(new RegExp(`<section\\b[^>]*\\bid="${id}"[^>]*>[\\s\\S]*?<\\/section>`))?.[0];
+    assert.ok(card, `The signed-in ${role} access card is present.`);
+    assert.match(card, /<button\b[^>]*>Wyloguj się<\/button>/);
+    assert.doesNotMatch(card, /<a\b|name="pin"/);
+    assertPresent(both.html, `<section id="${id}-panel"`, privateDetail);
+
+    const actionField = card.match(/\bname="(\$ACTION_REF_[^"]+)"/)?.[1];
+    assert.ok(actionField, `The ${role} logout form has a server action.`);
+    const response = await submit(server, path, formFields(card, actionField), combined);
+    assert.equal(response.status, 200);
+    const setCookie = response.headers.get("set-cookie");
+    assert.ok(setCookie?.startsWith(`${role}_session=;`));
+    assert.match(setCookie, /Max-Age=0/i);
+    assert.ok(setCookie.includes(`Path=${path}`));
+
+    const otherIndex = 1 - index;
+    const other = roles[otherIndex];
+    assert.ok(!setCookie.includes(`${other.role}_session=`));
+    const afterLogout = await page(server, path, cookies[otherIndex]);
+    assertAbsent(afterLogout.html, `<section id="${id}-panel"`, privateDetail);
+    assertPresent(afterLogout.html, `<section id="${other.id}-panel"`, other.privateDetail);
+    assert.match(afterLogout.html, new RegExp(`id="${role}-pin"[^>]*type="password"`));
+  }
+});
+
 test("tenant document access suppresses reused folders regardless of URL spelling", async (t) => {
   const { server, signedOut } = await startPortal(t);
   const ownerCookie = await login(server, signedOut, "owner");
