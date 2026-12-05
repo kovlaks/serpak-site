@@ -156,15 +156,19 @@ test("the built site serves active Sheets offers with property metadata and keep
 test("the Polish pilot keeps its rented status and surrounding offer content with the tenant acquisition dates", async (t) => {
   const removedHeading = "PRZYKŁAD ZREALIZOWANEJ OFERTY";
   const removedSentence = "Prezentowane kwoty i warunki dotyczą zakończonej oferty, a nie aktualnej dostępności mieszkania.";
-  const description = "Mieszkanie jest już wynajęte.\n\nFikcyjna treść oferty.";
+  const intro = "Mieszkanie jest już wynajęte.";
+  const remainder = "Fikcyjna treść oferty. Opłaty administracyjne wynosiły 520 zł miesięcznie.";
+  const description = `${intro}\n\n${remainder}`;
   const catalog = catalogWithPilotPhoto();
   catalog.Properties[0].push("availabilityStatus");
-  catalog.Properties[1][5] = "2 500 zł";
+  catalog.Properties[1][5] = "3 250 zł / miesiąc (ostatnia oferta)";
   catalog.Properties[1][6] = `${removedHeading}. ${description} ${removedSentence}`;
   catalog.Properties[1][7] = "rented";
   catalog.Properties[2][6] = `${removedHeading}. ${description} ${removedSentence}`;
   catalog.Properties[2][7] = "rented";
   catalog.Properties[7][7] = "available";
+  catalog.Features.push([existingOffer, "Opłaty administracyjne", "520 zł / mies.", 1]);
+  catalog.Media.push([newOffer, "youtube", existingVideo, "", 1]);
   const server = await startNext(t, { catalog });
 
   const pilot = await page(server, existingPath);
@@ -173,10 +177,25 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
   assert.match(pilot.html, /Najemcy znalezieni w 6 dni/);
   assert.match(pilot.html, /Umowa pośrednictwa[\s\S]*?<time datetime="2026-11-11">11\.11\.2026<\/time>/i);
   assert.match(pilot.html, /Znalezienie najemców[\s\S]*?<time datetime="2026-11-17">17\.11\.2026<\/time>/i);
-  assert.ok(pilot.html.includes(description));
+  const disclosure = pilot.html.match(/<details class="[^"]*descriptionDisclosure[^"]*"[^>]*>[^]*?<\/details>/)?.[0];
+  assert.ok(disclosure);
+  assert.ok(pilot.html.includes(`<p>${intro}</p>${disclosure}`));
+  assert.doesNotMatch(disclosure, /^<details[^>]*\bopen\b/);
+  assert.match(disclosure, /<summary>[^]*Czytaj więcej[^]*Zwiń opis[^]*<\/summary>/);
+  assert.ok(disclosure.includes(`<p>${remainder}</p>`));
   assert.ok(!pilot.html.includes(removedHeading));
   assert.ok(!pilot.html.includes(removedSentence));
-  assert.ok(pilot.html.includes("2 500 zł"));
+  const pricing = pilot.html.match(/<section[^>]*aria-label="Koszty i warunki najmu"[^>]*>[^]*?<\/section>/)?.[0];
+  assert.ok(pricing);
+  assert.ok(pilot.html.indexOf(pricing) < pilot.html.indexOf('aria-label="Zdjęcia nieruchomości"'));
+  const pricingMarkup = pricing.replaceAll("<!-- -->", "");
+  assert.match(pricingMarkup, /Czynsz najmu[^]*3\s250\s+zł[^]*\+ 520\s+zł opłat adm\./);
+  assert.match(pricingMarkup, /Razem: [^]*3\s770\s+zł\/mies\.[^]*\+ prąd wg zużycia/);
+  assert.match(pricingMarkup, /Prowizja dla najemcy[^]*0\s+zł[^]*Bez prowizji/);
+  assert.match(pricingMarkup, /Pakiet właściciela[^]*<a href="\/pl\/najem-split">Najem Split <span aria-hidden="true">→<\/span><\/a>/);
+  assert.match(pricingMarkup, /Kwoty i warunki z ostatniej oferty\./);
+  assert.doesNotMatch(pilot.html, /Zobacz spacer wideo|href="#spacer-wideo"/);
+  assert.match(pilot.html, /<dt>Opłaty administracyjne<\/dt><dd>520 zł \/ mies\.<\/dd>/);
   assert.ok(publicImageSources(pilot.html).includes(catalogPhotoUrl));
   assert.ok(pilot.html.includes(`href="https://www.youtube.com/watch?v=${existingVideo}"`));
   const pilotPlan = floorPlanSection(pilot.html);
@@ -193,6 +212,9 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
 
   const otherRented = await page(server, newPath);
   assert.match(otherRented.html, /data-status="rented"[^>]*>Wynajęte</);
+  assert.match(otherRented.html, /href="#spacer-wideo">Zobacz spacer wideo<\/a>/);
+  assert.ok(otherRented.html.includes(description));
+  assert.doesNotMatch(otherRented.html, /Koszty i warunki najmu|Prowizja dla najemcy|Najem Split|Czytaj więcej/);
   assert.match(floorPlanSection(otherRented.html), /<h2 id="rzut">Rzut 2D<\/h2>/);
   assert.doesNotMatch(otherRented.html, /Umowa pośrednictwa|Znalezienie najemców|Najemcy znalezieni w/);
   assert.ok(otherRented.html.includes(removedHeading));

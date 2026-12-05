@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getActiveProperty } from "../../../../lib/property-catalog";
+import { getPropertyPublicPricing } from "../../../../lib/property-public-pricing";
 import { getPropertyRentalDates, getTenantAcquisition } from "../../../../lib/property-rental-milestones";
 import { getPropertyGallery, pilotGalleryProperty } from "../../../../lib/sanity-property-gallery";
 import PropertyClientAccess from "./PropertyClientAccess";
@@ -55,6 +56,10 @@ function formatCalendarDate(value: string) {
   return value.split("-").reverse().join(".");
 }
 
+function formatZloty(value: number) {
+  return `${String(value).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0zł`;
+}
+
 function cleanCompletedOfferDescription(description?: string) {
   return description
     ?.replace(/^PRZYKŁAD ZREALIZOWANEJ OFERTY\.?(?=\s|$)\s*/, "")
@@ -70,6 +75,8 @@ export default async function PropertyPage({ params }: PageProps) {
   const { offerNumber, location, media, rent, features, description, availabilityStatus } = property;
   const refinedOffer = offerNumber === refinedOfferNumber;
   const publicDescription = refinedOffer ? cleanCompletedOfferDescription(description) : description;
+  const [intro, ...remainingDescription] = (publicDescription ?? pending).split(/\r?\n(?:[^\S\r\n]*\r?\n)+/);
+  const pricing = getPropertyPublicPricing(offerNumber, rent);
   const tenantAcquisition = availabilityStatus === "rented"
     ? getTenantAcquisition(getPropertyRentalDates(offerNumber))
     : null;
@@ -124,7 +131,7 @@ export default async function PropertyPage({ params }: PageProps) {
       <main className={styles.container}>
         <PropertyClientAccess offerId={offerId} status={status} />
         <section className={styles.hero} aria-labelledby="property-title">
-          <div className={styles.heroText}>
+          <div className={`${styles.heroText}${pricing ? ` ${styles.pricedHeroText}` : ""}`}>
             <div>
               <p className={styles.offerNumber}>Oferta <span>{offerNumber}</span></p>
               <h1 id="property-title">{location.streetAddress}</h1>
@@ -133,10 +140,42 @@ export default async function PropertyPage({ params }: PageProps) {
                 <dd>{location.city}, {location.country}</dd>
               </dl>
             </div>
-            {media.youtubeVideoId && (
+            {!refinedOffer && media.youtubeVideoId && (
               <a className={styles.videoShortcut} href="#spacer-wideo">Zobacz spacer wideo</a>
             )}
           </div>
+
+          {pricing && (
+            <section className={styles.pricing} aria-label="Koszty i warunki najmu">
+              <div className={styles.pricingCards}>
+                <div className={styles.pricingCard}>
+                  <h2>Czynsz najmu</h2>
+                  <div>
+                    <p className={styles.pricingAmount}>{formatZloty(pricing.baseRent)}</p>
+                    <p className={styles.pricingSecondary}>+ {formatZloty(pricing.administrativeCharge)} opłat adm.</p>
+                  </div>
+                  <div className={styles.pricingBreakdown}>
+                    <p>Razem: <span>{formatZloty(pricing.baseRent + pricing.administrativeCharge)}/mies.</span></p>
+                    <p className={styles.pricingSecondary}>+ prąd wg zużycia</p>
+                  </div>
+                </div>
+                <div className={`${styles.pricingCard} ${styles.commissionCard}`}>
+                  <h2>Prowizja dla najemcy</h2>
+                  <div>
+                    <p className={styles.pricingAmount}>{formatZloty(pricing.tenantCommission)}</p>
+                    <p className={styles.pricingSecondary}>Bez prowizji</p>
+                  </div>
+                  <div className={styles.pricingBreakdown}>
+                    <p className={styles.pricingSecondary}>Pakiet właściciela</p>
+                    <a href={pricing.ownerPackage.href}>{pricing.ownerPackage.name} <span aria-hidden="true">→</span></a>
+                  </div>
+                </div>
+              </div>
+              {availabilityStatus === "rented" && (
+                <p className={styles.pricingContext}>Kwoty i warunki z ostatniej oferty.</p>
+              )}
+            </section>
+          )}
 
           <section aria-label="Zdjęcia nieruchomości">
             {offerNumber === pilotGalleryProperty && mainPhoto ? (
@@ -199,7 +238,19 @@ export default async function PropertyPage({ params }: PageProps) {
             {publicDescription !== "" && (
               <section aria-labelledby="opis">
                 <h2 id="opis">Opis nieruchomości</h2>
-                <p>{publicDescription ?? pending}</p>
+                <p>{refinedOffer ? intro : publicDescription ?? pending}</p>
+                {refinedOffer && remainingDescription.length > 0 && (
+                  <details className={styles.descriptionDisclosure}>
+                    <summary>
+                      <span className={styles.descriptionMore}>Czytaj więcej</span>
+                      <span className={styles.descriptionLess}>Zwiń opis</span>
+                      <span className={styles.descriptionChevron} aria-hidden="true" />
+                    </summary>
+                    <div className={styles.descriptionParagraphs}>
+                      {remainingDescription.map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+                    </div>
+                  </details>
+                )}
               </section>
             )}
           </div>

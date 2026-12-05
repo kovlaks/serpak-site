@@ -23,6 +23,7 @@ const {
   getPropertyRentalDates,
   getTenantAcquisition,
 } = require(join(output, "lib/property-rental-milestones.js"));
+const { getPropertyPublicPricing } = require(join(output, "lib/property-public-pricing.js"));
 
 function configure(t, overwrites = {}) {
   const env = {
@@ -87,6 +88,23 @@ test("optional availability status supports legacy and new headers without hidin
 
   workbook.Properties[0][7] = "incorrectHeader";
   assert.equal(parsePropertyCatalog(workbook), null);
+});
+
+test("public pricing uses the configured offer and its catalogue rent", () => {
+  const rent = "3 250 zł / miesiąc (ostatnia oferta)";
+  const pricing = getPropertyPublicPricing(existingOffer, rent);
+
+  assert.deepEqual(pricing, {
+    baseRent: 3250,
+    administrativeCharge: 520,
+    tenantCommission: 0,
+    ownerPackage: { name: "Najem Split", href: "/pl/najem-split" },
+  });
+  assert.equal(pricing.baseRent + pricing.administrativeCharge, 3770);
+  assert.equal(getPropertyPublicPricing(existingOffer, "3\u00a0600 zł").baseRent, 3600);
+  assert.equal(getPropertyPublicPricing(newOffer, rent), undefined);
+  assert.equal(getPropertyPublicPricing(existingOffer), undefined);
+  assert.equal(getPropertyPublicPricing(existingOffer, "ok. 3 250 zł"), undefined);
 });
 
 test("tenant acquisition uses each property's validated calendar dates and Polish day labels", () => {
