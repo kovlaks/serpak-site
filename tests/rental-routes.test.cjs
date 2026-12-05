@@ -14,7 +14,7 @@ const paymentId = "payment-1";
 const paymentDescription = "Przykładowy czynsz";
 const paidInFull = "Wpłata potwierdzona";
 const requestSuccess = "Dziękujemy za zgłoszenie. Nasz zespół skontaktuje się z Tobą.";
-const tenantPaymentHeading = /<h3[^>]*>Harmonogram płatności<\/h3>/;
+const tenantPaymentHeading = /<span\b[^>]*\bdata-portal-title[^>]*>Harmonogram płatności<\/span>/;
 
 function workbook(settings) {
   return rentalWorkbook({ offerId: existingOffer, otherOffer: newOffer, ...settings });
@@ -29,9 +29,28 @@ function assertPresent(html, ...values) {
 }
 
 function agencySection(html) {
-  const section = html.match(/<section\b[^>]*>(?:(?!<section\b)[\s\S])*?<h3[^>]*>Rozliczenia z agencją<\/h3>[\s\S]*?<\/section>/)?.[0];
-  assert.ok(section, "The owner agency settlement section is present.");
-  return section;
+  const section = html.match(/<details\b[^>]*\bid="owner-agency-settlements"[^>]*><summary\b[^>]*>[^]*?<\/summary>/);
+  assert.ok(section, "The owner agency settlement disclosure is present.");
+  const body = html.slice(section.index + section[0].length);
+  let depth = 1;
+  for (const tag of body.matchAll(/<details\b[^>]*>|<\/details>/g)) {
+    depth += tag[0] === "</details>" ? -1 : 1;
+    if (depth === 0) return body.slice(0, tag.index);
+  }
+  assert.fail("The owner agency settlement disclosure is closed in the markup.");
+}
+
+function assertClosedPortalSections(html, expectedTitles) {
+  const summaries = html.matchAll(/<details\b([^>]*)><summary\b[^>]*>((?:(?!<\/summary>)[\s\S])*)<\/summary>/g);
+  const titles = [];
+  for (const [, attributes, summary] of summaries) {
+    if (!/<h3\b/.test(summary)) continue;
+    const title = summary.match(/<span\b[^>]*\bdata-portal-title[^>]*>([^<]+)<\/span>/)?.[1];
+    if (!title) continue;
+    assert.doesNotMatch(attributes, /\sopen\b/, title);
+    titles.push(title);
+  }
+  assert.deepEqual(titles, expectedTitles);
 }
 
 function plain(markup) {
@@ -371,6 +390,14 @@ test("separate cookies gate private contacts, approved services and role-specifi
   ]);
   assertPrivate(owner.response);
   assertPrivate(tenant.response);
+  assertClosedPortalSections(owner.html, [
+    "Rozliczenia z agencją", "Harmonogram płatności", "Dokumenty", "Informacje o najmie", "Dane najemców",
+    "Usterki i naprawy", "Przedłużenie najmu", "Raport właściciela", "Zdjęcia dla właściciela", "Dodatkowe usługi i wsparcie",
+  ]);
+  assertClosedPortalSections(tenant.html, [
+    "Harmonogram płatności", "Dokumenty", "Informacje o najmie", "Dane właściciela", "Usterki i naprawy",
+    "Przedłużenie najmu", "Dodatkowe usługi i wsparcie",
+  ]);
   assertPresent(owner.html, "Informacje o najmie", "Dane najemców", tenantName, 'href="tel:+48000100002"',
     driveLinks.existing, ownerReport, "Harmonogram płatności", "Termin płatności minął",
     "Usterki i naprawy", "Asystent Najmu", "Przedłużenie umowy najmu", "500 zł brutto", "0 zł",

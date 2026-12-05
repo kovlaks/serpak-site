@@ -2,31 +2,32 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import styles from "./owner-area.module.css";
+import styles from "./property-access.module.css";
+
+export type SignInAction = (previousError: string | null, formData: FormData) => Promise<string | null>;
 
 type OwnerPinFormProps = {
-  signIn: (previousError: string | null, formData: FormData) => Promise<string | null>;
-  role?: "owner" | "tenant";
-  submitLabel?: string;
+  signIn: SignInAction;
+  role: "owner" | "tenant";
 };
 
-function SubmitPin({ label }: { label: string }) {
+function SubmitPin() {
   const { pending } = useFormStatus();
   return (
     <button className={styles.button} type="submit" disabled={pending}>
-      {pending ? "Sprawdzanie…" : label}
+      {pending ? "Sprawdzanie…" : "Zaloguj się"}
     </button>
   );
 }
 
-export default function OwnerPinForm({ signIn, role = "owner", submitLabel = "Otwórz raport" }: OwnerPinFormProps) {
+export default function OwnerPinForm({ signIn, role }: OwnerPinFormProps) {
   const [error, action] = useActionState(signIn, null);
   const fieldId = `${role}-pin`;
   const errorId = `${fieldId}-error`;
 
   return (
-    <form className={styles.pin} action={action} aria-describedby={error ? errorId : undefined}>
-      <label htmlFor={fieldId}>Kod PIN (6 cyfr)</label>
+    <form action={action} aria-describedby={error ? errorId : undefined}>
+      <label className={styles.pinLabel} htmlFor={fieldId}>Kod PIN (6 cyfr)</label>
       <div className={styles.pinControls}>
         <input
           id={fieldId}
@@ -37,11 +38,13 @@ export default function OwnerPinForm({ signIn, role = "owner", submitLabel = "Ot
           pattern="[0-9]{6}"
           minLength={6}
           maxLength={6}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
           required
         />
-        <SubmitPin label={submitLabel} />
+        <SubmitPin />
       </div>
-      {error && <p id={errorId} role="alert">{error}</p>}
+      {error && <p id={errorId} role="alert" className={styles.error}>{error}</p>}
     </form>
   );
 }

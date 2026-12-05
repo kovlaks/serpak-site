@@ -1,7 +1,3 @@
-.section.section {
-  gap: 0.65rem;
-}
-
 .entries {
   display: grid;
   min-width: 0;

@@ -20,12 +20,6 @@ main.container {
   padding-bottom: clamp(2rem, 6vw, 5rem);
 }
 
-.clientAreas {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: minmax(0, 1fr);
-}
-
 .page :is(a, button, summary):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
@@ -80,7 +74,7 @@ main.container {
 }
 
 .hero {
-  padding-block: clamp(2rem, 5vw, 4.5rem) clamp(1.75rem, 4vw, 3.5rem);
+  padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(1.75rem, 4vw, 3.5rem);
 }
 
 .heroText {
@@ -97,7 +91,6 @@ main.container {
   align-items: center;
   min-height: 2rem;
   padding: 0.35rem 0.85rem;
-  margin-bottom: 0.8rem;
   border: 1px solid transparent;
   border-radius: 999px;
   font-size: 0.82rem;
@@ -143,13 +136,8 @@ main.container {
 
 .rentalStatus {
   display: grid;
-  gap: 0.55rem;
-  margin-bottom: 1.15rem;
-  padding: clamp(0.65rem, 1.7vw, 1rem) clamp(0.75rem, 2.2vw, 1.5rem);
-  border: 1px solid #b7d8c0;
-  border-radius: 0.875rem;
-  background: #edf6ee;
-  color: #236641;
+  align-content: center;
+  gap: 0.45rem;
 }
 
 .rentalStatusHeader {
@@ -161,12 +149,11 @@ main.container {
 }
 
 .rentalStatusHeader .availabilityBadge {
-  margin-bottom: 0;
   font-size: 0.875rem;
 }
 
 .rentalStatusHeader p {
-  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -175,8 +162,8 @@ main.container {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: end;
-  gap: 0.65rem;
-  padding-block-start: 0.5rem;
+  gap: 0.45rem;
+  padding-block-start: 0.4rem;
   border-block-start: 1px solid #c9dfce;
 }
 
@@ -527,22 +514,8 @@ main.container {
 }
 
 @media (min-width: 52rem) {
-  .rentalStatus {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    align-items: center;
-    gap: clamp(0.75rem, 2.5vw, 2rem);
-  }
-
   .rentalStatusHeader {
     justify-content: flex-start;
-    column-gap: clamp(0.75rem, 1.6vw, 1.5rem);
-  }
-
-  .rentalDates {
-    padding-block-start: 0;
-    padding-inline-start: clamp(0.75rem, 2.5vw, 2rem);
-    border-block-start: 0;
-    border-inline-start: 1px solid #c9dfce;
   }
 
   .detailsGrid {

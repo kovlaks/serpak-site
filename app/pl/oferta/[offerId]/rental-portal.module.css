@@ -1,14 +1,96 @@
 .portal,
 .card,
 .list,
-.inquiry {
+.inquiry,
+.sectionContent {
   display: grid;
   min-width: 0;
 }
 
-.portal,
-.card {
+.portal {
+  gap: 0.5rem;
+}
+
+.card,
+.sectionContent {
   gap: 1rem;
+}
+
+.section {
+  min-width: 0;
+  border: 1px solid #e1dcd3;
+  border-radius: 0.65rem;
+  background: #fffdfa;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 5rem;
+}
+
+.sectionToggle {
+  display: block;
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+}
+
+.sectionToggle::-webkit-details-marker {
+  display: none;
+}
+
+.sectionToggle:hover {
+  background: #f6f2eb;
+}
+
+.sectionToggle:focus-visible {
+  outline: 2px solid #234a56;
+  outline-offset: -2px;
+}
+
+.sectionHeading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.25rem 0.7rem;
+  min-height: 3rem;
+  padding: 0.6rem clamp(0.7rem, 2.5vw, 1rem);
+  font-weight: 680;
+  line-height: 1.3;
+}
+
+.sectionIcon,
+.chevron {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: #234a56;
+}
+
+.chevron {
+  grid-column: 4;
+  grid-row: 1;
+}
+
+.section[open] > .sectionToggle .chevron {
+  transform: rotate(180deg);
+}
+
+.sectionSummary {
+  color: #4a5b60;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.section:not([open]) > .sectionContent {
+  display: none;
+}
+
+.sectionContent {
+  padding: clamp(0.7rem, 2.5vw, 1rem);
+  border-top: 1px solid #e1dcd3;
+}
+
+.section[data-highlighted="true"] > .sectionContent {
+  border-color: #b48b3a;
+  background: #fffbf0;
+  border-radius: 0 0 0.65rem 0.65rem;
 }
 
 .card {
@@ -19,11 +101,7 @@
   overflow-wrap: anywhere;
 }
 
-.card h3 {
-  font: clamp(1.45rem, 3vw, 1.85rem)/1.2 Georgia, 'Times New Roman', serif;
-}
-
-.card h4 {
+.sectionContent h4 {
   font-weight: 680;
 }
 
@@ -108,11 +186,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-.highlight {
-  border-color: #b48b3a;
-  background: #fffbf0;
-}
-
 .callout {
   display: grid;
   gap: 0.35rem;
@@ -127,7 +200,7 @@
   white-space: pre-line;
 }
 
-.card :is(.phone, .referenceLink) {
+.sectionContent :is(.phone, .referenceLink) {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
@@ -135,7 +208,7 @@
   text-underline-offset: 0.18em;
 }
 
-.card .phone {
+.sectionContent .phone {
   font-variant-numeric: tabular-nums;
 }
 
@@ -210,6 +283,18 @@
 }
 
 @media (max-width: 42rem) {
+  .sectionHeading {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .sectionSummary {
+    grid-column: 2;
+  }
+
+  .chevron {
+    grid-column: 3;
+  }
+
   .services {
     grid-template-columns: minmax(0, 1fr);
   }

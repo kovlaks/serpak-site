@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 import { getActiveProperty } from "../../../../lib/property-catalog";
 import { getPropertyRentalDates, getTenantAcquisition } from "../../../../lib/property-rental-milestones";
 import { getPropertyGallery, pilotGalleryProperty } from "../../../../lib/sanity-property-gallery";
-import OwnerArea from "./OwnerArea";
-import TenantArea from "./TenantArea";
+import PropertyClientAccess from "./PropertyClientAccess";
 import PropertyPhotoCarousel from "./PropertyPhotoCarousel";
 import PropertyWalkthrough from "./PropertyWalkthrough";
 import PropertyInquiryForm from "./PropertyInquiryForm";
+import accessStyles from "./property-access.module.css";
 import styles from "./property.module.css";
 
 type PageProps = { params: Promise<{ offerId: string }> };
@@ -78,6 +78,31 @@ export default async function PropertyPage({ params }: PageProps) {
       {availabilityLabels[availabilityStatus]}
     </span>
   );
+  const status = availabilityBadge && (
+    <div className={`${accessStyles.card} ${styles.rentalStatus}`}>
+      <div className={styles.rentalStatusHeader}>
+        {availabilityBadge}
+        {tenantAcquisition && <p>{tenantAcquisition.durationLabel}</p>}
+      </div>
+      {tenantAcquisition && (
+        <div className={styles.rentalDates}>
+          <dl>
+            <dt>Umowa pośrednictwa</dt>
+            <dd><time dateTime={tenantAcquisition.brokerageAgreementSignedOn}>
+              {formatCalendarDate(tenantAcquisition.brokerageAgreementSignedOn)}
+            </time></dd>
+          </dl>
+          <span className={styles.rentalDateArrow} aria-hidden="true">→</span>
+          <dl>
+            <dt>Znalezienie najemców</dt>
+            <dd><time dateTime={tenantAcquisition.tenantsFoundOn}>
+              {formatCalendarDate(tenantAcquisition.tenantsFoundOn)}
+            </time></dd>
+          </dl>
+        </div>
+      )}
+    </div>
+  );
   const photos = await getPropertyGallery(offerNumber, "publicPhotos", media.photos);
   const [mainPhoto, ...galleryPhotos] = photos;
   const mainPhotoSizes = galleryPhotos.length
@@ -97,33 +122,10 @@ export default async function PropertyPage({ params }: PageProps) {
       </header>
 
       <main className={styles.container}>
+        <PropertyClientAccess offerId={offerId} status={status} />
         <section className={styles.hero} aria-labelledby="property-title">
-          {tenantAcquisition && (
-            <div className={styles.rentalStatus}>
-              <div className={styles.rentalStatusHeader}>
-                {availabilityBadge}
-                <p>{tenantAcquisition.durationLabel}</p>
-              </div>
-              <div className={styles.rentalDates}>
-                <dl>
-                  <dt>Umowa pośrednictwa</dt>
-                  <dd><time dateTime={tenantAcquisition.brokerageAgreementSignedOn}>
-                    {formatCalendarDate(tenantAcquisition.brokerageAgreementSignedOn)}
-                  </time></dd>
-                </dl>
-                <span className={styles.rentalDateArrow} aria-hidden="true">→</span>
-                <dl>
-                  <dt>Znalezienie najemców</dt>
-                  <dd><time dateTime={tenantAcquisition.tenantsFoundOn}>
-                    {formatCalendarDate(tenantAcquisition.tenantsFoundOn)}
-                  </time></dd>
-                </dl>
-              </div>
-            </div>
-          )}
           <div className={styles.heroText}>
             <div>
-              {!tenantAcquisition && availabilityBadge}
               <p className={styles.offerNumber}>Oferta <span>{offerNumber}</span></p>
               <h1 id="property-title">{location.streetAddress}</h1>
               <dl className={styles.location}>
@@ -242,10 +244,6 @@ export default async function PropertyPage({ params }: PageProps) {
           </section>
         </div>
 
-        <div className={styles.clientAreas}>
-          <OwnerArea offerId={offerId} />
-          <TenantArea offerId={offerId} />
-        </div>
       </main>
     </div>
   );

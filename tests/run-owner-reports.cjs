@@ -37,7 +37,9 @@ try {
     const marker = join(output, "node_modules", "server-only");
     mkdirSync(marker, { recursive: true });
     copyFileSync(require.resolve("next/dist/compiled/server-only/empty.js"), join(marker, "index.js"));
-    writeFileSync(join(output, reportDirectory, "owner-area.module.css"), "module.exports = {};\n");
+    for (const stylesheet of ["owner-area.module.css", "rental-portal.module.css"]) {
+      writeFileSync(join(output, reportDirectory, stylesheet), "module.exports = {};\n");
+    }
 
     process.exitCode = run([
       "--test", "tests/owner-reports.test.cjs", "tests/owner-pin-protection.test.cjs", "tests/property-catalog.test.cjs",
