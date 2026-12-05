@@ -3,6 +3,7 @@ import {
   readAgencySettlements, summarizeAgencySettlements, type AgencySettlement,
 } from "../../../../lib/agency-settlements";
 import { formatRentalPrice } from "../../../../lib/rental-services";
+import PortalSection from "./PortalSection";
 import styles from "./agency-settlements.module.css";
 import portalStyles from "./rental-portal.module.css";
 
@@ -179,10 +180,11 @@ export default async function AgencySettlements({ offerId }: { offerId: string }
   const data = await readAgencySettlements(offerId);
   if (data.kind === "unauthorized") return null;
   const entries = data.kind === "ready" ? groupAgencySettlements(data.records) : [];
+  const nextInstallment = data.kind === "ready" ? data.records.find(({ status, installment }) => status === "pending" && installment) : undefined;
 
   return (
-    <section id="owner-agency-settlements" className={`${portalStyles.card} ${styles.section}`} aria-labelledby="agency-settlements-title">
-      <h3 id="agency-settlements-title">Rozliczenia z agencją</h3>
+    <PortalSection id="owner-agency-settlements" title="Rozliczenia z agencją" icon="settlement"
+      summary={nextInstallment && <>Następna rata: <SettlementDate value={nextInstallment.dueOn} /> · {formatRentalPrice(nextInstallment.amountGrosz)}</>}>
       <p className={portalStyles.intro}>Harmonogram płatności i rozliczenia za usługi SERPAKOWSKI Nieruchomości.</p>
       {data.kind === "unavailable" ? (
         <p role="status">Rozliczenia są obecnie niedostępne.</p>
@@ -205,6 +207,6 @@ export default async function AgencySettlements({ offerId }: { offerId: string }
           <p className={portalStyles.muted}>Wpłaty potwierdza zespół SERPAKOWSKI na podstawie rozliczeń agencji.</p>
         </>
       ) : <p className={portalStyles.muted}>Brak rozliczeń do wyświetlenia.</p>}
-    </section>
+    </PortalSection>
   );
 }

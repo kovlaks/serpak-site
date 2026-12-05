@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
+import type { ReactNode } from "react";
 import { getOwnerDriveFolderUrl } from "../../../../lib/owner-access";
 import { readRentalData, rentalToday, type RentalTenancy } from "../../../../lib/rental-data";
 import { formatRentalPrice, getRentalServices, type RentalRole, type RentalService } from "../../../../lib/rental-services";
+import PortalSection from "./PortalSection";
 import { RentalMutation, RepairForm, ServiceInquiryForm, ServiceInquiryProvider, ServiceShortcut } from "./RentalForms";
 import { updateRental, type RentalActionState } from "./rental-actions";
 import formStyles from "./property-inquiry-form.module.css";
@@ -14,22 +16,24 @@ type ActionProps = {
 };
 
 const dateFormat = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeZone: "Europe/Warsaw" });
+const summaryDateFormat = new Intl.DateTimeFormat("pl-PL", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Europe/Warsaw" });
 const timestampFormat = new Intl.DateTimeFormat("pl-PL", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Warsaw" });
 const dayMs = 86_400_000;
+const tenancyStatusLabels = { active: "Aktywny" } as const;
 
-function RentalDate({ value }: { value: string }) {
-  const formatter = value.length === 10 ? dateFormat : timestampFormat;
+function RentalDate({ value, compact = false }: { value: string; compact?: boolean }) {
+  const formatter = compact ? summaryDateFormat : value.length === 10 ? dateFormat : timestampFormat;
   return <time dateTime={value}>{formatter.format(new Date(value))}</time>;
 }
 
 function RentalDetails({ id, tenancy }: { id: string; tenancy: RentalTenancy }) {
-  const { propertyId, startsOn, endsOn, rentGrosz, adminFeeGrosz, depositGrosz, paymentDeadline, paymentInstructions } = tenancy;
+  const { propertyId, status, startsOn, endsOn, rentGrosz, adminFeeGrosz, depositGrosz, paymentDeadline, paymentInstructions } = tenancy;
   return (
-    <section className={styles.card} aria-labelledby={id}>
-      <h3 id={id}>Informacje o najmie</h3>
+    <PortalSection id={id} title="Informacje o najmie" icon="details"
+      summary={rentGrosz !== undefined && <>Czynsz: {formatRentalPrice(rentGrosz)} miesięcznie</>}>
       <dl className={styles.facts}>
         <div><dt>Numer nieruchomości</dt><dd>{propertyId}</dd></div>
-        <div><dt>Status najmu</dt><dd>Aktywny</dd></div>
+        <div><dt>Status najmu</dt><dd>{tenancyStatusLabels[status]}</dd></div>
         {startsOn && <div><dt>Początek najmu</dt><dd><RentalDate value={startsOn} /></dd></div>}
         {endsOn && <div><dt>Koniec najmu</dt><dd><RentalDate value={endsOn} /></dd></div>}
         {rentGrosz !== undefined && <div><dt>Czynsz najmu</dt><dd>{formatRentalPrice(rentGrosz)}</dd></div>}
@@ -43,14 +47,13 @@ function RentalDetails({ id, tenancy }: { id: string; tenancy: RentalTenancy }) 
           <p className={styles.multiline}>{paymentInstructions}</p>
         </div>
       )}
-    </section>
+    </PortalSection>
   );
 }
 
 function RentalContacts({ id, role, contacts }: { id: string; role: RentalRole; contacts: RentalData["contacts"] }) {
   return (
-    <section className={styles.card} aria-labelledby={id}>
-      <h3 id={id}>{role === "owner" ? "Dane najemców" : "Dane właściciela"}</h3>
+    <PortalSection id={id} title={role === "owner" ? "Dane najemców" : "Dane właściciela"} icon="contacts">
       {contacts.length ? (
         <dl className={styles.facts}>
           {contacts.map(({ name, phone }, index) => (
@@ -61,7 +64,7 @@ function RentalContacts({ id, role, contacts }: { id: string; role: RentalRole; 
           ))}
         </dl>
       ) : <p className={styles.muted}>Dane kontaktowe nie zostały udostępnione.</p>}
-    </section>
+    </PortalSection>
   );
 }
 
@@ -78,8 +81,8 @@ function RentalPayments({ id, role, payments, today, ...form }: ActionProps & {
   const upcoming = byDueDate.find(({ dueOn, ownerConfirmedAt }) => dueOn >= today && !ownerConfirmedAt);
   const unconfirmed = payments.filter(({ ownerConfirmedAt }) => !ownerConfirmedAt);
   return (
-    <section className={styles.card} aria-labelledby={id}>
-      <h3 id={id}>Harmonogram płatności</h3>
+    <PortalSection id={id} title="Harmonogram płatności" icon="payments"
+      summary={upcoming && <>Następna płatność: <RentalDate value={upcoming.dueOn} compact /> · {formatRentalPrice(upcoming.amountGrosz)}</>}>
       {payments.length ? (
         <>
           <p className={styles.intro}>Harmonogram pokazuje deklaracje najemcy i potwierdzenia właściciela. Przelewy odbywają się poza Strefą najmu.</p>
@@ -130,7 +133,7 @@ function RentalPayments({ id, role, payments, today, ...form }: ActionProps & {
           </ul>
         </>
       ) : <p className={styles.muted}>Harmonogram płatności nie został jeszcze udostępniony.</p>}
-    </section>
+    </PortalSection>
   );
 }
 
@@ -145,8 +148,8 @@ function RentalRenewal({ id, role, renewal, endsOn, today, renewalService, ...fo
   const daysUntilEnd = endsOn ? (Date.parse(endsOn) - Date.parse(today)) / dayMs : Infinity;
   const highlighted = daysUntilEnd >= 0 && daysUntilEnd <= 90;
   return (
-    <section className={`${styles.card} ${highlighted ? styles.highlight : ""}`} aria-labelledby={id}>
-      <h3 id={id}>Przedłużenie najmu</h3>
+    <PortalSection id={id} title="Przedłużenie najmu" icon="renewal" highlighted={highlighted}
+      summary={endsOn && <>Koniec najmu: <RentalDate value={endsOn} compact /></>}>
       {endsOn ? <p>Koniec najmu <strong><RentalDate value={endsOn} /></strong>.</p>
         : <p className={styles.muted}>Termin zakończenia najmu nie został udostępniony.</p>}
       {role === "tenant" ? (
@@ -180,7 +183,7 @@ function RentalRenewal({ id, role, renewal, endsOn, today, renewalService, ...fo
         </>
       )}
       <p className={styles.muted}>Zgłoszenie zainteresowania przedłużeniem najmu nie stanowi zmiany ani przedłużenia umowy najmu.</p>
-    </section>
+    </PortalSection>
   );
 }
 
@@ -189,9 +192,9 @@ function RentalRepairs({ id, repairs, repairService, ...form }: ActionProps & {
   repairs: RentalData["repairs"];
   repairService?: RentalService;
 }) {
+  const openCount = repairs.filter(({ status }) => status === "open").length;
   return (
-    <section className={styles.card} aria-labelledby={id}>
-      <h3 id={id}>Usterki i naprawy</h3>
+    <PortalSection id={id} title="Usterki i naprawy" icon="repairs" summary={`Otwarte zgłoszenia: ${openCount}`}>
       {repairs.length ? (
         <ul className={styles.list}>
           {repairs.slice().sort((first, second) => second.createdAt.localeCompare(first.createdAt)).map((repair) => {
@@ -224,21 +227,20 @@ function RentalRepairs({ id, repairs, repairService, ...form }: ActionProps & {
           <ServiceShortcut serviceId={repairService.id}>Zapytaj o organizację naprawy</ServiceShortcut>
         </div>
       )}
-    </section>
+    </PortalSection>
   );
 }
 
-function RentalDocuments({ id, folder }: { id: string; folder?: string }) {
+export function RentalDocuments({ id, folder, label = "Otwórz dokumenty" }: { id: string; folder?: string; label?: string }) {
   return (
-    <section className={styles.card} aria-labelledby={id}>
-      <h3 id={id}>Dokumenty</h3>
+    <PortalSection id={id} title="Dokumenty" icon="documents">
       {folder ? (
         <>
           <p className={styles.intro}>Google Drive osobno sprawdzi, czy adres e-mail Twojego konta Google ma dostęp do folderu.</p>
-          <a className={styles.actionButton} href={folder} target="_blank" rel="noopener noreferrer">Otwórz dokumenty</a>
+          <a className={styles.actionButton} href={folder} target="_blank" rel="noopener noreferrer">{label}</a>
         </>
       ) : <p className={styles.muted}>Dokumenty nie zostały jeszcze udostępnione.</p>}
-    </section>
+    </PortalSection>
   );
 }
 
@@ -249,8 +251,7 @@ const serviceIntro = {
 
 function RentalServiceCatalogue({ id, role, services, ...form }: ActionProps & { id: string; role: RentalRole; services: RentalService[] }) {
   return (
-    <section className={styles.card} aria-labelledby={id}>
-      <h3 id={id}>Dodatkowe usługi i wsparcie</h3>
+    <PortalSection id={id} title="Dodatkowe usługi i wsparcie" icon="services">
       <p className={styles.intro}>Korzystanie ze Strefy najmu jest bezpłatne.</p>
       <p className={styles.intro}>{serviceIntro[role]}</p>
       {services.length ? (
@@ -280,7 +281,7 @@ function RentalServiceCatalogue({ id, role, services, ...form }: ActionProps & {
             services={services.map(({ id: serviceId, title }) => ({ id: serviceId, title }))} />
         </>
       ) : <p className={styles.muted}>Brak dostępnych usług dodatkowych.</p>}
-    </section>
+    </PortalSection>
   );
 }
 
@@ -288,8 +289,17 @@ function folderId(url?: string) {
   return url?.match(/\/folders\/([A-Za-z0-9_-]+)/)?.[1];
 }
 
-export default async function RentalPortal({ offerId, role, tenancy }: { offerId: string; role: RentalRole; tenancy: RentalTenancy }) {
+export default async function RentalPortal({ offerId, role, tenancy, agency, report, photos }: {
+  offerId: string;
+  role: RentalRole;
+  tenancy: RentalTenancy;
+  agency?: ReactNode;
+  report?: ReactNode;
+  photos?: ReactNode;
+}) {
   const ownerFolder = getOwnerDriveFolderUrl(offerId);
+  const ownerSections = role === "owner" ? { agency, report, photos } : undefined;
+  const id = (section: string) => `${role}-rental-${section}`;
   let data: RentalData;
   try {
     data = await readRentalData(tenancy, role);
@@ -297,27 +307,32 @@ export default async function RentalPortal({ offerId, role, tenancy }: { offerId
     return (
       <div className={styles.portal}>
         <p role="alert" className={`${styles.card} ${formStyles.error}`}>Dane Strefy najmu są teraz niedostępne. Odśwież stronę, aby spróbować ponownie.</p>
-        {role === "owner" && <RentalDocuments id="owner-rental-documents" folder={ownerFolder} />}
+        {ownerSections?.agency}
+        {ownerSections && <RentalDocuments id={id("documents")} folder={ownerFolder} />}
+        {ownerSections?.report}
+        {ownerSections?.photos}
       </div>
     );
   }
   const today = rentalToday();
   const services = getRentalServices(tenancy.propertyId, role, tenancy.rentGrosz, data.serviceOverrides);
   const form = { action: updateRental.bind(null, offerId, role), tenancyId: tenancy.id };
-  const id = (section: string) => `${role}-rental-${section}`;
   const tenantFolder = tenancy.tenantDriveFolderUrl;
   const folder = role === "owner" ? ownerFolder : folderId(tenantFolder) === folderId(ownerFolder) ? undefined : tenantFolder;
 
   return (
     <ServiceInquiryProvider key={`${role}:${tenancy.id}`} formId={id("inquiry")}>
       <div className={styles.portal}>
+        {ownerSections?.agency}
+        <RentalPayments {...form} id={id("payments")} role={role} payments={data.payments} today={today} />
+        <RentalDocuments id={id("documents")} folder={folder} />
         <RentalDetails id={id("details")} tenancy={tenancy} />
         <RentalContacts id={id("contacts")} role={role} contacts={data.contacts} />
-        <RentalPayments {...form} id={id("payments")} role={role} payments={data.payments} today={today} />
+        <RentalRepairs {...form} id={id("repairs")} repairs={data.repairs} repairService={services.find(({ id: serviceId }) => serviceId === "repairs")} />
         <RentalRenewal {...form} id={id("renewal")} role={role} renewal={data.renewal} endsOn={tenancy.endsOn} today={today}
           renewalService={role === "owner" ? services.find(({ id: serviceId }) => serviceId === "renewal") : undefined} />
-        <RentalRepairs {...form} id={id("repairs")} repairs={data.repairs} repairService={services.find(({ id: serviceId }) => serviceId === "repairs")} />
-        <RentalDocuments id={id("documents")} folder={folder} />
+        {ownerSections?.report}
+        {ownerSections?.photos}
         <RentalServiceCatalogue {...form} id={id("services")} role={role} services={services} />
       </div>
     </ServiceInquiryProvider>

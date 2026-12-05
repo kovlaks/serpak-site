@@ -11,10 +11,24 @@ type Action = (previous: ActionState, fields: FormData) => Promise<ActionState>;
 
 type FormIdentity = { action: Action; tenancyId: string; initialSubmissionId: string };
 
+function revealPortalSection(element: HTMLElement | null) {
+  const selector = "details[data-portal-section]";
+  let section = element?.closest<HTMLDetailsElement>(selector);
+  while (section) {
+    section.open = true;
+    section = section.parentElement?.closest<HTMLDetailsElement>(selector);
+  }
+}
+
 function useRentalForm(action: Action, initialSubmissionId: string, clear?: () => void) {
-  const [state, dispatch] = useActionState(action, {});
+  const [state, dispatch, pending] = useActionState(action, {});
+  const formRef = useRef<HTMLFormElement>(null);
   const [submissionId, setSubmissionId] = useState(initialSubmissionId);
   const lastSuccess = useRef<ActionState>(undefined);
+
+  useEffect(() => {
+    if (pending || state.error || state.notice || state.ok) revealPortalSection(formRef.current);
+  }, [pending, state]);
 
   useEffect(() => {
     if (!state.ok || lastSuccess.current === state) return;
@@ -23,7 +37,7 @@ function useRentalForm(action: Action, initialSubmissionId: string, clear?: () =
     setSubmissionId(globalThis.crypto.randomUUID());
   }, [state, clear]);
 
-  return { state, dispatch, submissionId };
+  return { state, dispatch, submissionId, formRef };
 }
 
 function FormFields({ intent, tenancyId, submissionId }: { intent: string; tenancyId: string; submissionId: string }) {
@@ -56,9 +70,9 @@ export function RentalMutation({ action, intent, tenancyId, initialSubmissionId,
   recordId?: string;
   children: ReactNode;
 }) {
-  const { state, dispatch, submissionId } = useRentalForm(action, initialSubmissionId);
+  const { state, dispatch, submissionId, formRef } = useRentalForm(action, initialSubmissionId);
   return (
-    <form className={styles.actionForm} action={dispatch}>
+    <form className={styles.actionForm} action={dispatch} ref={formRef}>
       <FormFields intent={intent} tenancyId={tenancyId} submissionId={submissionId} />
       {recordId && <input type="hidden" name="recordId" value={recordId} />}
       <SubmitButton>{children}</SubmitButton>
@@ -70,13 +84,13 @@ export function RentalMutation({ action, intent, tenancyId, initialSubmissionId,
 export function RepairForm({ action, tenancyId, initialSubmissionId }: FormIdentity) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const { state, dispatch, submissionId } = useRentalForm(action, initialSubmissionId, () => {
+  const { state, dispatch, submissionId, formRef } = useRentalForm(action, initialSubmissionId, () => {
     setTitle("");
     setDescription("");
   });
 
   return (
-    <form className={`${formStyles.form} ${styles.formFields}`} action={dispatch}>
+    <form className={`${formStyles.form} ${styles.formFields}`} action={dispatch} ref={formRef}>
       <FormFields intent="report-repair" tenancyId={tenancyId} submissionId={submissionId} />
       <label className={formStyles.field}>
         <span>Tytuł zgłoszenia</span>
@@ -124,7 +138,7 @@ export function ServiceShortcut({ serviceId, serviceTitle, children }: { service
   if (!picker) return null;
   return (
     <button type="button" className={styles.actionButton} aria-controls={picker.formId}
-      aria-expanded={picker.open} aria-label={serviceTitle ? `${children} – ${serviceTitle}` : undefined}
+      aria-label={serviceTitle ? `${children} – ${serviceTitle}` : undefined}
       onClick={() => picker.choose(serviceId)}>
       {children}
     </button>
@@ -140,11 +154,12 @@ export function ServiceInquiryForm({ action, tenancyId, initialSubmissionId, ser
   const selectRef = useRef<HTMLSelectElement>(null);
   const [selectedService, setSelectedService] = useState<string>("");
   const [description, setDescription] = useState("");
-  const { state, dispatch, submissionId } = useRentalForm(action, initialSubmissionId, () => setDescription(""));
+  const { state, dispatch, submissionId, formRef } = useRentalForm(action, initialSubmissionId, () => setDescription(""));
 
   useEffect(() => {
     if (!selectionVersion) return;
     setSelectedService(requestedService ?? "");
+    revealPortalSection(selectRef.current);
     selectRef.current?.focus();
   }, [requestedService, selectionVersion]);
 
@@ -155,7 +170,7 @@ export function ServiceInquiryForm({ action, tenancyId, initialSubmissionId, ser
       <h4 id={`${picker.formId}-title`}>Zapytaj o dodatkową usługę</h4>
       <p className={styles.intro}>Twoje zgłoszenie trafi wyłącznie do zespołu SERPAKOWSKI Nieruchomości. Nie będzie widoczne dla drugiej strony umowy najmu.</p>
       <p className={styles.intro}>Wysłanie zgłoszenia nie zobowiązuje do zakupu usługi.</p>
-      <form className={`${formStyles.form} ${styles.formFields}`} action={dispatch}>
+      <form className={`${formStyles.form} ${styles.formFields}`} action={dispatch} ref={formRef}>
         <FormFields intent="request-service" tenancyId={tenancyId} submissionId={submissionId} />
         <label className={formStyles.field}>
           <span>Wybierz usługę</span>

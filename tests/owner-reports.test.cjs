@@ -419,6 +419,63 @@ test("React renders untrusted spreadsheet text without creating HTML elements", 
   assert.equal(data.updates[0].message, hostile);
   const html = renderToStaticMarkup(createElement(OwnerReport, { data, isDemo: false }));
   assert.doesNotMatch(html, /<(?:script|img)\b/i);
-  assert.equal(html.match(/&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/g)?.length, 4);
+  assert.equal(html.match(/&lt;img src=x onerror=&quot;alert\(1\)&quot;&gt;/g)?.length, 3);
   assert.match(html, /&lt;script&gt;alert\(2\)&lt;\/script&gt;/);
+});
+
+test("owner report combines only known listing views and keeps confirmed zeros", () => {
+  const cases = [
+    { olx: 370, otodom: 24, expected: "394" },
+    { olx: 370, otodom: null, expected: "370", source: "OLX" },
+    { olx: null, otodom: 24, expected: "24", source: "Otodom" },
+    { olx: null, otodom: null, expected: "Brak danych" },
+    { olx: 0, otodom: 0, expected: "0" },
+    { olx: 0, otodom: null, expected: "0", source: "OLX" },
+    { olx: null, otodom: 0, expected: "0", source: "Otodom" },
+    { olx: Number.MAX_SAFE_INTEGER, otodom: 2, expected: new Intl.NumberFormat("pl-PL").format(9007199254740993n) },
+  ];
+
+  for (const { olx, otodom, expected, source } of cases) {
+    const tabs = workbook();
+    tabs.Statistics.push([offer, olx, otodom, 8, 6, 4]);
+    const data = parseOwnerReport(tabs, offer);
+    const html = renderToStaticMarkup(createElement(OwnerReport, { data, isDemo: false }));
+    const metric = html.match(/<dt>Wyświetlenia ogłoszeń<\/dt><dd[^>]*>(.*?)<\/dd>/u);
+    assert.ok(metric, "combined listing views are rendered");
+    assert.equal(metric[1].replace(/<span.*?<\/span>/u, ""), expected);
+    if (source) assert.match(metric[1], new RegExp(`Dostępne źródło: ${source}<`));
+    else assert.doesNotMatch(metric[1], /Dostępne źródło/);
+    assert.doesNotMatch(html, /Wyświetlenia na (?:OLX|Otodom)/);
+    assert.match(html, /<dt>Zapytania<\/dt><dd[^>]*>8<\/dd>/);
+    assert.match(html, /<dt>Umówione prezentacje<\/dt><dd[^>]*>6<\/dd>/);
+    assert.match(html, /<dt>Odbyte prezentacje<\/dt><dd[^>]*>4<\/dd>/);
+  }
+
+  const html = renderToStaticMarkup(createElement(OwnerReport, { data: parseOwnerReport(workbook(), offer), isDemo: false }));
+  assert.match(html, /<dt>Wyświetlenia ogłoszeń<\/dt><dd[^>]*>Brak danych<\/dd>/);
+  assert.match(html, /Brak udostępnionych statystyk\./);
+});
+
+test("report accordions preserve viewings and updates without rendering historical progress", () => {
+  const tabs = workbook();
+  tabs.Viewings.push([offer, "2026-12-01", "Odbyta", "Notatka z prezentacji"]);
+  tabs.Progress.push([offer, "preparation", "done", "Archiwalny etap przygotowania"]);
+  tabs.Updates.push([offer, "2026-12-02", "Wiadomość po prezentacji"]);
+  const data = parseOwnerReport(tabs, offer);
+  assert.equal(data.progress[0].note, "Archiwalny etap przygotowania");
+  const html = renderToStaticMarkup(createElement(OwnerReport, { data, isDemo: false }));
+
+  const accordions = [...html.matchAll(/<details([^>]*)>/g)].map(([, attributes]) => attributes);
+  assert.equal(accordions.length, 4);
+  for (const [index, id] of ["owner-report", "owner-statistics", "owner-viewings", "owner-updates"].entries()) {
+    assert.match(accordions[index], new RegExp(` id="${id}"`));
+    assert.doesNotMatch(accordions[index], /\sopen(?:[=\s]|$)/);
+  }
+  assert.match(html, /Notatka z prezentacji/);
+  assert.match(html, /Wiadomość po prezentacji/);
+  assert.doesNotMatch(html, /Postęp wynajmu|owner-progress|Archiwalny etap przygotowania/);
+
+  const unavailable = renderToStaticMarkup(createElement(OwnerReport, { data: null, isDemo: false }));
+  assert.match(unavailable, /Dane raportu są obecnie niedostępne\./);
+  assert.deepEqual([...unavailable.matchAll(/<details([^>]*)>/g)].map(([, attributes]) => attributes), accordions);
 });

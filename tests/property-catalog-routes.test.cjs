@@ -40,9 +40,9 @@ function publicImageSources(html) {
 }
 
 function ownerImageSources(html) {
-  const section = html.match(/<section id="strefa-wlasciciela"[^]*?<\/main>/);
-  assert.ok(section, "The existing Polish owner section is present.");
-  return imageSources(section[0]);
+  assert.match(html, /<section\b[^>]*\bid="strefa-wlasciciela"/);
+  const gallery = html.match(/<details\b[^>]*\bid="owner-photos"[^]*?<\/details>/);
+  return gallery ? imageSources(gallery[0]) : [];
 }
 
 function floorPlanSection(html) {
@@ -202,11 +202,18 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
   assert.doesNotMatch(available.html, /Najemcy znalezieni w/);
   assert.match(available.html, /Zapytaj o to mieszkanie/);
 
+  const polishHome = await page(server, "/pl");
+  const lookup = polishHome.html.match(/<section\b[^>]*aria-labelledby="property-lookup-heading"[^]*?<\/section>/)?.[0];
+  assert.ok(lookup, "The Polish property lookup is present.");
+  assert.match(lookup, /<h2\b[^>]*>Masz numer oferty\?<\/h2>/);
+  assert.match(lookup, /name="offerNumber"[^]*?Zobacz ofertę[^]*?Numer oferty znajdziesz w naszych ogłoszeniach nieruchomości\./);
+
   for (const language of ["en", "ru"]) {
     const home = await page(server, `/${language}`);
     assert.equal(home.response.status, 200);
     assert.match(home.html, new RegExp(`<html[^>]+lang="${language}"`));
     assert.doesNotMatch(home.html, /Najemcy znalezieni w|Rozliczenia z agencją|Plan 2D/);
+    assert.doesNotMatch(home.html, /Masz numer oferty\?|Numer oferty znajdziesz w naszych ogłoszeniach nieruchomości/);
     const offer = await page(server, `/${language}/oferta/${existingOffer}`);
     assert.equal(offer.response.status, 404);
   }

@@ -55,11 +55,8 @@ export default function PropertyLookup() {
         <div className="grid gap-4 rounded-2xl bg-[#123746] p-4 ring-1 ring-white/10 sm:p-6 md:grid-cols-[1fr_auto] md:items-center md:gap-6">
           <div>
             <h2 id="property-lookup-heading" className="font-serif text-2xl leading-tight text-white sm:text-3xl">
-              Znajdź nieruchomość
+              Masz numer oferty?
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-neutral-200/90">
-              Wprowadź numer oferty, aby zobaczyć szczegóły nieruchomości.
-            </p>
           </div>
 
           <form noValidate onSubmit={handleSubmit}>
@@ -81,7 +78,7 @@ export default function PropertyLookup() {
                 disabled={!isReady}
                 readOnly={isPending}
                 aria-invalid={error === invalidOffer || undefined}
-                aria-describedby={error ? "property-lookup-status" : undefined}
+                aria-describedby={error ? "property-lookup-help property-lookup-status" : "property-lookup-help"}
                 onChange={(event) => {
                   setOfferNumber(event.target.value);
                   setError("");
@@ -98,6 +95,9 @@ export default function PropertyLookup() {
                 Zobacz ofertę
               </button>
             </div>
+            <p id="property-lookup-help" className="mt-2 text-sm leading-snug text-neutral-200/90">
+              Numer oferty znajdziesz w naszych ogłoszeniach nieruchomości.
+            </p>
             <p id="property-lookup-status" role="status" className="text-sm text-amber-200">
               {error && <span className="mt-2 block">{error}</span>}
             </p>
