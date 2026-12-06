@@ -186,7 +186,7 @@ export function CookieConsentManager() {
   return (
     <>
       {showBanner && (
-        <div className="fixed inset-x-0 bottom-4 z-50 px-4">
+        <div data-home-cookie-overlay={pathname === "/pl" ? "" : undefined} className="fixed inset-x-0 bottom-4 z-50 px-4">
           <div className="mx-auto max-w-4xl rounded-2xl border border-white/20 bg-[#0E3442]/95 p-5 shadow-2xl backdrop-blur">
             <h2 className="text-lg font-semibold text-white">{t.bannerTitle}</h2>
             <p className="mt-2 text-sm text-neutral-200/90">{t.bannerText}</p>
@@ -204,7 +204,7 @@ export function CookieConsentManager() {
       )}
 
       {showSettings && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#04171f]/70 p-4">
+        <div data-home-cookie-overlay={pathname === "/pl" ? "" : undefined} className="fixed inset-0 z-[60] flex items-center justify-center bg-[#04171f]/70 p-4">
           <div className="w-full max-w-2xl rounded-2xl border border-white/20 bg-[#0E3442] p-5 shadow-2xl">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-xl font-semibold text-white">{t.modalTitle}</h3>

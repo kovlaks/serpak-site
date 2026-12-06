@@ -2,53 +2,67 @@ import React from "react";
 import { Container } from "./Container";
 import { FooterCookieSettingsTrigger } from "../common/FooterCookieSettingsTrigger";
 
-export function SiteFooterPl() {
+export function SiteFooterPl({ lookup }: { lookup?: React.ReactNode }) {
+  const homepage = lookup !== undefined;
+
   return (
-    <footer className="py-12 bg-gradient-to-b from-transparent to-[#0A2530]">
+    <footer className={homepage ? "border-t border-white/10 bg-[#0A2530] py-7 sm:py-9" : "py-12 bg-gradient-to-b from-transparent to-[#0A2530]"}>
       <Container>
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 text-sm text-neutral-200/80">
-          <div>
+        <div className={homepage ? "grid grid-cols-2 gap-5 text-sm text-neutral-200/80 lg:grid-cols-[1.4fr_0.85fr_1.15fr_1fr]" : "grid gap-8 sm:grid-cols-2 lg:grid-cols-4 text-sm text-neutral-200/80"}>
+          <div className={homepage ? "col-span-2 lg:col-span-1" : undefined}>
             <div className="flex items-center gap-3">
               <div
                 aria-hidden="true"
                 className="h-10 w-10 rounded-full bg-gradient-to-br from-amber-300 to-amber-500 ring-1 ring-white/15 shadow-[0_2px_8px_rgba(0,0,0,0.25)]"
               />
-              <div className="font-serif text-white text-lg whitespace-nowrap">SERPAKOWSKI Nieruchomości</div>
+              <div className={homepage ? "font-serif text-base text-white xl:text-lg" : "font-serif text-white text-lg whitespace-nowrap"}>SERPAKOWSKI Nieruchomości</div>
             </div>
-            <div className="mt-4 flex items-center gap-4 text-neutral-200/80">
+            <div className={homepage ? "mt-2 text-neutral-200/80" : "mt-4 flex items-center gap-4 text-neutral-200/80"}>
                             <a href="https://t.me/+48453053969" target="_blank" rel="noopener noreferrer" className="hover:text-white">Telegram</a>
             </div>
           </div>
-          <div>
-            <div className="text-white">Nawigacja</div>
-            <ul className="mt-2 space-y-2">
-              <li><a href="/pl#services" className="hover:text-white">Usługi</a></li>
-              <li><a href="/pl/wspolpraca" className="hover:text-white">Współpraca</a></li>
-              <li><a href="/pl#contact" className="hover:text-white">Kontakt</a></li>
-            </ul>
-          </div>
+          {homepage ? (
+            <nav aria-label="Nawigacja dodatkowa">
+              <ul className="space-y-2">
+                <li><a id="dla-najemcow" href="/pl/rent" className="scroll-mt-20 hover:text-white">Dla najemców</a></li>
+                <li><a id="wspolpraca" href="/pl/wspolpraca" className="scroll-mt-20 hover:text-white">Współpraca</a></li>
+                <li><a href="#numer-oferty" className="hover:text-white">Numer oferty</a></li>
+                <li><a href="#contact" className="hover:text-white">Kontakt</a></li>
+              </ul>
+            </nav>
+          ) : (
+            <div>
+              <div className="text-white">Nawigacja</div>
+              <ul className="mt-2 space-y-2">
+                <li><a href="/pl#services" className="hover:text-white">Usługi</a></li>
+                <li><a href="/pl/wspolpraca" className="hover:text-white">Współpraca</a></li>
+                <li><a href="/pl#contact" className="hover:text-white">Kontakt</a></li>
+              </ul>
+            </div>
+          )}
           <div>
             <div className="text-white">Kontakt</div>
             <ul className="mt-2 space-y-2">
               <li>Warszawa, Polska</li>
-              <li><a href="mailto:kontakt@serpakowski.pl" className="hover:text-white">kontakt@serpakowski.pl</a></li>
+              <li><a href="mailto:kontakt@serpakowski.pl" className={homepage ? "break-words hover:text-white" : "hover:text-white"}>kontakt@serpakowski.pl</a></li>
               <li><a href="tel:+48453053969" className="hover:text-white">+48 453 053 969</a></li>
             </ul>
           </div>
-          <div>
+          <div className={homepage ? "col-span-2 lg:col-span-1" : undefined}>
             <div className="text-white">Informacje prawne</div>
-            <ul className="mt-2 space-y-2">
+            <ul className={homepage ? "mt-2 flex flex-wrap gap-x-4 gap-y-2 lg:block lg:space-y-2" : "mt-2 space-y-2"}>
               <li><a href="/pl/polityka-prywatnosci" className="hover:text-white">Polityka prywatności</a></li>
               <li><a href="/pl/polityka-cookies" className="hover:text-white">Polityka cookies</a></li>
               <li><FooterCookieSettingsTrigger label="Ustawienia cookies" /></li>
             </ul>
           </div>
         </div>
-        <div className="mt-8 text-[13px] leading-relaxed text-neutral-200/75">
+        {lookup}
+        <div className={homepage ? "mt-5 text-[13px] leading-relaxed text-neutral-200/75" : "mt-8 text-[13px] leading-relaxed text-neutral-200/75"}>
           <div>NIP: 1133184502 • REGON: 543202915</div>
           <div>Adres korespondencyjny: ul. Nowy Świat 33/13, 00-029 Warszawa</div>
         </div>
-        <div className="mt-10 text-xs text-neutral-200/60">© {new Date().getFullYear()} SERPAKOWSKI Nieruchomości. Wszelkie prawa zastrzeżone.</div>
+        <div className={homepage ? "mt-3 text-xs text-neutral-200/60" : "mt-10 text-xs text-neutral-200/60"}>© {new Date().getFullYear()} SERPAKOWSKI Nieruchomości. Wszelkie prawa zastrzeżone.</div>
       </Container>
     </footer>
   );
