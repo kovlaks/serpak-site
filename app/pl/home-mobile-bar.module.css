@@ -1,0 +1,14 @@
+.bar {
+  padding: 0.5rem max(0.75rem, env(safe-area-inset-right))
+    calc(0.5rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+}
+
+.spacer {
+  height: calc(3.75rem + 1px + env(safe-area-inset-bottom));
+  background-color: #0a2530;
+}
+
+:global(body:has([data-home-cookie-overlay])) .bar,
+:global(#polish-home:has(input:focus, textarea:focus, select:focus)) .bar {
+  display: none;
+}

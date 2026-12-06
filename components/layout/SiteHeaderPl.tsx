@@ -12,6 +12,23 @@ const languageSwitcherMap = {
   partnership: { ru: "/ru/wspolpraca", pl: "/pl/wspolpraca", en: "/en/partnership" },
 } as const;
 
+const defaultNavigation = [
+  { href: "/pl#services", label: "Usługi" },
+  { href: "/pl/wspolpraca", label: "Współpraca" },
+  { href: "/pl#contact", label: "Kontakt" },
+];
+
+const homepageNavigation = [
+  { href: "#najem-split", label: "Najem Split" },
+  { href: "#strefa-najmu", label: "Strefa Najmu" },
+  { href: "#jak-to-dziala", label: "Jak to działa" },
+  { href: "#faq", label: "FAQ" },
+  { href: "#contact", label: "Kontakt" },
+];
+
+const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300";
+const homepageCtaClass = `inline-flex items-center justify-center whitespace-nowrap rounded-2xl bg-amber-400 px-4 py-3 text-center text-sm font-semibold tracking-wide text-[#0C2D3A] shadow-sm transition hover:bg-amber-300 ${focusClass}`;
+
 function getLanguageLinks(pathname: string) {
   if (pathname === "/ru/rent" || pathname === "/rent" || pathname === "/pl/rent" || pathname === "/en/rent") return languageSwitcherMap.rent;
   if (pathname === "/ru/landlord" || pathname === "/landlord" || pathname === "/pl/landlord" || pathname === "/en/landlord") return languageSwitcherMap.landlord;
@@ -20,13 +37,16 @@ function getLanguageLinks(pathname: string) {
 }
 
 
-export function SiteHeaderPl() {
+export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const languageLinks = getLanguageLinks(pathname);
   const headerRef = useRef<HTMLElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const links = homepage ? homepageNavigation : defaultNavigation;
 
   useEffect(() => {
+    if (homepage) return;
     const onScroll = () => {
       const header = headerRef.current;
       if (!header) return;
@@ -36,29 +56,38 @@ export function SiteHeaderPl() {
     };
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [homepage]);
 
   return (
-    <header id="header" ref={headerRef} className="fixed inset-x-0 top-0 z-50 transition">
+    <header
+      id="header"
+      ref={headerRef}
+      className={`fixed inset-x-0 top-0 z-50 transition${homepage ? " border-b border-white/10 bg-[#0C2D3A]/95 backdrop-blur" : ""}`}
+      onKeyDown={homepage ? (event) => {
+        if (event.key === "Escape" && mobileMenuOpen) {
+          setMobileMenuOpen(false);
+          menuButtonRef.current?.focus();
+        }
+      } : undefined}
+    >
       <Container>
-        <div className="flex h-16 items-center justify-between">
-          <a href="/pl" className="flex items-center gap-3">
-            <img src="/logo.png" alt="SERPAKOWSKI Nieruchomości" className="h-12 w-12 rounded-full object-cover" />
-            <span className="font-serif whitespace-nowrap text-base sm:text-lg md:text-xl tracking-wide text-white">
+        <div className={`flex h-16 items-center justify-between${homepage ? " gap-2 lg:gap-4" : ""}`}>
+          <a href="/pl" className={homepage ? `flex min-w-0 items-center gap-2 sm:gap-3 ${focusClass}` : "flex items-center gap-3"}>
+            <img src="/logo.png" alt="SERPAKOWSKI Nieruchomości" className={homepage ? "h-10 w-10 shrink-0 rounded-full object-cover sm:h-12 sm:w-12" : "h-12 w-12 rounded-full object-cover"} />
+            <span className={homepage ? "font-serif text-sm leading-tight tracking-wide text-white sm:whitespace-nowrap sm:text-lg xl:text-xl" : "font-serif whitespace-nowrap text-base sm:text-lg md:text-xl tracking-wide text-white"}>
               SERPAKOWSKI Nieruchomości
             </span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm text-neutral-200/80">
-            <a href="/pl#services" className="hover:text-white">
-              Usługi
-            </a>
-            <a href="/pl/wspolpraca" className="hover:text-white">
-              Współpraca
-            </a>
-            <a href="/pl#contact" className="hover:text-white">
-              Kontakt
-            </a>
+          <nav
+            aria-label={homepage ? "Nawigacja główna" : undefined}
+            className={homepage ? "hidden shrink-0 items-center gap-4 text-sm text-neutral-200/80 lg:flex xl:gap-6" : "hidden md:flex items-center gap-8 text-sm text-neutral-200/80"}
+          >
+            {links.map(({ href, label }) => (
+              <a key={href} href={href} className={homepage ? `whitespace-nowrap hover:text-white ${focusClass}` : "hover:text-white"}>
+                {label}
+              </a>
+            ))}
 
             <div className="flex items-center gap-3">
               <a href={languageLinks.pl} className="text-xs uppercase tracking-widest text-white" aria-current="true" title="Aktualny język">PL</a>
@@ -68,21 +97,34 @@ export function SiteHeaderPl() {
               <a href={languageLinks.en} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="English">EN</a>
             </div>
 
-            <Button href="/pl#contact">Zostaw zgłoszenie</Button>
+            {homepage ? <a href="#contact" className={homepageCtaClass}>Zgłoś mieszkanie</a> : <Button href="/pl#contact">Zostaw zgłoszenie</Button>}
           </nav>
 
-          <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="md:hidden text-white">
+          <button
+            ref={menuButtonRef}
+            type={homepage ? "button" : undefined}
+            aria-label={homepage ? (mobileMenuOpen ? "Zamknij menu" : "Otwórz menu") : undefined}
+            aria-expanded={homepage ? mobileMenuOpen : undefined}
+            aria-controls={homepage && mobileMenuOpen ? "homepage-mobile-menu" : undefined}
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className={homepage ? `inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl text-white hover:bg-white/10 lg:hidden ${focusClass}` : "md:hidden text-white"}
+          >
             ☰
           </button>
         </div>
       </Container>
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#0C2D3A]/95 backdrop-blur border-t border-white/10">
+        <div
+          id={homepage ? "homepage-mobile-menu" : undefined}
+          role={homepage ? "navigation" : undefined}
+          aria-label={homepage ? "Nawigacja główna" : undefined}
+          className={homepage ? "max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-[#0C2D3A]/95 backdrop-blur lg:hidden" : "md:hidden bg-[#0C2D3A]/95 backdrop-blur border-t border-white/10"}
+        >
           <Container>
             <div className="py-4 flex flex-col gap-4 text-neutral-200/90">
-              <a href="/pl#services" className="hover:text-white">Usługi</a>
-              <a href="/pl/wspolpraca" className="hover:text-white">Współpraca</a>
-              <a href="/pl#contact" className="hover:text-white">Kontakt</a>
+              {links.map(({ href, label }) => (
+                <a key={href} href={href} onClick={homepage ? () => setMobileMenuOpen(false) : undefined} className="hover:text-white">{label}</a>
+              ))}
 
               <div className="flex items-center gap-3 pt-2">
                 <a href={languageLinks.pl} className="text-xs uppercase tracking-widest text-white" aria-current="true" title="Aktualny język">PL</a>
@@ -92,7 +134,15 @@ export function SiteHeaderPl() {
                 <a href={languageLinks.en} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="English">EN</a>
               </div>
 
-              <Button href="/pl#contact" className="justify-center">Zostaw zgłoszenie</Button>
+              {homepage ? (
+                <>
+                  <a href="#contact" onClick={() => setMobileMenuOpen(false)} className={homepageCtaClass}>Zgłoś mieszkanie</a>
+                  <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-3 text-sm text-neutral-200/80">
+                    <a href="/pl/rent" className="hover:text-white">Dla najemców</a>
+                    <a href="/pl/wspolpraca" className="hover:text-white">Współpraca</a>
+                  </div>
+                </>
+              ) : <Button href="/pl#contact" className="justify-center">Zostaw zgłoszenie</Button>}
             </div>
           </Container>
         </div>

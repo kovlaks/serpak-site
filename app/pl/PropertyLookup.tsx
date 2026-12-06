@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Container } from "../../components/layout/Container";
 import { lookupProperty } from "./property-lookup-action";
 
 const invalidOffer = "Wpisz poprawny numer oferty, np. 01U-1126.";
@@ -50,60 +49,53 @@ export default function PropertyLookup() {
   }
 
   return (
-    <section className="py-4 sm:py-5" aria-labelledby="property-lookup-heading">
-      <Container>
-        <div className="grid gap-4 rounded-2xl bg-[#123746] p-4 ring-1 ring-white/10 sm:p-6 md:grid-cols-[1fr_auto] md:items-center md:gap-6">
-          <div>
-            <h2 id="property-lookup-heading" className="font-serif text-2xl leading-tight text-white sm:text-3xl">
-              Masz numer oferty?
-            </h2>
-          </div>
-
-          <form noValidate onSubmit={handleSubmit}>
-            <label htmlFor="property-lookup-offer" className="block text-sm font-semibold text-white">
-              Numer oferty
-            </label>
-            <div className="mt-1.5 flex flex-col gap-2 min-[400px]:flex-row">
-              <input
-                ref={inputRef}
-                id="property-lookup-offer"
-                name="offerNumber"
-                type="text"
-                required
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                placeholder="np. 01U-1126"
-                value={offerNumber}
-                disabled={!isReady}
-                readOnly={isPending}
-                aria-invalid={error === invalidOffer || undefined}
-                aria-describedby={error ? "property-lookup-help property-lookup-status" : "property-lookup-help"}
-                onChange={(event) => {
-                  setOfferNumber(event.target.value);
-                  setError("");
-                }}
-                className={`min-w-0 flex-1 rounded-2xl border border-white/15 bg-[#0C2D3A] px-4 py-2.5 text-base text-white placeholder:text-neutral-300 md:w-44 ${focusClass}`}
-              />
-              <button
-                type="submit"
-                disabled={!isReady}
-                aria-disabled={isPending || undefined}
-                aria-busy={isPending}
-                className={`shrink-0 rounded-2xl bg-amber-400 px-5 py-3 text-sm font-semibold tracking-wide text-[#0C2D3A] transition hover:bg-amber-300 aria-disabled:cursor-wait aria-disabled:opacity-70 ${focusClass}`}
-              >
-                Zobacz ofertę
-              </button>
-            </div>
-            <p id="property-lookup-help" className="mt-2 text-sm leading-snug text-neutral-200/90">
-              Numer oferty znajdziesz w naszych ogłoszeniach nieruchomości.
-            </p>
-            <p id="property-lookup-status" role="status" className="text-sm text-amber-200">
-              {error && <span className="mt-2 block">{error}</span>}
-            </p>
-          </form>
+    <section
+      id="numer-oferty"
+      aria-labelledby="property-lookup-heading"
+      className="mt-6 max-w-md scroll-mt-20 rounded-2xl bg-[#123746] p-4 ring-1 ring-white/10"
+    >
+      <h2 id="property-lookup-heading" className="font-serif text-lg leading-tight text-white">Masz numer oferty?</h2>
+      <form noValidate onSubmit={handleSubmit}>
+        <label htmlFor="property-lookup-offer" className="sr-only">Numer oferty</label>
+        <div className="mt-2 flex gap-2">
+          <input
+            ref={inputRef}
+            id="property-lookup-offer"
+            name="offerNumber"
+            type="text"
+            required
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            placeholder="np. 01U-1126"
+            value={offerNumber}
+            disabled={!isReady}
+            readOnly={isPending}
+            aria-invalid={error === invalidOffer || undefined}
+            aria-describedby={error ? "property-lookup-help property-lookup-status" : "property-lookup-help"}
+            onChange={(event) => {
+              setOfferNumber(event.target.value);
+              setError("");
+            }}
+            className={`min-w-0 flex-1 rounded-xl border border-white/15 bg-[#0C2D3A] px-3 py-2 text-base text-white placeholder:text-neutral-300 ${focusClass}`}
+          />
+          <button
+            type="submit"
+            disabled={!isReady}
+            aria-disabled={isPending || undefined}
+            aria-busy={isPending}
+            className={`min-h-11 shrink-0 rounded-xl bg-white/10 px-3 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-white/15 aria-disabled:cursor-wait aria-disabled:opacity-70 ${focusClass}`}
+          >
+            Zobacz ofertę
+          </button>
         </div>
-      </Container>
+        <p id="property-lookup-help" className="mt-2 text-xs leading-snug text-neutral-200/90">
+          Numer oferty znajdziesz w naszych ogłoszeniach nieruchomości.
+        </p>
+        <p id="property-lookup-status" role="status" className="text-sm text-amber-200">
+          {error && <span className="mt-2 block">{error}</span>}
+        </p>
+      </form>
     </section>
   );
 }
