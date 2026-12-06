@@ -205,7 +205,7 @@ export function CookieConsentManager() {
 
       {showSettings && (
         <div data-home-cookie-overlay={pathname === "/pl" ? "" : undefined} className="fixed inset-0 z-[60] flex items-center justify-center bg-[#04171f]/70 p-4">
-          <div className="w-full max-w-2xl rounded-2xl border border-white/20 bg-[#0E3442] p-5 shadow-2xl">
+          <div className={`w-full max-w-2xl rounded-2xl border border-white/20 bg-[#0E3442] p-5 shadow-2xl${pathname === "/pl" ? " max-h-[calc(100dvh-2rem)] overflow-y-auto" : ""}`}>
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-xl font-semibold text-white">{t.modalTitle}</h3>
               <button onClick={() => setShowSettings(false)} className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-neutral-200 hover:bg-white/10">{t.close}</button>
