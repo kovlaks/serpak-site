@@ -1,4 +1,5 @@
 .bar {
+  transition: visibility 0s linear 150ms;
   padding: 0.5rem max(0.75rem, env(safe-area-inset-right))
     calc(0.5rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
 }
@@ -9,6 +10,7 @@
 }
 
 :global(body:has([data-home-cookie-overlay])) .bar,
-:global(#polish-home:has(input:focus, textarea:focus, select:focus)) .bar {
-  display: none;
+:global(#polish-home:has(form:focus-within, form:active, input:focus)) .bar {
+  visibility: hidden;
+  transition-delay: 0s;
 }
