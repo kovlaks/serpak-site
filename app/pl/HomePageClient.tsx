@@ -2,7 +2,7 @@ import { Container } from "../../components/layout/Container";
 import { SiteFooterPl } from "../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../components/layout/SiteHeaderPl";
 import { FaqAccordion } from "./landlord/FaqAccordion";
-import { homeContactLinks, PhoneIcon, TelegramIcon, ViberIcon, WhatsAppIcon } from "./home-contact-links";
+import { homeContactLinks, PhoneIcon, TelegramIcon, WhatsAppIcon } from "./home-contact-links";
 import HomeInquiry from "./HomeInquiry";
 import { HomeMobileBar } from "./HomeMobileBar";
 import { HomeRentalZone } from "./HomeRentalZone";
@@ -14,38 +14,21 @@ const advantages = [
     accent: "12 rat",
     title: "Bez odsetek",
     description: "Rozłóż prowizję na 12 miesięcznych płatności bez dodatkowych odsetek.",
-    href: "/pl/najem-split",
   },
   {
     accent: "Do 100%",
     title: "Rabatu przy ponownym najmie",
-    description: "Pozostała część wcześniejszej prowizji może obniżyć koszt znalezienia kolejnego najemcy.",
-    note: "Zgodnie z warunkami umowy.",
-    href: "/pl/najem-solo",
+    description: "Pozostała część wcześniejszej prowizji może obniżyć koszt znalezienia kolejnego najemcy. Zgodnie z warunkami umowy.",
   },
   {
     accent: "0 zł",
     title: "Prowizji dla najemcy",
-    description: "W ramach naszego pośrednictwa prowizję pokrywa wyłącznie właściciel.",
-    href: "/pl/landlord#pricing",
-  },
-  {
-    accent: "Strefa Najmu",
-    title: "Zarządzanie najmem online",
-    description: "Panel właściciela i najemcy. Dokumenty, rozliczenia i informacje dotyczące najmu w jednym miejscu.",
-    href: "#strefa-najmu",
+    description: "Prowizję pokrywa wyłącznie właściciel, dzięki czemu Twoja oferta jest atrakcyjniejsza.",
   },
   {
     accent: "14 dni",
     title: "Dodatkowego wsparcia",
     description: "Pomoc w pilnych sprawach po przekazaniu mieszkania najemcy.",
-    href: "/pl/najem-split",
-  },
-  {
-    accent: "Rzut 2D",
-    title: "Plan mieszkania",
-    description: "Czytelna prezentacja układu nieruchomości w ogłoszeniu.",
-    href: "/pl/rzut-mieszkania",
   },
 ];
 
@@ -65,7 +48,7 @@ const additionalServices = [
   },
 ];
 
-const processSteps = ["Zgłoszenie", "Szukamy najemcy", "Umowa", "Przekazanie kluczy"];
+const processSteps = ["Zgłoszenie", "Szukamy najemcy", "Umowa", "Przekazanie kluczy", "Strefa Najmu"];
 
 // Service answers come from the approved Polish Najem Split and owner pages.
 const faqItems = [
@@ -89,19 +72,33 @@ const faqItems = [
     question: "Czy pobieracie prowizję od najemcy?",
     answer: ["W modelu pośrednictwa dla właściciela nie pobieramy prowizji od najemcy."],
   },
+  {
+    question: "Czy współpraca odbywa się na wyłączność?",
+    answer: ["Tak. Początkowy okres wyłączności wynosi 30 dni kalendarzowych. Następnie umowa przedłuża się na czas nieoznaczony i może zostać wypowiedziana bez okresu wypowiedzenia."],
+  },
+  {
+    question: "Czy mogę wcześniej spłacić raty?",
+    answer: ["Tak. Wcześniejsza spłata nie zmienia zasad umowy, a opłacone z góry raty mogą nadal zostać uwzględnione przy obliczaniu rabatu."],
+  },
+  {
+    question: "Co zobaczę w Strefie Najmu?",
+    answer: ["Aktualizacje dotyczące przebiegu najmu, harmonogram Twoich rat, płatności najemcy oraz dokumenty. Możesz też zgłosić zapotrzebowanie na dodatkowe usługi bezpośrednio z panelu."],
+  },
+  {
+    question: "Czy Strefa Najmu jest płatna?",
+    answer: ["Nie. Strefa Najmu jest bezpłatna dla właścicieli, którzy wynajęli mieszkanie przez nas. Płatne są dodatkowe usługi, z których zdecydujesz się skorzystać."],
+  },
 ];
 
 const benefits = [
   { title: "0 zł prowizji dla najemcy", note: "W modelu pośrednictwa dla właściciela.", href: "/pl/landlord#pricing" },
   { title: "Do 100% rabatu przy ponownym najmie", note: "Zgodnie z warunkami umowy.", href: "/pl/najem-split" },
-  { title: "Strefa Najmu online", href: "#strefa-najmu" },
+  { title: "14 dni wsparcia", href: "/pl/najem-split" },
 ];
 
-const contactOptions = [
-  { label: "WhatsApp", href: homeContactLinks.whatsapp.href, Icon: WhatsAppIcon },
-  { label: "Telegram", href: homeContactLinks.telegram.href, Icon: TelegramIcon },
-  { label: "Viber", href: homeContactLinks.viber.href, Icon: ViberIcon },
-  { label: "Telefon", href: homeContactLinks.phone.href, Icon: PhoneIcon },
+const messengerOptions = [
+  { label: "Napisz na WhatsApp", href: homeContactLinks.whatsapp.href, Icon: WhatsAppIcon },
+  { label: "Napisz na Telegramie", href: homeContactLinks.telegram.href, Icon: TelegramIcon },
 ];
 
 const eyebrowClass = "text-sm font-semibold tracking-[0.14em] text-amber-300";
@@ -144,7 +141,7 @@ export default function HomePageClient() {
               </div>
 
               <p className={`max-w-md text-base sm:text-lg md:col-start-1 md:row-start-2 ${bodyClass}`}>
-                Kompleksowe pośrednictwo w wynajmie mieszkania. 12 miesięcznych rat, bez odsetek.
+                Kompleksowe pośrednictwo w wynajmie mieszkania. Płacisz w 12 ratach bez odsetek, a dokumenty i rozliczenia masz w Strefie Najmu.
               </p>
 
               <div className="min-w-0 md:col-start-2 md:row-span-3 md:row-start-1 md:self-center">
@@ -175,20 +172,14 @@ export default function HomePageClient() {
             <div id="dla-wlascicieli" className="scroll-mt-20">
               <h2 id="co-nas-wyroznia" className={`scroll-mt-20 ${headingClass}`}>Dlaczego warto wynająć mieszkanie z nami?</h2>
             </div>
-            <ul className="mt-5 grid gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-3">
-              {advantages.map(({ title, accent, description, note, href }) => (
-                <li key={title} className="min-w-0">
-                  <a href={href} className={`group flex h-full flex-col bg-[#0A2530] p-4 transition hover:bg-[#123746] hover:ring-amber-300/40 sm:p-5 ${panelClass} ${focusClass}`}>
-                    <h3 className="font-semibold leading-snug text-white">
-                      <span className="mb-1.5 block font-serif text-2xl font-normal leading-tight text-amber-300 sm:text-3xl">{accent}</span>{" "}
-                      {title}
-                    </h3>
-                    <p className={`mb-2 mt-2 text-sm ${bodyClass}`}>{description}</p>
-                    {note && <p className="mb-2 text-xs text-neutral-200/80">{note}</p>}
-                    <span className="mt-auto pt-2 text-sm text-amber-200 group-hover:underline">
-                      Dowiedz się więcej <span aria-hidden="true">→</span>
-                    </span>
-                  </a>
+            <ul className="mt-5 grid gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+              {advantages.map(({ title, accent, description }) => (
+                <li key={title} className={`min-w-0 bg-[#0A2530] p-4 sm:p-5 ${panelClass}`}>
+                  <h3 className="font-semibold leading-snug text-white">
+                    <span className="mb-1.5 block font-serif text-2xl font-normal leading-tight text-amber-300 sm:text-3xl">{accent}</span>{" "}
+                    {title}
+                  </h3>
+                  <p className={`mt-2 text-sm ${bodyClass}`}>{description}</p>
                 </li>
               ))}
             </ul>
@@ -197,7 +188,27 @@ export default function HomePageClient() {
 
         <HomeRentalZone />
 
-        <div className="pt-5 sm:pt-6">
+        <section id="jak-to-dziala" aria-labelledby="process-title" className={`scroll-mt-20 ${sectionSpacing}`}>
+          <Container>
+            <h2 id="process-title" className={headingClass}>Jak to działa?</h2>
+            <ol role="list" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 lg:grid-cols-5">
+              {processSteps.map((step, index) => (
+                <li key={step} className={`flex flex-col items-start gap-2 bg-[#123746] p-4 sm:gap-3 xl:flex-row xl:items-center ${panelClass}`}>
+                  <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-300/15 text-sm font-semibold text-amber-100 ring-1 ring-amber-200/30">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h3 className="font-semibold leading-snug text-white">{step}</h3>
+                </li>
+              ))}
+            </ol>
+            <p className={`mt-4 ${bodyClass}`}>Raty i cały najem pod kontrolą.</p>
+            <a href="/pl/landlord#process" className={`mt-3 ${textLinkClass}`}>
+              Zobacz pełny zakres współpracy <span aria-hidden="true">→</span>
+            </a>
+          </Container>
+        </section>
+
+        <div className="pb-10 sm:pb-14">
           <Container>
             <a href="/pl/najem-solo" className={`flex items-center justify-between gap-3 rounded-2xl bg-white/5 px-4 py-3 text-sm text-neutral-200 ring-1 ring-white/10 transition hover:bg-white/10 sm:px-5 ${focusClass}`}>
               <span>Wolisz zapłacić jednorazowo? <strong className="font-semibold text-amber-200">Poznaj Najem Solo</strong></span>
@@ -206,28 +217,12 @@ export default function HomePageClient() {
           </Container>
         </div>
 
-        <section id="jak-to-dziala" aria-labelledby="process-title" className={`scroll-mt-20 ${sectionSpacing}`}>
-          <Container>
-            <h2 id="process-title" className={headingClass}>Jak to działa?</h2>
-            <ol role="list" className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-              {processSteps.map((step, index) => (
-                <li key={step} className={`flex flex-col items-start gap-2 bg-[#123746] p-4 sm:flex-row sm:items-center sm:gap-3 ${panelClass}`}>
-                  <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-300/15 text-sm font-semibold text-amber-100 ring-1 ring-amber-200/30">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="font-semibold leading-snug text-white">{step}</h3>
-                </li>
-              ))}
-            </ol>
-            <a href="/pl/landlord#process" className={`mt-3 ${textLinkClass}`}>
-              Zobacz pełny zakres współpracy <span aria-hidden="true">→</span>
-            </a>
-          </Container>
-        </section>
-
         <section id="uslugi-dodatkowe" aria-labelledby="additional-services-title" className="scroll-mt-20 pb-10 sm:pb-14">
           <Container>
             <h2 id="additional-services-title" className={headingClass}>Dodatkowe możliwości</h2>
+            <p className={`mt-3 max-w-3xl ${bodyClass}`}>
+              Strefa Najmu obejmuje bezpłatny dostęp do informacji o najmie, dokumentów i rozliczeń. Asystent Najmu (5% miesięcznie) i sprzątanie to dodatkowe usługi płatne.
+            </p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4">
               {additionalServices.map(({ title, description, price, note, href }) => (
                 <li key={title} className="min-w-0">
@@ -259,10 +254,9 @@ export default function HomePageClient() {
           <Container>
             <div className="mx-auto grid max-w-5xl items-start gap-6 md:grid-cols-2 lg:gap-10">
               <div>
-                <p className={eyebrowClass}>NAJEM SPLIT</p>
-                <h2 id="contact-title" className={`mt-2 ${headingClass}`}>Masz mieszkanie do wynajęcia?</h2>
+                <h2 id="contact-title" className={headingClass}>Masz mieszkanie do wynajęcia?</h2>
                 <p className={`mt-3 max-w-md ${bodyClass}`}>
-                  Zostaw swój numer telefonu. Skontaktujemy się z Tobą i omówimy możliwości współpracy.
+                  Zostaw numer telefonu. Oddzwonimy i omówimy możliwości współpracy.
                 </p>
               </div>
 
@@ -270,16 +264,21 @@ export default function HomePageClient() {
                 <div className={`bg-[#123746] p-4 sm:p-6 ${panelClass}`}>
                   <HomeInquiry />
                 </div>
-                <ul aria-label="Inne formy kontaktu" className="mt-4 flex flex-wrap gap-2">
-                  {contactOptions.map(({ label, href, Icon }) => (
+                <p className="mt-5 text-sm font-semibold text-white">Wolisz napisać?</p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {messengerOptions.map(({ label, href, Icon }) => (
                     <li key={label}>
-                      <a href={href} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white/5 px-3 py-2 text-xs font-semibold text-white ring-1 ring-white/10 hover:text-amber-200 hover:ring-amber-300/40 ${focusClass}`}>
-                        <Icon className="size-4 text-amber-300" />
+                      <a href={href} className={`inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#123746] px-3 py-2 text-sm font-semibold text-amber-100 ring-1 ring-amber-300/50 transition hover:bg-white/10 hover:text-white ${focusClass}`}>
+                        <Icon className="size-5 text-amber-300" />
                         {label}
                       </a>
                     </li>
                   ))}
                 </ul>
+                <a href={homeContactLinks.phone.href} className={`mt-1 ${textLinkClass}`}>
+                  <PhoneIcon className="size-4" />
+                  Zadzwoń
+                </a>
               </div>
             </div>
           </Container>

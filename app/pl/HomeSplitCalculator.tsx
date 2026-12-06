@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 const installmentCount = 12;
+const firstInstallmentCount = installmentCount - 1;
 
 function parseRentGrosze(value: string) {
   const parts = value.trim().match(/^(\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)?(?:[.,](\d{1,2}))?$/);
@@ -29,7 +30,13 @@ function formatCurrency(grosze: number | null) {
 export default function HomeSplitCalculator() {
   const [rent, setRent] = useState("3\u00a0600");
   const commission = parseRentGrosze(rent);
-  const installment = commission === null ? null : Math.round(commission / installmentCount);
+  const installment = commission === null
+    ? null
+    : Math.min(Math.round(commission / installmentCount), Math.floor(commission / firstInstallmentCount));
+  const lastInstallment = commission === null || installment === null
+    ? null
+    : commission - firstInstallmentCount * installment;
+  const hasRoundingAdjustment = lastInstallment !== installment;
   const invalid = commission === null;
 
   return (
@@ -72,8 +79,17 @@ export default function HomeSplitCalculator() {
         </div>
         <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-white/10 pt-2">
           <dt className="text-sm font-semibold text-white">Twoja miesięczna rata</dt>
-          <dd className="min-w-0 break-words font-serif text-3xl leading-tight tabular-nums text-amber-300 sm:text-4xl">{formatCurrency(installment)}</dd>
+          <dd className="min-w-0 break-words text-right">
+            <span className="block font-serif text-3xl leading-tight tabular-nums text-amber-300 sm:text-4xl">{formatCurrency(installment)}</span>
+            {installment !== null && <span className="block text-xs text-neutral-200">× 12 miesięcy</span>}
+          </dd>
         </div>
+        {hasRoundingAdjustment && (
+          <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs text-neutral-200">
+            <dt>Ostatnia rata po zaokrągleniu</dt>
+            <dd className="min-w-0 break-words font-semibold tabular-nums">{formatCurrency(lastInstallment)}</dd>
+          </div>
+        )}
       </dl>
 
       <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-amber-200">

@@ -9,7 +9,7 @@ export default function HomeInquiry() {
         sourcePage="/pl"
         nameLabel="Imię"
         phoneLabel="Numer telefonu"
-        submitLabel="Wyślij zgłoszenie"
+        submitLabel="Oddzwonimy do Ciebie"
       />
       <p className="mt-3 text-sm text-neutral-200/85">Wysłanie zgłoszenia nie zobowiązuje do zawarcia umowy.</p>
       <p className="mt-2 text-sm text-neutral-200/85">
