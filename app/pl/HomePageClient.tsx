@@ -80,6 +80,14 @@ const faqItems = [
     question: "Czy mogę wcześniej spłacić raty?",
     answer: ["Tak. Wcześniejsza spłata nie zmienia zasad umowy, a opłacone z góry raty mogą nadal zostać uwzględnione przy obliczaniu rabatu."],
   },
+  {
+    question: "Co zobaczę w Strefie Najmu?",
+    answer: ["Aktualizacje dotyczące przebiegu najmu, harmonogram Twoich rat, płatności najemcy oraz dokumenty. Możesz też zgłosić zapotrzebowanie na dodatkowe usługi bezpośrednio z panelu."],
+  },
+  {
+    question: "Czy Strefa Najmu jest płatna?",
+    answer: ["Nie. Strefa Najmu jest bezpłatna dla właścicieli, którzy wynajęli mieszkanie przez nas. Płatne są dodatkowe usługi, z których zdecydujesz się skorzystać."],
+  },
 ];
 
 const benefits = [
@@ -133,7 +141,7 @@ export default function HomePageClient() {
               </div>
 
               <p className={`max-w-md text-base sm:text-lg md:col-start-1 md:row-start-2 ${bodyClass}`}>
-                Kompleksowe pośrednictwo w wynajmie mieszkania. Płacisz w 12 ratach bez odsetek, a informacje o najmie widzisz w Strefie Najmu.
+                Kompleksowe pośrednictwo w wynajmie mieszkania. Płacisz w 12 ratach bez odsetek, a dokumenty i rozliczenia masz w Strefie Najmu.
               </p>
 
               <div className="min-w-0 md:col-start-2 md:row-span-3 md:row-start-1 md:self-center">

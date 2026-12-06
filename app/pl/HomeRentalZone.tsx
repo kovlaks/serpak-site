@@ -1,8 +1,10 @@
 import { Container } from "../../components/layout/Container";
 
 const features = [
+  "Aktualizacje dotyczące przebiegu najmu",
   "Raty i płatności najemcy w jednym miejscu",
   "Dokumenty zawsze pod ręką",
+  "Zgłaszanie zapotrzebowania na dodatkowe usługi bezpośrednio z panelu.",
 ];
 
 const exampleEvents = [
@@ -40,7 +42,7 @@ export function HomeRentalZone() {
             ))}
           </ul>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-neutral-200/90">
-            Strefa Najmu jest bezpłatna dla właścicieli, którzy wynajęli mieszkanie przez nas. Dodatkowe usługi możesz zamówić opcjonalnie.
+            Strefa Najmu jest bezpłatna dla właścicieli, którzy wynajęli mieszkanie przez nas. Dodatkowe usługi są opcjonalne.
           </p>
           <a
             href="#podglad-strefy-najmu"
