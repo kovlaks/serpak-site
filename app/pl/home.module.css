@@ -85,6 +85,10 @@
   filter: grayscale(1);
 }
 
+.hero .eyebrow {
+  color: var(--home-gold-hover);
+}
+
 .heroTitle {
   margin-top: 0.75rem;
   font-size: clamp(2.125rem, 6.7vw, 3.625rem);
