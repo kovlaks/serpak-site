@@ -1,8 +1,9 @@
 import HomeContactForm from "../../components/common/HomeContactForm";
+import styles from "./home-inquiry-faq.module.css";
 
 export default function HomeInquiry() {
   return (
-    <div>
+    <div className={styles.inquiry}>
       <HomeContactForm
         variant="owner-inquiry"
         language="pl"
@@ -11,10 +12,10 @@ export default function HomeInquiry() {
         phoneLabel="Numer telefonu"
         submitLabel="Oddzwonimy do Ciebie"
       />
-      <p className="mt-3 text-sm text-neutral-200/85">Wysłanie zgłoszenia nie zobowiązuje do zawarcia umowy.</p>
-      <p className="mt-2 text-sm text-neutral-200/85">
+      <p className="mt-4 text-sm leading-relaxed">Wysłanie zgłoszenia nie zobowiązuje do zawarcia umowy.</p>
+      <p className="mt-2 text-sm leading-relaxed">
         Wysyłając formularz, potwierdzasz zapoznanie się z{" "}
-        <a href="/pl/polityka-prywatnosci" className="underline underline-offset-2 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300">
+        <a href="/pl/polityka-prywatnosci" className={styles.privacy}>
           polityką prywatności
         </a>.
       </p>

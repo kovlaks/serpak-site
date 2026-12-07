@@ -1,0 +1,156 @@
+.inquiry {
+  --home-focus: var(--home-green);
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border: 1px solid var(--home-border);
+  border-top: 3px solid var(--home-gold);
+  border-radius: var(--home-radius);
+  background: var(--home-ivory);
+  color: var(--home-muted);
+  box-shadow: var(--home-shadow);
+}
+
+.inquiry label {
+  color: var(--home-forest);
+}
+
+.inquiry label span {
+  color: var(--home-muted);
+}
+
+.inquiry input {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
+  border: 1px solid var(--home-field-border);
+  border-radius: 0.375rem;
+  background: var(--home-paper);
+  color: var(--home-forest);
+  box-shadow: none;
+}
+
+.inquiry input:focus {
+  outline: 2px solid var(--home-green);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.inquiry input[aria-invalid="true"] {
+  border-color: var(--home-error);
+}
+
+.inquiry [role="alert"],
+.inquiry [role="status"] {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.inquiry [role="alert"] {
+  color: var(--home-error);
+}
+
+.inquiry [role="status"] {
+  color: var(--home-forest);
+}
+
+.inquiry button {
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  background: var(--home-gold);
+  color: var(--home-forest);
+  box-shadow: none;
+}
+
+.inquiry button:hover:not(:disabled) {
+  background: var(--home-gold-hover);
+}
+
+.inquiry button:active:not(:disabled) {
+  background: var(--home-gold-active);
+}
+
+.inquiry button:focus-visible {
+  outline-color: var(--home-green);
+}
+
+.inquiry button:disabled {
+  background: var(--home-beige);
+  color: var(--home-muted);
+  opacity: 1;
+}
+
+.privacy {
+  color: var(--home-forest);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.privacy:hover {
+  color: var(--home-gold-ink);
+}
+
+.faq {
+  --home-focus: var(--home-green);
+}
+
+.faq article {
+  border-radius: 0;
+  border-bottom: 1px solid var(--home-border);
+  background: transparent;
+  box-shadow: none;
+}
+
+.faq article:first-of-type {
+  border-top: 1px solid var(--home-border);
+}
+
+/* The homepage accordion uses the borders as its row spacing. */
+:global(#polish-home) .faq article + article {
+  margin-top: 0;
+}
+
+.faq button {
+  min-height: 3.125rem;
+  padding: 0.75rem clamp(0.5rem, 1.5vw, 1rem);
+}
+
+.faq button:hover {
+  background: var(--home-paper);
+}
+
+.faq button:focus-visible {
+  outline: 2px solid var(--home-green);
+  outline-offset: -2px;
+}
+
+.faq button span:first-child {
+  color: var(--home-forest);
+  font-size: clamp(1.0625rem, 2vw, 1.25rem);
+}
+
+.faq button span[aria-hidden="true"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  background: transparent;
+  color: var(--home-green);
+  box-shadow: none;
+}
+
+.faq button[aria-expanded="true"] span[aria-hidden="true"] {
+  color: var(--home-gold-ink);
+}
+
+.faq [role="region"] > div > div {
+  max-width: 68ch;
+  padding: 0 clamp(0.5rem, 1.5vw, 1rem) 1rem;
+  color: var(--home-muted);
+  font-size: 0.9375rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inquiry button,
+  .faq article,
+  .faq [role="region"],
+  .faq button span[aria-hidden="true"] {
+    transition: none;
+  }
+}

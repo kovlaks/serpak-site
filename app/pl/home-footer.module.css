@@ -1,0 +1,75 @@
+.footer {
+  --home-focus: var(--home-gold);
+
+  border-top: 1px solid var(--home-dark-border);
+  background: var(--home-footer);
+  color: var(--home-light-muted);
+}
+
+.footer a:hover,
+.footer button:hover {
+  color: var(--home-gold);
+}
+
+.brand {
+  color: var(--home-gold);
+}
+
+.logo {
+  border: 1px solid var(--home-dark-border);
+}
+
+.legal {
+  border-top: 1px solid var(--home-dark-border);
+}
+
+.lookup {
+  --home-focus: var(--home-green);
+
+  border: 1px solid var(--home-border);
+  border-radius: var(--home-radius);
+  background: var(--home-ivory);
+  color: var(--home-forest);
+}
+
+.lookupInput {
+  border: 1px solid var(--home-field-border);
+  border-radius: 0.5rem;
+  background: var(--home-paper);
+}
+
+.lookupInput::placeholder,
+.lookupHelp {
+  color: var(--home-muted);
+}
+
+.lookupInput[aria-invalid="true"] {
+  border-color: var(--home-error);
+}
+
+.lookupButton {
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: var(--home-forest);
+  color: var(--home-ivory);
+}
+
+.lookup .lookupButton:enabled:not([aria-disabled="true"]):hover {
+  background: var(--home-green);
+  color: var(--home-ivory);
+}
+
+.lookup .lookupButton:enabled:not([aria-disabled="true"]):active {
+  background: var(--home-deep);
+}
+
+.lookup .lookupButton:disabled,
+.lookup .lookupButton[aria-disabled="true"] {
+  border-color: var(--home-border);
+  background: var(--home-beige);
+  color: var(--home-muted);
+}
+
+.lookupStatus {
+  color: var(--home-error);
+}

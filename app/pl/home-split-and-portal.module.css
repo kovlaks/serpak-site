@@ -1,0 +1,107 @@
+.calculator {
+  --home-focus: var(--home-green);
+
+  min-width: 0;
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--home-border);
+  border-top: 3px solid var(--home-gold);
+  border-radius: var(--home-radius);
+  background: var(--home-ivory);
+  color: var(--home-forest);
+  box-shadow: var(--home-shadow);
+}
+
+.rentInput {
+  min-height: 44px;
+  border: 1px solid var(--home-field-border);
+  border-radius: calc(var(--home-radius) - 0.25rem);
+  background: var(--home-paper);
+  color: var(--home-forest);
+}
+
+.rentInput:focus {
+  outline: 2px solid var(--home-focus);
+  outline-offset: 2px;
+}
+
+.rentInput[aria-invalid="true"] {
+  border-color: var(--home-error);
+}
+
+.rentError {
+  color: var(--home-error);
+}
+
+.result {
+  border: 1px solid var(--home-border);
+  border-radius: calc(var(--home-radius) - 0.25rem);
+  background: var(--home-beige);
+}
+
+.installment {
+  border-top: 1px solid var(--home-border);
+}
+
+.installmentAmount {
+  font-size: clamp(2.125rem, 3.5vw, 3rem);
+  overflow-wrap: anywhere;
+}
+
+.mutedText {
+  color: var(--home-muted);
+}
+
+.calculatorNote {
+  font-size: 0.8125rem;
+}
+
+.calculatorTerms {
+  color: var(--home-gold-ink);
+}
+
+.portal {
+  --home-focus: var(--home-gold-hover);
+
+  padding-block: clamp(2.75rem, 5.25vw, 4.75rem);
+  border-block: 1px solid var(--home-dark-border);
+  background: var(--home-forest);
+  color: var(--home-ivory);
+}
+
+.portalHeading {
+  font-size: clamp(2rem, 4.25vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.portalMuted {
+  color: var(--home-light-muted);
+}
+
+.portalCheck {
+  color: var(--home-gold);
+}
+
+.portalPreview {
+  border: 5px solid var(--home-deep);
+  border-radius: calc(var(--home-radius) + 0.25rem);
+  background: var(--home-ivory);
+  color: var(--home-forest);
+  box-shadow: 0 0 0 1px var(--home-dark-border), var(--home-shadow);
+}
+
+.previewCaption {
+  border-bottom: 1px solid var(--home-border);
+}
+
+.previewEvent {
+  border: 1px solid var(--home-border);
+  border-radius: calc(var(--home-radius) - 0.25rem);
+  background: var(--home-beige);
+}
+
+.previewMarker {
+  background: var(--home-green);
+  box-shadow: 0 0 0 3px var(--home-paper);
+}
