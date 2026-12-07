@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import styles from "./home-split-and-portal.module.css";
 
 const installmentCount = 12;
 const firstInstallmentCount = installmentCount - 1;
@@ -40,13 +41,13 @@ export default function HomeSplitCalculator() {
   const invalid = commission === null;
 
   return (
-    <div className="min-w-0 rounded-2xl bg-[#0A2530]/95 p-4 shadow-[0_8px_24px_rgba(0,0,0,0.28)] ring-1 ring-amber-300/30 sm:p-6" role="group" aria-labelledby="home-split-calculator-title">
-      <h2 id="home-split-calculator-title" className="font-serif text-2xl leading-tight text-white sm:text-3xl">
+    <div className={styles.calculator} role="group" aria-labelledby="home-split-calculator-title">
+      <h2 id="home-split-calculator-title" className="font-serif text-2xl leading-tight sm:text-3xl">
         Oblicz swoją ratę
       </h2>
 
       <div className="mt-3 sm:mt-4">
-        <label htmlFor="home-split-rent" className="block text-sm font-semibold text-neutral-100">
+        <label htmlFor="home-split-rent" className="block text-sm font-semibold">
           Miesięczny czynsz najmu
         </label>
         <div className="relative mt-2">
@@ -61,43 +62,43 @@ export default function HomeSplitCalculator() {
             }}
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? "home-split-rent-unit home-split-rent-basis home-split-rent-error" : "home-split-rent-unit home-split-rent-basis"}
-            className="w-full min-w-0 rounded-xl bg-white/5 px-4 py-2.5 pr-12 text-base font-semibold tabular-nums text-white ring-1 ring-white/15 focus:outline-none focus:ring-2 focus:ring-amber-300"
+            className={`w-full min-w-0 px-4 py-2.5 pr-12 text-base font-semibold tabular-nums ${styles.rentInput}`}
           />
-          <span id="home-split-rent-unit" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-neutral-200">zł</span>
+          <span id="home-split-rent-unit" className={`pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm ${styles.mutedText}`}>zł</span>
         </div>
         {invalid && (
-          <p id="home-split-rent-error" className="mt-2 text-sm text-amber-200">
+          <p id="home-split-rent-error" className={`mt-2 text-sm ${styles.rentError}`}>
             Wpisz kwotę większą niż 0 zł, z maksymalnie dwoma miejscami po przecinku.
           </p>
         )}
       </div>
 
-      <dl className="mt-3 rounded-xl bg-[#123746] px-3 py-2.5 ring-1 ring-white/10 sm:mt-4 sm:px-4" aria-live="polite" aria-atomic="true">
+      <dl className={`mt-3 px-3 py-3 sm:mt-4 sm:px-4 ${styles.result}`} aria-live="polite" aria-atomic="true">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <dt className="text-sm text-neutral-200">Całkowita prowizja</dt>
-          <dd className="min-w-0 break-words text-sm font-semibold tabular-nums text-white">{formatCurrency(commission)}</dd>
+          <dt className={`text-sm ${styles.mutedText}`}>Całkowita prowizja</dt>
+          <dd className="ml-auto min-w-0 break-words text-right text-sm font-semibold tabular-nums">{formatCurrency(commission)}</dd>
         </div>
-        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-white/10 pt-2">
-          <dt className="text-sm font-semibold text-white">Twoja miesięczna rata</dt>
-          <dd className="min-w-0 break-words text-right">
-            <span className="block font-serif text-3xl leading-tight tabular-nums text-amber-300 sm:text-4xl">{formatCurrency(installment)}</span>
-            {installment !== null && <span className="block text-xs text-neutral-200">× 12 miesięcy</span>}
+        <div className={`mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-2 ${styles.installment}`}>
+          <dt className="text-sm font-semibold">Twoja miesięczna rata</dt>
+          <dd className="ml-auto min-w-0 break-words text-right">
+            <span className={`block font-serif leading-none tabular-nums ${styles.installmentAmount}`}>{formatCurrency(installment)}</span>
+            {installment !== null && <span className={`mt-1 block ${styles.calculatorNote} ${styles.mutedText}`}>× 12 miesięcy</span>}
           </dd>
         </div>
         {hasRoundingAdjustment && (
-          <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs text-neutral-200">
+          <div className={`mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 ${styles.calculatorNote} ${styles.mutedText}`}>
             <dt>Ostatnia rata po zaokrągleniu</dt>
-            <dd className="min-w-0 break-words font-semibold tabular-nums">{formatCurrency(lastInstallment)}</dd>
+            <dd className="ml-auto min-w-0 break-words text-right font-semibold tabular-nums">{formatCurrency(lastInstallment)}</dd>
           </div>
         )}
       </dl>
 
-      <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold text-amber-200">
+      <ul className={`mt-3 flex flex-wrap gap-x-3 gap-y-1 font-semibold ${styles.calculatorNote} ${styles.calculatorTerms}`}>
         <li>12 rat</li>
         <li>0 zł odsetek</li>
-        <li className="text-neutral-200">Cena brutto</li>
+        <li className={styles.mutedText}>Cena brutto</li>
       </ul>
-      <p className="mt-2 text-xs leading-relaxed text-neutral-200/90">
+      <p className={`mt-2 leading-relaxed ${styles.calculatorNote} ${styles.mutedText}`}>
         Kalkulacja ma charakter orientacyjny. <span id="home-split-rent-basis">Podstawą jest wyłącznie bazowy czynsz najmu.</span>
       </p>
     </div>

@@ -1,0 +1,286 @@
+.home {
+  --home-forest: #213b30;
+  --home-deep: #1b3027;
+  --home-footer: #14231c;
+  --home-green: #426252;
+  --home-gold: #c9a960;
+  --home-gold-hover: #d7bb79;
+  --home-gold-active: #c1a05a;
+  --home-ivory: #f6f5f0;
+  --home-beige: #ece5d2;
+  --home-paper: #fffefa;
+  --home-muted: #536359;
+  --home-light-muted: #c2cec4;
+  --home-border: #dcd6c5;
+  --home-field-border: #858e7d;
+  --home-gold-ink: #795c26;
+  --home-error: #9c3437;
+  --home-dark-border: rgb(201 169 96 / 25%);
+  --home-shadow: 0 8px 24px rgb(20 35 28 / 12%);
+  --home-radius: 0.75rem;
+  --home-focus: var(--home-green);
+
+  min-height: 100vh;
+  background: var(--home-ivory);
+  color: var(--home-forest);
+}
+
+.home :where(a, button, input):focus-visible {
+  outline: 2px solid var(--home-focus);
+  outline-offset: 3px;
+}
+
+.primaryButton {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background: var(--home-gold);
+  color: var(--home-deep);
+  padding: 0.625rem 1.125rem;
+  text-align: center;
+  font-size: 0.875rem;
+  font-weight: 650;
+  transition: background-color 150ms ease;
+}
+
+.primaryButton:hover {
+  background: var(--home-gold-hover);
+}
+
+.primaryButton:active {
+  background: var(--home-gold-active);
+}
+
+.dark {
+  --home-focus: var(--home-gold-hover);
+  background: var(--home-forest);
+  color: var(--home-ivory);
+}
+
+.eyebrow {
+  color: var(--home-gold);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  padding-top: clamp(6.125rem, 8.7vw, 8rem);
+  scroll-margin-top: 4rem;
+}
+
+.heroPhoto {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 53%;
+  opacity: 0.11;
+  filter: grayscale(1);
+}
+
+.hero .eyebrow {
+  color: var(--home-gold-hover);
+}
+
+.heroTitle {
+  margin-top: 0.75rem;
+  font-size: clamp(2.125rem, 6.7vw, 3.625rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+}
+
+.heroTitle span:last-child {
+  margin-top: 0.2em;
+  color: var(--home-gold);
+}
+
+.heroTitle::after,
+.sectionHeading::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 1px;
+  margin-top: 1rem;
+  background: var(--home-gold);
+}
+
+.heroDescription,
+.sectionCopy {
+  color: var(--home-muted);
+  line-height: 1.65;
+}
+
+.dark .heroDescription,
+.dark .sectionCopy {
+  color: var(--home-light-muted);
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--home-forest);
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: var(--home-green);
+  text-underline-offset: 0.25em;
+}
+
+.dark .textLink {
+  color: var(--home-gold-hover);
+  text-decoration-color: var(--home-gold);
+}
+
+.textLink:hover {
+  text-decoration-thickness: 2px;
+}
+
+.benefits {
+  margin-top: clamp(1.75rem, 4vw, 3.25rem);
+  border-block: 1px solid var(--home-dark-border);
+  background: var(--home-deep);
+}
+
+.benefit + .benefit {
+  border-top: 1px solid var(--home-dark-border);
+}
+
+.benefit a:hover {
+  color: var(--home-gold-hover);
+}
+
+.benefitMark {
+  color: var(--home-gold);
+}
+
+.benefitNote {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--home-light-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.section {
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+}
+
+.sectionHeading {
+  max-width: 24ch;
+  font-size: clamp(2rem, 4.25vw, 3.125rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.card {
+  border: 1px solid var(--home-border);
+  border-radius: var(--home-radius);
+  background: var(--home-paper);
+}
+
+.advantageValue {
+  color: var(--home-forest);
+  font-size: clamp(1.875rem, 3.35vw, 2.625rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.advantageValue::after,
+.stepNumber::after {
+  content: "";
+  display: block;
+  width: 1.375rem;
+  height: 1px;
+  margin-block: 0.625rem 0.75rem;
+  background: var(--home-gold);
+}
+
+.stepNumber {
+  font-size: 1.875rem;
+  line-height: 1;
+  color: var(--home-green);
+}
+
+.stepNumber::after {
+  margin-bottom: 0;
+}
+
+.solo {
+  min-height: 3rem;
+  background: var(--home-ivory);
+  color: var(--home-muted);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.solo strong {
+  color: var(--home-forest);
+}
+
+.solo:hover,
+.serviceCard:hover {
+  border-color: var(--home-gold-ink);
+  background: var(--home-ivory);
+}
+
+.arrow {
+  color: var(--home-green);
+}
+
+.services {
+  background: var(--home-beige);
+}
+
+.serviceCard {
+  border-top: 2px solid var(--home-gold);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.messenger {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--home-dark-border);
+  border-radius: 0.5rem;
+  background: var(--home-green);
+  color: var(--home-ivory);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.messenger:hover {
+  border-color: var(--home-gold);
+  background: var(--home-deep);
+}
+
+@media (min-width: 640px) {
+  .benefit + .benefit {
+    border-top: 0;
+    border-left: 1px solid var(--home-dark-border);
+    padding-left: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .heroTitle {
+    font-size: clamp(2.375rem, 4.65vw, 4.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home :where(a, button, input) {
+    transition-duration: 0s;
+  }
+}

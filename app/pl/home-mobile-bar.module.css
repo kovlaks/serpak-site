@@ -1,16 +1,58 @@
 .bar {
+  --home-focus: var(--home-gold);
+
   transition: visibility 0s linear 150ms;
+  border-top: 1px solid var(--home-dark-border);
+  background: var(--home-deep);
   padding: 0.5rem max(0.75rem, env(safe-area-inset-right))
     calc(0.5rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
 }
 
 .spacer {
   height: calc(3.75rem + 1px + env(safe-area-inset-bottom));
-  background-color: #0a2530;
+  background-color: var(--home-footer);
+}
+
+.primary,
+.contact {
+  border-radius: 0.5rem;
+}
+
+.primary {
+  background: var(--home-gold);
+  color: var(--home-footer);
+}
+
+.primary:hover {
+  background: var(--home-gold-hover);
+}
+
+.primary:active {
+  background: var(--home-gold-active);
+}
+
+.contact {
+  border: 1px solid var(--home-dark-border);
+  background: var(--home-forest);
+  color: var(--home-ivory);
+}
+
+.contact:hover {
+  background: var(--home-green);
+}
+
+.contact:active {
+  background: var(--home-footer);
 }
 
 :global(body:has([data-home-cookie-overlay])) .bar,
-:global(#polish-home:has(form:focus-within, form:active, input:focus)) .bar {
+:global(#polish-home:has(#homepage-mobile-menu, form:focus-within, form:active, input:focus)) .bar {
   visibility: hidden;
   transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
 }
