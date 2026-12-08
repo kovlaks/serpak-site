@@ -1,3 +1,4 @@
+import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
 import { SiteFooterPl } from "../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../components/layout/SiteHeaderPl";
@@ -97,8 +98,10 @@ const benefits = [
   { title: "14 dni wsparcia", href: "/pl/najem-split" },
 ];
 
-const headingClass = `font-serif ${styles.sectionHeading}`;
+const headingClass = styles.sectionHeading;
+const serviceHeadingClass = "font-serif text-3xl text-white sm:text-4xl";
 const sectionClass = `scroll-mt-20 ${styles.section}`;
+const ownerSectionClass = `${sectionClass} ${styles.ownerSection}`;
 
 export default function HomePageClient() {
   return (
@@ -107,7 +110,7 @@ export default function HomePageClient() {
 
       <main className={styles.main}>
         <PropertyLookup />
-        <section id="najem-split" aria-labelledby="split-title" className={`${styles.hero} ${styles.dark}`}>
+        <section id="najem-split" aria-labelledby="split-title" className={styles.hero}>
           <img
             src="/hero.webp"
             alt="Panorama Warszawy"
@@ -121,13 +124,13 @@ export default function HomePageClient() {
             <div className="grid items-start gap-y-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:grid-rows-[auto_auto_1fr] md:gap-x-8 lg:gap-x-14 xl:gap-x-20">
               <div className="md:col-start-1 md:row-start-1">
                 <p className={styles.eyebrow}>NAJEM SPLIT</p>
-                <h1 id="split-title" className={`font-serif ${styles.heroTitle}`}>
+                <h1 id="split-title" className={styles.heroTitle}>
                   <span className="block">Wynajmij mieszkanie.</span>{" "}
                   <span className="block">Prowizję rozłóż na 12 rat.</span>
                 </h1>
               </div>
 
-              <p className={`max-w-lg text-base sm:text-lg md:col-start-1 md:row-start-2 ${styles.heroDescription}`}>
+              <p className={`max-w-lg text-lg md:col-start-1 md:row-start-2 ${styles.sectionCopy}`}>
                 Kompleksowe pośrednictwo w wynajmie mieszkania. Płacisz w 12 ratach bez odsetek, a dokumenty i rozliczenia masz w Strefie Najmu.
               </p>
 
@@ -135,9 +138,9 @@ export default function HomePageClient() {
                 <HomeSplitCalculator />
               </div>
 
-              <div className="flex flex-col items-center gap-1 min-[450px]:flex-row min-[450px]:flex-wrap min-[450px]:gap-x-5 md:col-start-1 md:row-start-3">
+              <div className="flex flex-col items-center gap-3 min-[450px]:flex-row min-[450px]:flex-wrap min-[450px]:gap-x-5 md:col-start-1 md:row-start-3">
                 <a href="#contact" className={`${styles.primaryButton} ${styles.heroInquiryButton}`}>Zgłoś mieszkanie</a>
-                <a href="/pl/najem-split" className={styles.textLink}>Poznaj Najem Split <span aria-hidden="true">→</span></a>
+                <Button href="/pl/najem-split" className="gap-2 text-center">Poznaj Najem Split <span aria-hidden="true">→</span></Button>
               </div>
             </div>
           </Container>
@@ -158,19 +161,19 @@ export default function HomePageClient() {
           </div>
         </section>
 
-        <section id="services" aria-labelledby="co-nas-wyroznia" className={sectionClass}>
+        <section id="services" aria-labelledby="co-nas-wyroznia" className={ownerSectionClass}>
           <Container>
             <div id="dla-wlascicieli" className="scroll-mt-20">
-              <h2 id="co-nas-wyroznia" className={`scroll-mt-20 ${headingClass}`}>Dlaczego warto wynająć mieszkanie z nami?</h2>
+              <h2 id="co-nas-wyroznia" className={`scroll-mt-20 ${serviceHeadingClass}`}>Dlaczego warto wynająć mieszkanie z nami?</h2>
             </div>
-            <ul className="mt-6 grid gap-3 min-[420px]:grid-cols-2 sm:mt-8 sm:gap-4 lg:grid-cols-4">
+            <ul className="mt-5 grid gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
               {advantages.map(({ title, accent, description }) => (
-                <li key={title} className={`min-w-0 p-4 sm:p-5 lg:p-6 ${styles.card}`}>
+                <li key={title} className={`min-w-0 bg-[#0A2530] p-4 sm:p-5 ${styles.panel}`}>
                   <h3 className="font-semibold leading-snug">
-                    <span className={`block font-serif font-normal ${styles.advantageValue}`}>{accent}</span>{" "}
+                    <span className={`mb-2 block ${styles.advantageValue}`}>{accent}</span>{" "}
                     {title}
                   </h3>
-                  <p className={`mt-2 text-sm ${styles.sectionCopy}`}>{description}</p>
+                  <p className={`mt-2 ${styles.sectionCopy}`}>{description}</p>
                 </li>
               ))}
             </ul>
@@ -179,13 +182,13 @@ export default function HomePageClient() {
 
         <HomeRentalZone />
 
-        <section id="jak-to-dziala" aria-labelledby="process-title" className={sectionClass}>
+        <section id="jak-to-dziala" aria-labelledby="process-title" className={ownerSectionClass}>
           <Container>
             <h2 id="process-title" className={headingClass}>Jak to działa?</h2>
-            <ol role="list" className="mt-6 grid grid-cols-2 gap-3 sm:mt-8 sm:grid-cols-3 md:gap-4 lg:grid-cols-5">
+            <ol role="list" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
               {processSteps.map((step, index) => (
-                <li key={step} className={`flex min-w-0 flex-col items-start gap-3 p-4 sm:p-5 ${styles.card}`}>
-                  <span aria-hidden="true" className={`font-serif tabular-nums ${styles.stepNumber}`}>
+                <li key={step} className={`flex min-w-0 flex-col items-start gap-2 bg-[#0A2530] p-4 sm:p-5 ${styles.panel}`}>
+                  <span aria-hidden="true" className={`tabular-nums ${styles.stepNumber}`}>
                     {String(index + 1).padStart(2, "0")}
                   </span>
                   <h3 className="font-semibold leading-snug">{step}</h3>
@@ -199,32 +202,32 @@ export default function HomePageClient() {
           </Container>
         </section>
 
-        <div className="pb-10 sm:pb-14">
+        <div className={`pb-10 sm:pb-14 ${styles.ownerSection}`}>
           <Container>
-            <a href="/pl/najem-solo" className={`flex items-center justify-between gap-3 px-4 py-3 text-sm sm:px-5 ${styles.card} ${styles.solo}`}>
+            <a href="/pl/najem-solo" className={`flex items-center justify-between gap-3 px-5 py-3 text-sm ${styles.panel} ${styles.solo}`}>
               <span>Wolisz zapłacić jednorazowo? <strong className="font-semibold">Poznaj Najem Solo</strong></span>
-              <span aria-hidden="true" className={styles.arrow}>→</span>
+              <span aria-hidden="true" className="text-amber-300">→</span>
             </a>
           </Container>
         </div>
 
-        <section id="uslugi-dodatkowe" aria-labelledby="additional-services-title" className={`${sectionClass} ${styles.services}`}>
+        <section id="uslugi-dodatkowe" aria-labelledby="additional-services-title" className={ownerSectionClass}>
           <Container>
-            <h2 id="additional-services-title" className={headingClass}>Dodatkowe możliwości</h2>
-            <p className={`mt-4 max-w-3xl ${styles.sectionCopy}`}>
+            <h2 id="additional-services-title" className={serviceHeadingClass}>Dodatkowe możliwości</h2>
+            <p className={`mt-3 max-w-3xl ${styles.sectionCopy}`}>
               Strefa Najmu obejmuje bezpłatny dostęp do informacji o najmie, dokumentów i rozliczeń. Asystent Najmu (5% miesięcznie) i sprzątanie to dodatkowe usługi płatne.
             </p>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2 sm:gap-4">
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4">
               {additionalServices.map(({ title, description, price, note, href }) => (
                 <li key={title} className="min-w-0">
-                  <a href={href} className={`flex h-full flex-col p-5 sm:p-6 ${styles.card} ${styles.serviceCard}`}>
+                  <a href={href} className={`flex h-full flex-col p-5 ${styles.panel} ${styles.serviceCard}`}>
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-serif text-2xl leading-tight">{title}</h3>
-                      <span aria-hidden="true" className={styles.arrow}>→</span>
+                      <h3 className={`font-serif text-xl text-white underline decoration-amber-200/50 underline-offset-4 sm:text-2xl ${styles.serviceTitle}`}>{title}</h3>
+                      <span aria-hidden="true" className="text-amber-300">→</span>
                     </div>
-                    <p className={`mb-4 mt-2 text-sm ${styles.sectionCopy}`}>{description}</p>
-                    <p className={`mt-auto text-sm font-semibold ${styles.servicePrice}`}>{price}</p>
-                    {note && <p className={`mt-1 text-[13px] ${styles.sectionCopy}`}>{note}</p>}
+                    <p className={`mb-4 mt-2 ${styles.sectionCopy}`}>{description}</p>
+                    <p className="mt-auto font-semibold text-amber-300">{price}</p>
+                    {note && <p className="mt-1 text-sm text-neutral-200/80">{note}</p>}
                   </a>
                 </li>
               ))}
@@ -232,10 +235,10 @@ export default function HomePageClient() {
           </Container>
         </section>
 
-        <section id="faq" aria-labelledby="faq-title" className={sectionClass}>
+        <section id="faq" aria-labelledby="faq-title" className={ownerSectionClass}>
           <Container>
             <div className="mx-auto max-w-4xl">
-              <h2 id="faq-title" className={`mb-6 ${headingClass}`}>Najczęściej zadawane pytania</h2>
+              <h2 id="faq-title" className={`mb-5 ${headingClass}`}>Najczęściej zadawane pytania</h2>
               <div className={detailStyles.faq}>
                 <FaqAccordion items={faqItems} />
               </div>
@@ -243,9 +246,9 @@ export default function HomePageClient() {
           </Container>
         </section>
 
-        <section id="contact" aria-labelledby="contact-title" className={`${sectionClass} ${styles.dark}`}>
+        <section id="contact" aria-labelledby="contact-title" className={`${sectionClass} ${styles.contact}`}>
           <Container>
-            <div className="grid items-start gap-7 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-14 xl:gap-20">
+            <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10">
               <div>
                 <h2 id="contact-title" className={headingClass}>Masz mieszkanie do wynajęcia?</h2>
                 <p className={`mt-4 max-w-md ${styles.sectionCopy}`}>

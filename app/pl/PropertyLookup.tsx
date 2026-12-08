@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { buttonStyle } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
 import { lookupProperty } from "./property-lookup-action";
-import styles from "./home-footer.module.css";
+import styles from "./home.module.css";
 
 const invalidOffer = "Wpisz poprawny numer oferty, np. 01U-1126.";
 const unknownOffer = "Nie znaleziono oferty o podanym numerze.";
@@ -58,7 +59,7 @@ export default function PropertyLookup() {
       <Container className="grid grid-cols-1 items-start gap-2 py-2.5 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] md:items-center md:gap-6">
         <div>
           <h2 id="property-lookup-heading" className="font-serif text-lg leading-tight">Masz numer oferty?</h2>
-          <p id="property-lookup-help" className={`mt-0.5 text-[13px] leading-snug ${styles.lookupHelp}`}>
+          <p id="property-lookup-help" className="mt-1 text-sm leading-relaxed text-neutral-200/90">
             Masz numer oferty z OLX lub innego portalu? Wpisz go, aby zobaczyć szczegóły, zdjęcia i dostępne materiały.
           </p>
         </div>
@@ -84,14 +85,14 @@ export default function PropertyLookup() {
                 setOfferNumber(event.target.value);
                 setError("");
               }}
-              className={`min-h-11 min-w-0 flex-1 px-2.5 py-2 text-base ${styles.lookupInput}`}
+              className={`min-h-11 min-w-0 flex-1 px-4 py-2 text-base sm:text-sm ${styles.lookupInput}`}
             />
             <button
               type="submit"
               disabled={!isReady}
               aria-disabled={isPending || undefined}
               aria-busy={isPending}
-              className={`min-h-11 shrink-0 px-3 text-sm font-semibold aria-disabled:cursor-wait ${styles.lookupButton}`}
+              className={`min-h-11 shrink-0 aria-disabled:cursor-wait ${buttonStyle(!isReady || isPending)}`}
             >
               Sprawdź
             </button>
