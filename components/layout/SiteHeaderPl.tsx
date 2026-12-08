@@ -26,7 +26,6 @@ const homepageNavigation = [
   { href: "#contact", label: "Kontakt" },
 ];
 
-const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300";
 const mobileLanguageClass = "inline-flex min-h-11 min-w-11 items-center justify-center";
 
 function getLanguageLinks(pathname: string) {
@@ -44,9 +43,9 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
   const headerRef = useRef<HTMLElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const links = homepage ? homepageNavigation : defaultNavigation;
+  const MobileMenu = homepage ? "nav" : "div";
 
   useEffect(() => {
-    if (homepage) return;
     const onScroll = () => {
       const header = headerRef.current;
       if (!header) return;
@@ -56,15 +55,16 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
     };
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
-  }, [homepage]);
+  }, []);
 
   return (
     <header
       id="header"
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-50 transition${homepage ? " border-b border-white/10 bg-[#0C2D3A]/70 backdrop-blur" : ""}`}
+      className="fixed inset-x-0 top-0 z-50 transition"
       onKeyDown={homepage ? (event) => {
         if (event.key === "Escape" && mobileMenuOpen) {
+          event.preventDefault();
           setMobileMenuOpen(false);
           menuButtonRef.current?.focus();
         }
@@ -72,7 +72,7 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
     >
       <Container>
         <div className={`flex h-16 items-center justify-between${homepage ? " gap-2" : ""}`}>
-          <a href="/pl" className={homepage ? `flex min-w-0 items-center gap-2 min-[375px]:gap-3 ${focusClass}` : "flex items-center gap-3"}>
+          <a href="/pl" aria-label={homepage ? "SERPAKOWSKI Nieruchomości" : undefined} className={homepage ? "flex min-w-0 items-center gap-2 min-[375px]:gap-3" : "flex items-center gap-3"}>
             <img src="/logo.png" alt="SERPAKOWSKI Nieruchomości" className={homepage ? "h-10 w-10 shrink-0 rounded-full object-cover min-[375px]:h-12 min-[375px]:w-12" : "h-12 w-12 rounded-full object-cover"} />
             <span className={homepage ? "font-serif text-base leading-tight tracking-wide text-white sm:text-lg md:text-xl xl:whitespace-nowrap" : "font-serif whitespace-nowrap text-base sm:text-lg md:text-xl tracking-wide text-white"}>
               SERPAKOWSKI Nieruchomości
@@ -81,10 +81,10 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
 
           <nav
             aria-label={homepage ? "Nawigacja główna" : undefined}
-            className={homepage ? "hidden shrink-0 items-center gap-4 whitespace-nowrap text-sm text-neutral-200/80 lg:flex xl:gap-8" : "hidden md:flex items-center gap-8 text-sm text-neutral-200/80"}
+            className={homepage ? "hidden xl:flex shrink-0 items-center gap-8 whitespace-nowrap text-sm text-neutral-200/80" : "hidden md:flex items-center gap-8 text-sm text-neutral-200/80"}
           >
             {links.map(({ href, label }) => (
-              <a key={href} href={href} className={homepage ? `hover:text-white ${focusClass}` : "hover:text-white"}>
+              <a key={href} href={href} className="hover:text-white">
                 {label}
               </a>
             ))}
@@ -97,7 +97,7 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
               <a href={languageLinks.en} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="English">EN</a>
             </div>
 
-            {homepage ? <Button href="#contact" className={focusClass}>Zgłoś mieszkanie</Button> : <Button href="/pl#contact">Zostaw zgłoszenie</Button>}
+            {homepage ? <Button href="#contact">Zgłoś mieszkanie</Button> : <Button href="/pl#contact">Zostaw zgłoszenie</Button>}
           </nav>
 
           <button
@@ -105,25 +105,30 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
             type={homepage ? "button" : undefined}
             aria-label={homepage ? (mobileMenuOpen ? "Zamknij menu" : "Otwórz menu") : undefined}
             aria-expanded={homepage ? mobileMenuOpen : undefined}
-            aria-controls={homepage && mobileMenuOpen ? "homepage-mobile-menu" : undefined}
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={homepage ? `grid h-11 w-11 shrink-0 place-items-center rounded-md text-white lg:hidden ${focusClass}` : "md:hidden text-white"}
+            aria-controls={homepage ? "homepage-mobile-menu" : undefined}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            className={homepage ? "grid h-11 w-11 shrink-0 place-items-center rounded-md text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 xl:hidden" : "md:hidden text-white"}
           >
             ☰
           </button>
         </div>
       </Container>
-      {mobileMenuOpen && (
-        <div
+      {(homepage || mobileMenuOpen) && (
+        <MobileMenu
           id={homepage ? "homepage-mobile-menu" : undefined}
-          role={homepage ? "navigation" : undefined}
           aria-label={homepage ? "Nawigacja główna" : undefined}
-          className={homepage ? "max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-[#0C2D3A]/95 backdrop-blur lg:hidden" : "md:hidden bg-[#0C2D3A]/95 backdrop-blur border-t border-white/10"}
+          hidden={homepage ? !mobileMenuOpen : undefined}
+          onClick={homepage ? (event) => {
+            if (event.target instanceof Element && event.target.closest("a[href]")) {
+              setMobileMenuOpen(false);
+            }
+          } : undefined}
+          className={homepage ? "max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#0C2D3A]/95 backdrop-blur supports-[height:100dvh]:max-h-[calc(100dvh-4rem)] xl:hidden" : "md:hidden bg-[#0C2D3A]/95 backdrop-blur border-t border-white/10"}
         >
           <Container>
-            <div className={homepage ? "flex flex-col gap-1 py-4 text-neutral-200/90" : "py-4 flex flex-col gap-4 text-neutral-200/90"}>
+            <div className={homepage ? "flex flex-col gap-1 py-4 text-neutral-200/90 [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-amber-300" : "py-4 flex flex-col gap-4 text-neutral-200/90"}>
               {links.map(({ href, label }) => (
-                <a key={href} href={href} onClick={homepage ? () => setMobileMenuOpen(false) : undefined} className={homepage ? `flex min-h-11 items-center hover:text-white ${focusClass}` : "hover:text-white"}>{label}</a>
+                <a key={href} href={href} className={homepage ? "flex min-h-11 items-center hover:text-white" : "hover:text-white"}>{label}</a>
               ))}
 
               <div className={homepage ? "flex items-center gap-2" : "flex items-center gap-3 pt-2"}>
@@ -136,16 +141,14 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
 
               {homepage ? (
                 <>
-                  <Button href="#contact" onClick={() => setMobileMenuOpen(false)} className={focusClass}>Zgłoś mieszkanie</Button>
-                  <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-3 text-sm text-neutral-200/80">
-                    <a href="/pl/rent" className="hover:text-white">Dla najemców</a>
-                    <a href="/pl/wspolpraca" className="hover:text-white">Współpraca</a>
-                  </div>
+                  <Button href="#contact" className="justify-center">Zgłoś mieszkanie</Button>
+                  <a href="/pl/rent" className="flex min-h-11 items-center hover:text-white">Dla najemców</a>
+                  <a href="/pl/wspolpraca" className="flex min-h-11 items-center hover:text-white">Współpraca</a>
                 </>
               ) : <Button href="/pl#contact" className="justify-center">Zostaw zgłoszenie</Button>}
             </div>
           </Container>
-        </div>
+        </MobileMenu>
       )}
     </header>
   );
