@@ -27,7 +27,7 @@ const homepageNavigation = [
 ];
 
 const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-accent)]";
-const homepageCtaClass = `inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--home-cta)] px-4 py-2.5 text-center text-sm font-semibold text-[color:var(--home-background)] transition-colors hover:bg-[var(--home-accent)] active:bg-[var(--home-cta-active)] motion-reduce:transition-none ${focusClass}`;
+const homepageCtaClass = `inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--home-accent)] px-4 py-2.5 text-center text-sm font-semibold text-[color:var(--home-background)] transition-colors hover:bg-[var(--home-accent-hover)] active:bg-[var(--home-accent)] motion-reduce:transition-none ${focusClass}`;
 
 function getLanguageLinks(pathname: string) {
   if (pathname === "/ru/rent" || pathname === "/rent" || pathname === "/pl/rent" || pathname === "/en/rent") return languageSwitcherMap.rent;

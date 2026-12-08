@@ -2,15 +2,13 @@
   --home-background: #0c2d3a;
   --home-deep: #0a2530;
   --home-panel: #123746;
-  --home-raised: #0f3a4d;
+  --home-raised: rgb(255 255 255 / 10%);
   --home-heading: #fff;
   --home-text: #f5f5f5;
   --home-muted: rgb(229 229 229 / 90%);
   --home-subtle: rgb(229 229 229 / 75%);
   --home-accent: #fcd34d;
   --home-accent-hover: #fde68a;
-  --home-cta: #fbbf24;
-  --home-cta-active: #f59e0b;
   --home-border: rgb(255 255 255 / 10%);
   --home-field: rgb(255 255 255 / 5%);
   --home-field-border: rgb(252 211 77 / 50%);
@@ -37,7 +35,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 0.5rem;
-  background: var(--home-cta);
+  background: var(--home-accent);
   color: var(--home-background);
   padding: 0.625rem 1.125rem;
   text-align: center;
@@ -47,11 +45,11 @@
 }
 
 .primaryButton:hover {
-  background: var(--home-accent);
+  background: var(--home-accent-hover);
 }
 
 .primaryButton:active {
-  background: var(--home-cta-active);
+  background: var(--home-accent);
 }
 
 @media (max-width: 1023px) {
@@ -98,6 +96,7 @@
   object-position: center 53%;
   opacity: 0.11;
   filter: grayscale(1);
+  mix-blend-mode: multiply;
 }
 
 .heroTitle {
@@ -243,7 +242,8 @@
   background: var(--home-raised);
 }
 
-.arrow {
+.arrow,
+.servicePrice {
   color: var(--home-accent);
 }
 
