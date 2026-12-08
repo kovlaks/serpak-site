@@ -1,13 +1,11 @@
 .calculator {
-  --home-focus: var(--home-green);
-
   min-width: 0;
   padding: clamp(1rem, 2.5vw, 1.75rem);
   border: 1px solid var(--home-border);
-  border-top: 3px solid var(--home-gold);
+  border-top: 3px solid var(--home-accent);
   border-radius: var(--home-radius);
-  background: var(--home-ivory);
-  color: var(--home-forest);
+  background: var(--home-panel);
+  color: var(--home-heading);
   box-shadow: var(--home-shadow);
 }
 
@@ -15,8 +13,8 @@
   min-height: 44px;
   border: 1px solid var(--home-field-border);
   border-radius: calc(var(--home-radius) - 0.25rem);
-  background: var(--home-paper);
-  color: var(--home-forest);
+  background: var(--home-field);
+  color: var(--home-heading);
 }
 
 .rentInput:focus {
@@ -35,7 +33,7 @@
 .result {
   border: 1px solid var(--home-border);
   border-radius: calc(var(--home-radius) - 0.25rem);
-  background: var(--home-beige);
+  background: var(--home-raised);
 }
 
 .installment {
@@ -43,6 +41,7 @@
 }
 
 .installmentAmount {
+  color: var(--home-accent);
   font-size: clamp(2.125rem, 3.5vw, 3rem);
   overflow-wrap: anywhere;
 }
@@ -56,16 +55,14 @@
 }
 
 .calculatorTerms {
-  color: var(--home-gold-ink);
+  color: var(--home-accent-hover);
 }
 
 .portal {
-  --home-focus: var(--home-gold-hover);
-
   padding-block: clamp(2.75rem, 5.25vw, 4.75rem);
-  border-block: 1px solid var(--home-dark-border);
-  background: var(--home-forest);
-  color: var(--home-ivory);
+  border-block: 1px solid var(--home-border);
+  background: var(--home-deep);
+  color: var(--home-heading);
 }
 
 .portalHeading {
@@ -76,19 +73,19 @@
 }
 
 .portalMuted {
-  color: var(--home-light-muted);
+  color: var(--home-muted);
 }
 
 .portalCheck {
-  color: var(--home-gold);
+  color: var(--home-accent);
 }
 
 .portalPreview {
   border: 5px solid var(--home-deep);
   border-radius: calc(var(--home-radius) + 0.25rem);
-  background: var(--home-ivory);
-  color: var(--home-forest);
-  box-shadow: 0 0 0 1px var(--home-dark-border), var(--home-shadow);
+  background: var(--home-panel);
+  color: var(--home-heading);
+  box-shadow: 0 0 0 1px var(--home-border), var(--home-shadow);
 }
 
 .previewCaption {
@@ -98,10 +95,10 @@
 .previewEvent {
   border: 1px solid var(--home-border);
   border-radius: calc(var(--home-radius) - 0.25rem);
-  background: var(--home-beige);
+  background: var(--home-raised);
 }
 
 .previewMarker {
-  background: var(--home-green);
-  box-shadow: 0 0 0 3px var(--home-paper);
+  background: var(--home-accent);
+  box-shadow: 0 0 0 3px var(--home-panel);
 }

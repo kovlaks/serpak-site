@@ -99,8 +99,8 @@ const benefits = [
 ];
 
 const messengerOptions = [
-  { label: "Napisz na WhatsApp", href: homeContactLinks.whatsapp.href, Icon: WhatsAppIcon },
-  { label: "Napisz na Telegramie", href: homeContactLinks.telegram.href, Icon: TelegramIcon },
+  { label: "Napisz na WhatsApp", href: homeContactLinks.whatsapp.href, Icon: WhatsAppIcon, colorClass: styles.whatsapp },
+  { label: "Napisz na Telegramie", href: homeContactLinks.telegram.href, Icon: TelegramIcon, colorClass: styles.telegram },
 ];
 
 const headingClass = `font-serif ${styles.sectionHeading}`;
@@ -262,9 +262,9 @@ export default function HomePageClient() {
                 <HomeInquiry />
                 <p className="mt-5 text-sm font-semibold">Wolisz napisać?</p>
                 <ul className="mt-2 flex flex-wrap gap-2">
-                  {messengerOptions.map(({ label, href, Icon }) => (
+                  {messengerOptions.map(({ label, href, Icon, colorClass }) => (
                     <li key={label}>
-                      <a href={href} className={styles.messenger}>
+                      <a href={href} className={`${styles.messenger} ${colorClass}`}>
                         <Icon className="size-5" />
                         {label}
                       </a>

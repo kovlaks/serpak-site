@@ -1,28 +1,29 @@
 .home {
-  --home-forest: #213b30;
-  --home-deep: #1b3027;
-  --home-footer: #14231c;
-  --home-green: #426252;
-  --home-gold: #c9a960;
-  --home-gold-hover: #d7bb79;
-  --home-gold-active: #c1a05a;
-  --home-ivory: #f6f5f0;
-  --home-beige: #ece5d2;
-  --home-paper: #fffefa;
-  --home-muted: #536359;
-  --home-light-muted: #c2cec4;
-  --home-border: #dcd6c5;
-  --home-field-border: #858e7d;
-  --home-gold-ink: #795c26;
-  --home-error: #9c3437;
-  --home-dark-border: rgb(201 169 96 / 25%);
-  --home-shadow: 0 8px 24px rgb(20 35 28 / 12%);
+  --home-background: #0c2d3a;
+  --home-deep: #0a2530;
+  --home-panel: #123746;
+  --home-raised: #0f3a4d;
+  --home-heading: #fff;
+  --home-text: #f5f5f5;
+  --home-muted: rgb(229 229 229 / 90%);
+  --home-subtle: rgb(229 229 229 / 75%);
+  --home-accent: #fcd34d;
+  --home-accent-hover: #fde68a;
+  --home-cta: #fbbf24;
+  --home-cta-active: #f59e0b;
+  --home-border: rgb(255 255 255 / 10%);
+  --home-field: rgb(255 255 255 / 5%);
+  --home-field-border: rgb(252 211 77 / 50%);
+  --home-disabled-text: rgb(212 212 212 / 70%);
+  --home-error: #fda4af;
+  --home-success: #6ee7b7;
+  --home-shadow: 0 8px 24px rgb(0 0 0 / 16%);
   --home-radius: 0.75rem;
-  --home-focus: var(--home-green);
+  --home-focus: var(--home-accent);
 
   min-height: 100vh;
-  background: var(--home-ivory);
-  color: var(--home-forest);
+  background: var(--home-background);
+  color: var(--home-text);
 }
 
 .home :where(a, button, input):focus-visible {
@@ -36,8 +37,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 0.5rem;
-  background: var(--home-gold);
-  color: var(--home-deep);
+  background: var(--home-cta);
+  color: var(--home-background);
   padding: 0.625rem 1.125rem;
   text-align: center;
   font-size: 0.875rem;
@@ -46,21 +47,24 @@
 }
 
 .primaryButton:hover {
-  background: var(--home-gold-hover);
+  background: var(--home-accent);
 }
 
 .primaryButton:active {
-  background: var(--home-gold-active);
+  background: var(--home-cta-active);
 }
 
 .dark {
-  --home-focus: var(--home-gold-hover);
-  background: var(--home-forest);
-  color: var(--home-ivory);
+  background: var(--home-background);
+  color: var(--home-heading);
+}
+
+.section.dark {
+  background: var(--home-deep);
 }
 
 .eyebrow {
-  color: var(--home-gold);
+  color: var(--home-accent);
   font-size: 0.8125rem;
   font-weight: 650;
   letter-spacing: 0.16em;
@@ -85,10 +89,6 @@
   filter: grayscale(1);
 }
 
-.hero .eyebrow {
-  color: var(--home-gold-hover);
-}
-
 .heroTitle {
   margin-top: 0.75rem;
   font-size: clamp(2.125rem, 6.7vw, 3.625rem);
@@ -98,7 +98,7 @@
 
 .heroTitle span:last-child {
   margin-top: 0.2em;
-  color: var(--home-gold);
+  color: var(--home-accent);
 }
 
 .heroTitle::after,
@@ -108,7 +108,7 @@
   width: 3rem;
   height: 1px;
   margin-top: 1rem;
-  background: var(--home-gold);
+  background: var(--home-accent);
 }
 
 .heroDescription,
@@ -117,55 +117,54 @@
   line-height: 1.65;
 }
 
-.dark .heroDescription,
-.dark .sectionCopy {
-  color: var(--home-light-muted);
-}
-
 .textLink {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
-  color: var(--home-forest);
+  color: var(--home-heading);
   font-size: 0.875rem;
   font-weight: 650;
   text-decoration: underline;
-  text-decoration-color: var(--home-green);
+  text-decoration-color: rgb(253 230 138 / 50%);
   text-underline-offset: 0.25em;
 }
 
 .dark .textLink {
-  color: var(--home-gold-hover);
-  text-decoration-color: var(--home-gold);
+  color: var(--home-accent-hover);
 }
 
 .textLink:hover {
+  color: var(--home-accent-hover);
   text-decoration-thickness: 2px;
+}
+
+.dark .textLink:hover {
+  color: var(--home-heading);
 }
 
 .benefits {
   margin-top: clamp(1.75rem, 4vw, 3.25rem);
-  border-block: 1px solid var(--home-dark-border);
+  border-block: 1px solid var(--home-border);
   background: var(--home-deep);
 }
 
 .benefit + .benefit {
-  border-top: 1px solid var(--home-dark-border);
+  border-top: 1px solid var(--home-border);
 }
 
 .benefit a:hover {
-  color: var(--home-gold-hover);
+  color: var(--home-accent);
 }
 
 .benefitMark {
-  color: var(--home-gold);
+  color: var(--home-accent);
 }
 
 .benefitNote {
   display: block;
   margin-top: 0.125rem;
-  color: var(--home-light-muted);
+  color: var(--home-subtle);
   font-size: 0.8125rem;
   font-weight: 400;
   line-height: 1.5;
@@ -177,6 +176,7 @@
 
 .sectionHeading {
   max-width: 24ch;
+  color: var(--home-heading);
   font-size: clamp(2rem, 4.25vw, 3.125rem);
   line-height: 1.08;
   letter-spacing: -0.025em;
@@ -185,11 +185,11 @@
 .card {
   border: 1px solid var(--home-border);
   border-radius: var(--home-radius);
-  background: var(--home-paper);
+  background: var(--home-deep);
 }
 
 .advantageValue {
-  color: var(--home-forest);
+  color: var(--home-accent);
   font-size: clamp(1.875rem, 3.35vw, 2.625rem);
   line-height: 1.08;
   letter-spacing: -0.035em;
@@ -202,13 +202,13 @@
   width: 1.375rem;
   height: 1px;
   margin-block: 0.625rem 0.75rem;
-  background: var(--home-gold);
+  background: var(--home-accent);
 }
 
 .stepNumber {
   font-size: 1.875rem;
   line-height: 1;
-  color: var(--home-green);
+  color: var(--home-accent);
 }
 
 .stepNumber::after {
@@ -217,31 +217,32 @@
 
 .solo {
   min-height: 3rem;
-  background: var(--home-ivory);
+  background: var(--home-panel);
   color: var(--home-muted);
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
 .solo strong {
-  color: var(--home-forest);
+  color: var(--home-heading);
 }
 
 .solo:hover,
 .serviceCard:hover {
-  border-color: var(--home-gold-ink);
-  background: var(--home-ivory);
+  border-color: var(--home-field-border);
+  background: var(--home-raised);
 }
 
 .arrow {
-  color: var(--home-green);
+  color: var(--home-accent);
 }
 
 .services {
-  background: var(--home-beige);
+  background: var(--home-deep);
 }
 
 .serviceCard {
-  border-top: 2px solid var(--home-gold);
+  border-top: 2px solid var(--home-accent);
+  background: var(--home-field);
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
@@ -250,10 +251,10 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 0.5rem;
-  border: 1px solid var(--home-dark-border);
+  border: 1px solid var(--home-border);
   border-radius: 0.5rem;
-  background: var(--home-green);
-  color: var(--home-ivory);
+  background: var(--messenger-background);
+  color: var(--home-deep);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   font-weight: 600;
@@ -261,14 +262,24 @@
 }
 
 .messenger:hover {
-  border-color: var(--home-gold);
-  background: var(--home-deep);
+  border-color: var(--home-accent);
+  background: var(--messenger-hover);
+}
+
+.whatsapp {
+  --messenger-background: #25d366;
+  --messenger-hover: #1fb95a;
+}
+
+.telegram {
+  --messenger-background: #229ed9;
+  --messenger-hover: #1c94cb;
 }
 
 @media (min-width: 640px) {
   .benefit + .benefit {
     border-top: 0;
-    border-left: 1px solid var(--home-dark-border);
+    border-left: 1px solid var(--home-border);
     padding-left: 1rem;
   }
 }

@@ -1,16 +1,15 @@
 .inquiry {
-  --home-focus: var(--home-green);
   padding: clamp(1rem, 3vw, 1.75rem);
   border: 1px solid var(--home-border);
-  border-top: 3px solid var(--home-gold);
+  border-top: 3px solid var(--home-accent);
   border-radius: var(--home-radius);
-  background: var(--home-ivory);
-  color: var(--home-muted);
+  background: var(--home-panel);
+  color: var(--home-subtle);
   box-shadow: var(--home-shadow);
 }
 
 .inquiry label {
-  color: var(--home-forest);
+  color: var(--home-heading);
 }
 
 .inquiry label span {
@@ -23,13 +22,13 @@
   padding-block: 0.625rem;
   border: 1px solid var(--home-field-border);
   border-radius: 0.375rem;
-  background: var(--home-paper);
-  color: var(--home-forest);
+  background: var(--home-field);
+  color: var(--home-heading);
   box-shadow: none;
 }
 
 .inquiry input:focus {
-  outline: 2px solid var(--home-green);
+  outline: 2px solid var(--home-accent);
   outline-offset: 2px;
   box-shadow: none;
 }
@@ -49,47 +48,43 @@
 }
 
 .inquiry [role="status"] {
-  color: var(--home-forest);
+  color: var(--home-success);
 }
 
 .inquiry button {
   min-height: 2.75rem;
   border-radius: 0.5rem;
-  background: var(--home-gold);
-  color: var(--home-forest);
+  background: var(--home-cta);
+  color: var(--home-background);
   box-shadow: none;
 }
 
 .inquiry button:hover:not(:disabled) {
-  background: var(--home-gold-hover);
+  background: var(--home-accent);
 }
 
 .inquiry button:active:not(:disabled) {
-  background: var(--home-gold-active);
+  background: var(--home-cta-active);
 }
 
 .inquiry button:focus-visible {
-  outline-color: var(--home-green);
+  outline-color: var(--home-accent);
 }
 
 .inquiry button:disabled {
-  background: var(--home-beige);
-  color: var(--home-muted);
+  background: var(--home-field);
+  color: var(--home-disabled-text);
   opacity: 1;
 }
 
 .privacy {
-  color: var(--home-forest);
+  color: var(--home-heading);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 .privacy:hover {
-  color: var(--home-gold-ink);
-}
-
-.faq {
-  --home-focus: var(--home-green);
+  color: var(--home-accent-hover);
 }
 
 .faq article {
@@ -114,16 +109,16 @@
 }
 
 .faq button:hover {
-  background: var(--home-paper);
+  background: var(--home-field);
 }
 
 .faq button:focus-visible {
-  outline: 2px solid var(--home-green);
+  outline: 2px solid var(--home-accent);
   outline-offset: -2px;
 }
 
 .faq button span:first-child {
-  color: var(--home-forest);
+  color: var(--home-heading);
   font-size: clamp(1.0625rem, 2vw, 1.25rem);
 }
 
@@ -131,12 +126,12 @@
   width: 1.75rem;
   height: 1.75rem;
   background: transparent;
-  color: var(--home-green);
+  color: var(--home-accent);
   box-shadow: none;
 }
 
 .faq button[aria-expanded="true"] span[aria-hidden="true"] {
-  color: var(--home-gold-ink);
+  color: var(--home-accent-hover);
 }
 
 .faq [role="region"] > div > div {
