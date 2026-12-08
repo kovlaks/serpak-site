@@ -3,9 +3,7 @@ import { Container } from "./Container";
 import { FooterCookieSettingsTrigger } from "../common/FooterCookieSettingsTrigger";
 import styles from "../../app/pl/home-footer.module.css";
 
-export function SiteFooterPl({ lookup }: { lookup?: React.ReactNode }) {
-  const homepage = lookup !== undefined;
-
+export function SiteFooterPl({ homepage = false }: { homepage?: boolean }) {
   return (
     <footer className={homepage ? `${styles.footer} py-8 sm:py-10` : "py-12 bg-gradient-to-b from-transparent to-[#0A2530]"}>
       <Container>
@@ -62,7 +60,6 @@ export function SiteFooterPl({ lookup }: { lookup?: React.ReactNode }) {
             </ul>
           </div>
         </div>
-        {lookup}
         <div className={homepage ? `mt-6 pt-4 text-[13px] leading-relaxed ${styles.legal}` : "mt-8 text-[13px] leading-relaxed text-neutral-200/75"}>
           <div>NIP: 1133184502 • REGON: 543202915</div>
           <div>Adres korespondencyjny: ul. Nowy Świat 33/13, 00-029 Warszawa</div>

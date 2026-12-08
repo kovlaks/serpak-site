@@ -54,6 +54,12 @@
   background: var(--home-cta-active);
 }
 
+@media (max-width: 1023px) {
+  .heroInquiryButton {
+    display: none;
+  }
+}
+
 .dark {
   background: var(--home-background);
   color: var(--home-heading);
@@ -70,10 +76,15 @@
   letter-spacing: 0.16em;
 }
 
+.main {
+  --home-header-height: calc(4rem + 1px);
+  padding-top: var(--home-header-height);
+}
+
 .hero {
   position: relative;
   isolation: isolate;
-  padding-top: clamp(6.125rem, 8.7vw, 8rem);
+  padding-top: calc(clamp(6.125rem, 8.7vw, 8rem) - var(--home-header-height));
   scroll-margin-top: 4rem;
 }
 
@@ -244,36 +255,6 @@
   border-top: 2px solid var(--home-accent);
   background: var(--home-field);
   transition: background-color 150ms ease, border-color 150ms ease;
-}
-
-.messenger {
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  gap: 0.5rem;
-  border: 1px solid var(--home-border);
-  border-radius: 0.5rem;
-  background: var(--messenger-background);
-  color: var(--home-deep);
-  padding: 0.5rem 0.75rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition: background-color 150ms ease, border-color 150ms ease;
-}
-
-.messenger:hover {
-  border-color: var(--home-accent);
-  background: var(--messenger-hover);
-}
-
-.whatsapp {
-  --messenger-background: #25d366;
-  --messenger-hover: #1fb95a;
-}
-
-.telegram {
-  --messenger-background: #229ed9;
-  --messenger-hover: #1c94cb;
 }
 
 @media (min-width: 640px) {

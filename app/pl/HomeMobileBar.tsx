@@ -1,7 +1,5 @@
-import { homeContactLinks, PhoneIcon, WhatsAppIcon } from "./home-contact-links";
+import { homeContactLinks, PhoneIcon } from "./home-contact-links";
 import styles from "./home-mobile-bar.module.css";
-
-const contactClass = `inline-flex h-11 w-11 shrink-0 items-center justify-center ${styles.contact}`;
 
 export function HomeMobileBar() {
   return (
@@ -18,10 +16,7 @@ export function HomeMobileBar() {
           >
             Zgłoś mieszkanie
           </a>
-          <a href={homeContactLinks.whatsapp.href} target="_blank" rel="noreferrer" aria-label="WhatsApp" className={contactClass}>
-            <WhatsAppIcon className="h-5 w-5" />
-          </a>
-          <a href={homeContactLinks.phone.href} aria-label="Zadzwoń" className={contactClass}>
+          <a href={homeContactLinks.phone.href} aria-label="Zadzwoń" className={`inline-flex h-11 w-14 shrink-0 items-center justify-center ${styles.contact}`}>
             <PhoneIcon className="h-5 w-5" />
           </a>
         </div>

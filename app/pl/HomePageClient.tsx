@@ -2,7 +2,6 @@ import { Container } from "../../components/layout/Container";
 import { SiteFooterPl } from "../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../components/layout/SiteHeaderPl";
 import { FaqAccordion } from "./landlord/FaqAccordion";
-import { homeContactLinks, PhoneIcon, TelegramIcon, WhatsAppIcon } from "./home-contact-links";
 import HomeInquiry from "./HomeInquiry";
 import { HomeMobileBar } from "./HomeMobileBar";
 import { HomeRentalZone } from "./HomeRentalZone";
@@ -98,11 +97,6 @@ const benefits = [
   { title: "14 dni wsparcia", href: "/pl/najem-split" },
 ];
 
-const messengerOptions = [
-  { label: "Napisz na WhatsApp", href: homeContactLinks.whatsapp.href, Icon: WhatsAppIcon, colorClass: styles.whatsapp },
-  { label: "Napisz na Telegramie", href: homeContactLinks.telegram.href, Icon: TelegramIcon, colorClass: styles.telegram },
-];
-
 const headingClass = `font-serif ${styles.sectionHeading}`;
 const sectionClass = `scroll-mt-20 ${styles.section}`;
 
@@ -111,7 +105,8 @@ export default function HomePageClient() {
     <div id="polish-home" className={styles.home}>
       <SiteHeaderPl homepage />
 
-      <main>
+      <main className={styles.main}>
+        <PropertyLookup />
         <section id="najem-split" aria-labelledby="split-title" className={`${styles.hero} ${styles.dark}`}>
           <img
             src="/hero.webp"
@@ -141,7 +136,7 @@ export default function HomePageClient() {
               </div>
 
               <div className="flex flex-col items-center gap-1 min-[450px]:flex-row min-[450px]:flex-wrap min-[450px]:gap-x-5 md:col-start-1 md:row-start-3">
-                <a href="#contact" className={`w-full min-[450px]:w-auto ${styles.primaryButton}`}>Zgłoś mieszkanie</a>
+                <a href="#contact" className={`${styles.primaryButton} ${styles.heroInquiryButton}`}>Zgłoś mieszkanie</a>
                 <a href="/pl/najem-split" className={styles.textLink}>Poznaj Najem Split <span aria-hidden="true">→</span></a>
               </div>
             </div>
@@ -260,28 +255,13 @@ export default function HomePageClient() {
 
               <div className="min-w-0">
                 <HomeInquiry />
-                <p className="mt-5 text-sm font-semibold">Wolisz napisać?</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {messengerOptions.map(({ label, href, Icon, colorClass }) => (
-                    <li key={label}>
-                      <a href={href} className={`${styles.messenger} ${colorClass}`}>
-                        <Icon className="size-5" />
-                        {label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-                <a href={homeContactLinks.phone.href} className={`mt-1 ${styles.textLink}`}>
-                  <PhoneIcon className="size-4" />
-                  Zadzwoń
-                </a>
               </div>
             </div>
           </Container>
         </section>
       </main>
 
-      <SiteFooterPl lookup={<PropertyLookup />} />
+      <SiteFooterPl homepage />
       <HomeMobileBar />
     </div>
   );

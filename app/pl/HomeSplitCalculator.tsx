@@ -5,6 +5,10 @@ import styles from "./home-split-and-portal.module.css";
 
 const installmentCount = 12;
 const firstInstallmentCount = installmentCount - 1;
+const minimumSliderRent = 1_000;
+const maximumSliderRent = 15_000;
+const defaultRent = 5_000;
+const sliderStep = 100;
 
 function parseRentGrosze(value: string) {
   const parts = value.trim().match(/^(\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)?(?:[.,](\d{1,2}))?$/);
@@ -29,8 +33,11 @@ function formatCurrency(grosze: number | null) {
 }
 
 export default function HomeSplitCalculator() {
-  const [rent, setRent] = useState("3\u00a0600");
+  const [rent, setRent] = useState(() => formatAmount(defaultRent * 100));
   const commission = parseRentGrosze(rent);
+  const sliderRent = commission === null
+    ? defaultRent
+    : Math.min(maximumSliderRent, Math.max(minimumSliderRent, Math.round(commission / (100 * sliderStep)) * sliderStep));
   const installment = commission === null
     ? null
     : Math.min(Math.round(commission / installmentCount), Math.floor(commission / firstInstallmentCount));
@@ -61,10 +68,25 @@ export default function HomeSplitCalculator() {
               if (commission !== null) setRent(formatAmount(commission));
             }}
             aria-invalid={invalid || undefined}
-            aria-describedby={invalid ? "home-split-rent-unit home-split-rent-basis home-split-rent-error" : "home-split-rent-unit home-split-rent-basis"}
+            aria-describedby={invalid ? "home-split-rent-unit home-split-rent-error" : "home-split-rent-unit"}
             className={`w-full min-w-0 px-4 py-2.5 pr-12 text-base font-semibold tabular-nums ${styles.rentInput}`}
           />
           <span id="home-split-rent-unit" className={`pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm ${styles.mutedText}`}>zł</span>
+        </div>
+        <input
+          type="range"
+          min={minimumSliderRent}
+          max={maximumSliderRent}
+          step={sliderStep}
+          value={sliderRent}
+          aria-label="Miesięczny czynsz najmu – suwak"
+          aria-valuetext={formatCurrency(sliderRent * 100)}
+          onChange={(event) => setRent(formatAmount(event.currentTarget.valueAsNumber * 100))}
+          className={`mt-1 block w-full min-w-0 ${styles.rentSlider}`}
+        />
+        <div className={`flex justify-between gap-2 ${styles.calculatorNote} ${styles.mutedText}`} aria-hidden="true">
+          <span>{formatCurrency(minimumSliderRent * 100)}</span>
+          <span>{formatCurrency(maximumSliderRent * 100)}</span>
         </div>
         {invalid && (
           <p id="home-split-rent-error" className={`mt-2 text-sm ${styles.rentError}`}>
@@ -98,9 +120,6 @@ export default function HomeSplitCalculator() {
         <li>0 zł odsetek</li>
         <li className={styles.mutedText}>Cena brutto</li>
       </ul>
-      <p className={`mt-2 leading-relaxed ${styles.calculatorNote} ${styles.mutedText}`}>
-        Kalkulacja ma charakter orientacyjny. <span id="home-split-rent-basis">Podstawą jest wyłącznie bazowy czynsz najmu.</span>
-      </p>
     </div>
   );
 }
