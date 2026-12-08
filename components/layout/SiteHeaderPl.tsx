@@ -26,8 +26,8 @@ const homepageNavigation = [
   { href: "#contact", label: "Kontakt" },
 ];
 
-const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--home-accent)]";
-const homepageCtaClass = `inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-lg bg-[var(--home-accent)] px-4 py-2.5 text-center text-sm font-semibold text-[color:var(--home-background)] transition-colors hover:bg-[var(--home-accent-hover)] active:bg-[var(--home-accent)] motion-reduce:transition-none ${focusClass}`;
+const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300";
+const mobileLanguageClass = "inline-flex min-h-11 min-w-11 items-center justify-center";
 
 function getLanguageLinks(pathname: string) {
   if (pathname === "/ru/rent" || pathname === "/rent" || pathname === "/pl/rent" || pathname === "/en/rent") return languageSwitcherMap.rent;
@@ -62,7 +62,7 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
     <header
       id="header"
       ref={headerRef}
-      className={`fixed inset-x-0 top-0 z-50 transition${homepage ? " border-b border-[var(--home-border)] bg-[#0C2D3A]/70 text-white" : ""}`}
+      className={`fixed inset-x-0 top-0 z-50 transition${homepage ? " border-b border-white/10 bg-[#0C2D3A]/70 backdrop-blur" : ""}`}
       onKeyDown={homepage ? (event) => {
         if (event.key === "Escape" && mobileMenuOpen) {
           setMobileMenuOpen(false);
@@ -71,20 +71,20 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
       } : undefined}
     >
       <Container>
-        <div className={`flex h-16 items-center justify-between${homepage ? " gap-2 lg:gap-4" : ""}`}>
-          <a href="/pl" className={homepage ? `flex min-w-0 items-center gap-2 sm:gap-3 ${focusClass}` : "flex items-center gap-3"}>
-            <img src="/logo.png" alt="SERPAKOWSKI Nieruchomości" className={homepage ? "h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-[var(--home-border)] sm:h-12 sm:w-12" : "h-12 w-12 rounded-full object-cover"} />
-            <span className={homepage ? "font-serif text-sm leading-tight text-white sm:whitespace-nowrap sm:text-lg xl:text-xl" : "font-serif whitespace-nowrap text-base sm:text-lg md:text-xl tracking-wide text-white"}>
+        <div className={`flex h-16 items-center justify-between${homepage ? " gap-2" : ""}`}>
+          <a href="/pl" className={homepage ? `flex min-w-0 items-center gap-2 min-[375px]:gap-3 ${focusClass}` : "flex items-center gap-3"}>
+            <img src="/logo.png" alt="SERPAKOWSKI Nieruchomości" className={homepage ? "h-10 w-10 shrink-0 rounded-full object-cover min-[375px]:h-12 min-[375px]:w-12" : "h-12 w-12 rounded-full object-cover"} />
+            <span className={homepage ? "font-serif text-base leading-tight tracking-wide text-white sm:text-lg md:text-xl xl:whitespace-nowrap" : "font-serif whitespace-nowrap text-base sm:text-lg md:text-xl tracking-wide text-white"}>
               SERPAKOWSKI Nieruchomości
             </span>
           </a>
 
           <nav
             aria-label={homepage ? "Nawigacja główna" : undefined}
-            className={homepage ? "hidden shrink-0 items-center gap-4 text-sm text-neutral-200/80 lg:flex xl:gap-6" : "hidden md:flex items-center gap-8 text-sm text-neutral-200/80"}
+            className={homepage ? "hidden shrink-0 items-center gap-4 whitespace-nowrap text-sm text-neutral-200/80 lg:flex xl:gap-8" : "hidden md:flex items-center gap-8 text-sm text-neutral-200/80"}
           >
             {links.map(({ href, label }) => (
-              <a key={href} href={href} className={homepage ? `whitespace-nowrap hover:text-white ${focusClass}` : "hover:text-white"}>
+              <a key={href} href={href} className={homepage ? `hover:text-white ${focusClass}` : "hover:text-white"}>
                 {label}
               </a>
             ))}
@@ -97,7 +97,7 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
               <a href={languageLinks.en} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="English">EN</a>
             </div>
 
-            {homepage ? <a href="#contact" className={homepageCtaClass}>Zgłoś mieszkanie</a> : <Button href="/pl#contact">Zostaw zgłoszenie</Button>}
+            {homepage ? <Button href="#contact" className={focusClass}>Zgłoś mieszkanie</Button> : <Button href="/pl#contact">Zostaw zgłoszenie</Button>}
           </nav>
 
           <button
@@ -107,7 +107,7 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
             aria-expanded={homepage ? mobileMenuOpen : undefined}
             aria-controls={homepage && mobileMenuOpen ? "homepage-mobile-menu" : undefined}
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={homepage ? `inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-xl text-white hover:bg-white/10 lg:hidden ${focusClass}` : "md:hidden text-white"}
+            className={homepage ? `grid h-11 w-11 shrink-0 place-items-center rounded-md text-white lg:hidden ${focusClass}` : "md:hidden text-white"}
           >
             ☰
           </button>
@@ -118,26 +118,26 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
           id={homepage ? "homepage-mobile-menu" : undefined}
           role={homepage ? "navigation" : undefined}
           aria-label={homepage ? "Nawigacja główna" : undefined}
-          className={homepage ? "max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[var(--home-border)] bg-[#0C2D3A]/95 lg:hidden" : "md:hidden bg-[#0C2D3A]/95 backdrop-blur border-t border-white/10"}
+          className={homepage ? "max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-white/10 bg-[#0C2D3A]/95 backdrop-blur lg:hidden" : "md:hidden bg-[#0C2D3A]/95 backdrop-blur border-t border-white/10"}
         >
           <Container>
-            <div className={homepage ? "flex flex-col gap-3 py-4 text-neutral-200/90" : "py-4 flex flex-col gap-4 text-neutral-200/90"}>
+            <div className={homepage ? "flex flex-col gap-1 py-4 text-neutral-200/90" : "py-4 flex flex-col gap-4 text-neutral-200/90"}>
               {links.map(({ href, label }) => (
                 <a key={href} href={href} onClick={homepage ? () => setMobileMenuOpen(false) : undefined} className={homepage ? `flex min-h-11 items-center hover:text-white ${focusClass}` : "hover:text-white"}>{label}</a>
               ))}
 
-              <div className="flex items-center gap-3 pt-2">
-                <a href={languageLinks.pl} className="text-xs uppercase tracking-widest text-white" aria-current="true" title="Aktualny język">PL</a>
+              <div className={homepage ? "flex items-center gap-2" : "flex items-center gap-3 pt-2"}>
+                <a href={languageLinks.pl} className={`text-xs uppercase tracking-widest text-white${homepage ? ` ${mobileLanguageClass}` : ""}`} aria-current="true" title="Aktualny język">PL</a>
                 <span className="text-white/30">/</span>
-                <a href={languageLinks.ru} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Rosyjski">RU</a>
+                <a href={languageLinks.ru} className={`text-xs uppercase tracking-widest text-white/80 hover:text-white${homepage ? ` ${mobileLanguageClass}` : ""}`} title="Rosyjski">RU</a>
                 <span className="text-white/30">/</span>
-                <a href={languageLinks.en} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="English">EN</a>
+                <a href={languageLinks.en} className={`text-xs uppercase tracking-widest text-white/80 hover:text-white${homepage ? ` ${mobileLanguageClass}` : ""}`} title="English">EN</a>
               </div>
 
               {homepage ? (
                 <>
-                  <a href="#contact" onClick={() => setMobileMenuOpen(false)} className={homepageCtaClass}>Zgłoś mieszkanie</a>
-                  <div className="flex flex-wrap gap-x-5 gap-y-2 border-t border-[var(--home-border)] pt-3 text-sm text-neutral-200/80">
+                  <Button href="#contact" onClick={() => setMobileMenuOpen(false)} className={focusClass}>Zgłoś mieszkanie</Button>
+                  <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-3 text-sm text-neutral-200/80">
                     <a href="/pl/rent" className="hover:text-white">Dla najemców</a>
                     <a href="/pl/wspolpraca" className="hover:text-white">Współpraca</a>
                   </div>

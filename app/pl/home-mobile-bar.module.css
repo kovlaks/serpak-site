@@ -1,46 +1,19 @@
 .bar {
+  @apply border-t border-white/10 bg-[#0C2D3A]/95 backdrop-blur;
   transition: visibility 0s linear 150ms;
-  border-top: 1px solid var(--home-border);
-  background: var(--home-deep);
   padding: 0.5rem max(0.75rem, env(safe-area-inset-right))
     calc(0.5rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
 }
 
 .spacer {
-  height: calc(3.75rem + 1px + env(safe-area-inset-bottom));
+  height: calc(4rem + 1px + env(safe-area-inset-bottom));
   background-color: var(--home-deep);
 }
 
-.primary,
 .contact {
-  border-radius: 0.5rem;
-}
-
-.primary {
-  background: var(--home-accent);
-  color: var(--home-background);
-}
-
-.primary:hover {
-  background: var(--home-accent-hover);
-}
-
-.primary:active {
-  background: var(--home-accent);
-}
-
-.contact {
-  border: 1px solid var(--home-border);
-  background: rgb(255 255 255 / 10%);
-  color: var(--home-heading);
-}
-
-.contact:hover {
-  background: rgb(255 255 255 / 15%);
-}
-
-.contact:active {
-  background: var(--home-raised);
+  @apply rounded-2xl border border-white/10 bg-white/5 text-white transition
+    hover:border-amber-300/50 hover:bg-white/10 hover:text-amber-200
+    active:bg-white/15 motion-reduce:transition-none;
 }
 
 :global(body:has([data-home-cookie-overlay])) .bar,

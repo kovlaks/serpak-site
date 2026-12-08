@@ -1,7 +1,7 @@
 "use client";
 
 import { FormEvent, useId, useRef, useState } from "react";
-import { Button } from "../layout/Button";
+import { Button, buttonStyle } from "../layout/Button";
 
 type Language = "ru" | "pl" | "en";
 
@@ -128,7 +128,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
     }
   };
 
-  const controlClass = `w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-neutral-300/70 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300 ${isOwnerInquiry ? "text-base" : "text-sm"}`;
+  const controlClass = `w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-neutral-300/70 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300 text-sm${isOwnerInquiry ? " max-sm:text-base" : ""}`;
   const nameField = (
     <input
       id={isOwnerInquiry ? nameId : undefined}
@@ -181,7 +181,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
               aria-expanded={detailsOpen}
               aria-controls={detailsId}
               onClick={() => setDetailsOpen(!detailsOpen)}
-              className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm font-semibold"
+              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-4 text-left text-sm font-semibold text-neutral-200/90 motion-safe:transition-colors hover:bg-white/10 hover:text-white"
             >
               Dodatkowe informacje (opcjonalnie)
               <svg
@@ -255,11 +255,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
         </p>
       ) : null}
       {isOwnerInquiry ? (
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="inline-flex items-center justify-center rounded-2xl bg-amber-400 px-5 py-3.5 text-sm font-semibold tracking-wide text-[#0C2D3A] shadow-md transition hover:bg-amber-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <button type="submit" disabled={isSubmitting} className={buttonStyle(isSubmitting)}>
           {submitLabel}
         </button>
       ) : <Button disabled={isSubmitting}>{submitLabel}</Button>}
