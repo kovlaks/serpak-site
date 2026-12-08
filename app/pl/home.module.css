@@ -24,50 +24,98 @@
   @apply inline-flex items-center justify-center rounded-2xl bg-amber-400 px-5 py-3.5 text-center text-sm font-semibold tracking-wide text-[#0C2D3A] shadow-md transition hover:bg-amber-300 active:bg-amber-300;
 }
 
-@media (max-width: 1023px) {
-  .heroInquiryButton {
-    display: none;
-  }
-}
-
-.eyebrow {
-  @apply text-sm font-semibold tracking-[0.14em] text-amber-300;
-}
-
 .main {
   padding-top: calc(4rem + 1px);
 }
 
 .hero {
-  @apply relative isolate scroll-mt-16 pt-10 sm:pt-14;
+  @apply scroll-mt-16;
 }
 
-.heroPhoto,
-.hero::before {
+.heroLayout {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.heroBackdrop,
+.heroContent,
+.heroCalculator {
+  grid-column: 1;
+}
+
+.heroBackdrop,
+.heroContent {
+  grid-row: 1;
+}
+
+.heroBackdrop {
+  position: relative;
+  z-index: -1;
+}
+
+.heroBackdrop::after {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  content: "";
+  background: linear-gradient(
+    to bottom,
+    rgb(12 45 58 / 6%) 10%,
+    rgb(12 45 58 / 45%) 32%,
+    rgb(12 45 58 / 95%) 60%,
+    var(--home-background) 96%
+  );
 }
 
 .heroPhoto {
-  z-index: -2;
   object-fit: cover;
-  object-position: center 53%;
+  object-position: 38% 50%;
 }
 
-.hero::before {
-  content: "";
-  z-index: -1;
-  background: linear-gradient(to bottom, rgb(12 45 58 / 85%), var(--home-background));
+.heroContent,
+.heroCalculator {
+  width: 100%;
+  min-width: 0;
 }
 
-.heroTitle {
-  @apply mt-3 font-serif text-4xl leading-tight tracking-tight text-white max-[340px]:text-[2.125rem]/[2.8125rem] sm:text-5xl md:text-6xl lg:text-7xl;
+.heroContent {
+  padding-top: clamp(12.5rem, 40vw, 16.5rem);
+  padding-bottom: 1.5rem;
 }
 
-.heroTitle span:last-child {
-  @apply text-amber-300;
+.heroCalculator {
+  grid-row: 2;
+}
+
+@media (min-width: 1024px) {
+  .heroLayout {
+    /* The two equal rows track the calculator's full height as its result changes. */
+    grid-template-rows: auto 1fr 1fr;
+  }
+
+  .heroBackdrop {
+    grid-row: 1 / 3;
+  }
+
+  .heroBackdrop::after {
+    background:
+      linear-gradient(90deg, rgb(12 45 58 / 76%), rgb(12 45 58 / 8%) 69%, transparent),
+      linear-gradient(to bottom, transparent 22%, rgb(12 45 58 / 73%) 73%, var(--home-background));
+  }
+
+  .heroPhoto {
+    object-position: 50% 35%;
+  }
+
+  .heroContent {
+    padding-top: clamp(12rem, 17vw, 16.5rem);
+    padding-bottom: 2rem;
+  }
+
+  .heroCalculator {
+    grid-row: 2 / 4;
+  }
 }
 
 .sectionCopy {

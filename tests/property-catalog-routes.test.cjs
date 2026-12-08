@@ -229,7 +229,8 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
   assert.equal(lookups?.length, 1, "The Polish property lookup appears once.");
   const [lookup] = lookups;
   assert.match(lookup, /<h2\b[^>]*>Masz numer oferty\?<\/h2>/);
-  assert.match(lookup, /Masz numer oferty z OLX lub innego portalu\? Wpisz go, aby zobaczyć szczegóły, zdjęcia i dostępne materiały\./);
+  assert.match(lookup, /<button\b[^>]*aria-label="Gdzie znajdę numer oferty\?"[^>]*aria-expanded="false"/);
+  assert.match(lookup, /<p\b[^>]*id="property-lookup-help"[^>]*\bhidden=""[^>]*>Numer oferty znajdziesz w naszych ogłoszeniach na OLX lub innych portalach\. Wpisz go tutaj, aby zobaczyć szczegóły oferty, zdjęcia i dostępne materiały\.<\/p>/);
   assert.match(lookup, /<input\b[^>]*\bplaceholder="Np\. 01U\/1126"/);
   assert.match(lookup, /<input\b[^>]*\bname="offerNumber"/);
   assert.match(lookup, /<button\b[^>]*>Sprawdź<\/button>/);

@@ -1,0 +1,91 @@
+.carousel {
+  max-width: 46rem;
+}
+
+.eyebrow {
+  @apply text-sm font-semibold tracking-[0.14em] text-amber-300;
+}
+
+.headline {
+  @apply mt-3 grid font-serif leading-tight tracking-tight text-white;
+  font-size: clamp(1.75rem, 6.7vw, 3.75rem);
+}
+
+.line {
+  display: block;
+  text-wrap: balance;
+}
+
+.accent {
+  @apply text-amber-300;
+}
+
+.descriptions {
+  @apply mt-3 grid max-w-lg text-base leading-relaxed text-neutral-200/90 sm:mt-4 sm:text-lg;
+}
+
+/* Inactive slides still size the grid so the controls and calculator never jump. */
+.slide {
+  grid-area: 1 / 1;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 230ms ease 120ms;
+}
+
+.slide[aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 120ms ease, visibility 0s linear 120ms;
+}
+
+.controls {
+  @apply mt-2 flex w-fit items-center gap-0.5 sm:mt-3 sm:gap-1;
+}
+
+.dot,
+.rotationToggle {
+  @apply grid h-10 w-8 place-items-center rounded-full text-white;
+}
+
+.dot span {
+  @apply h-2 w-2 rounded-full bg-white/70;
+}
+
+.dot:hover span,
+.dot[aria-current="true"] span {
+  @apply bg-amber-300;
+}
+
+.dot[aria-current="true"] span {
+  @apply ring-1 ring-amber-300 ring-offset-2 ring-offset-[#0c2d3a];
+}
+
+.rotationToggle {
+  @apply ml-2 h-8 border border-white/40 hover:border-amber-300 hover:text-amber-300;
+}
+
+.play {
+  width: 0;
+  height: 0;
+  margin-left: 2px;
+  border-block: 5px solid transparent;
+  border-left: 8px solid currentColor;
+}
+
+.pause {
+  width: 9px;
+  height: 10px;
+  border-inline: 2px solid currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .slide[aria-hidden="true"] {
+    transition: none;
+  }
+
+  .rotationToggle {
+    display: none;
+  }
+}
