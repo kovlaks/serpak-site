@@ -231,10 +231,10 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
   assert.match(lookup, /<h2\b[^>]*>Masz numer oferty\?<\/h2>/);
   assert.match(lookup, /<button\b[^>]*aria-label="Gdzie znajdę numer oferty\?"[^>]*aria-expanded="false"/);
   assert.match(lookup, /<p\b[^>]*id="property-lookup-help"[^>]*\bhidden=""[^>]*>Numer oferty znajdziesz w naszych ogłoszeniach na OLX lub innych portalach\. Wpisz go tutaj, aby zobaczyć szczegóły oferty, zdjęcia i dostępne materiały\.<\/p>/);
-  assert.match(lookup, /<input\b[^>]*\bplaceholder="Np\. 01U\/1126"/);
+  assert.match(lookup, /<input\b[^>]*\bplaceholder="Np\. 01U-1126"/);
   assert.match(lookup, /<input\b[^>]*\bname="offerNumber"/);
   assert.match(lookup, /<button\b[^>]*>Sprawdź<\/button>/);
-  assert.match(polishHome.html, /<\/header><main\b[^>]*><section\b[^>]*id="numer-oferty"[^]*?<\/section><section\b[^>]*id="najem-split"/);
+  assert.match(polishHome.html, /<\/header><main\b[^>]*><section\b[^>]*id="homepage-hero"[^]*?<\/section><section\b[^>]*id="numer-oferty"[^]*?<\/section><section\b[^>]*id="najem-split"/);
   assert.match(polishHome.html, /<footer\b[^>]*>[^]*?href="#numer-oferty"/);
 
   for (const language of ["en", "ru"]) {

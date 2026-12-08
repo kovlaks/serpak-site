@@ -1,12 +1,10 @@
-import Image from "next/image";
 import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
 import { SiteFooterPl } from "../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../components/layout/SiteHeaderPl";
 import { FaqAccordion } from "./landlord/FaqAccordion";
-import HomeHeroSlogans from "./HomeHeroSlogans";
+import HomeHero from "./HomeHero";
 import HomeInquiry from "./HomeInquiry";
-import { HomeMobileBar } from "./HomeMobileBar";
 import { HomeRentalZone } from "./HomeRentalZone";
 import HomeSplitCalculator from "./HomeSplitCalculator";
 import PropertyLookup from "./PropertyLookup";
@@ -110,32 +108,26 @@ export default function HomePageClient() {
     <div id="polish-home" className={styles.home}>
       <SiteHeaderPl homepage />
 
-      <main className={styles.main}>
+      <main>
+        <HomeHero />
         <PropertyLookup />
-        <section id="najem-split" aria-labelledby="split-title" className={styles.hero}>
-          <div className={styles.heroLayout}>
-            <div className={styles.heroBackdrop}>
-              <Image
-                src="/Depositphotos_455695662_XL.jpg"
-                alt="Panorama Warszawy z Pałacem Kultury i Nauki"
-                fill
-                priority
-                sizes="100vw"
-                className={styles.heroPhoto}
-              />
-            </div>
 
-            <Container className={styles.heroContent}>
-              <HomeHeroSlogans />
-              <Button href="/pl/najem-split" className="mt-4 gap-2 text-center">
-                Poznaj Najem Split <span aria-hidden="true">→</span>
-              </Button>
-            </Container>
-
-            <Container className={styles.heroCalculator}>
+        <section id="najem-split" aria-labelledby="split-title" className={sectionClass}>
+          <Container>
+            <p className="text-sm font-semibold tracking-[0.14em] text-amber-300">NAJEM SPLIT</p>
+            <h2 id="split-title" className={`mt-3 max-w-3xl ${headingClass}`}>
+              Wynajmij mieszkanie. Prowizję rozłóż na 12 rat.
+            </h2>
+            <p className={`mt-4 max-w-2xl ${styles.sectionCopy}`}>
+              Kompleksowe pośrednictwo w wynajmie mieszkania. Płacisz w 12 ratach bez odsetek, a dokumenty i rozliczenia masz w Strefie Najmu.
+            </p>
+            <Button href="/pl/najem-split" className="mt-4 gap-2 text-center">
+              Poznaj Najem Split <span aria-hidden="true">→</span>
+            </Button>
+            <div className="mt-6">
               <HomeSplitCalculator />
-            </Container>
-          </div>
+            </div>
+          </Container>
 
           <div className={styles.benefits}>
             <Container>
@@ -257,7 +249,6 @@ export default function HomePageClient() {
       </main>
 
       <SiteFooterPl homepage />
-      <HomeMobileBar />
     </div>
   );
 }
