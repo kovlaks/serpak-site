@@ -225,17 +225,23 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
   assert.match(available.html, /Zapytaj o to mieszkanie/);
 
   const polishHome = await page(server, "/pl");
-  const lookup = polishHome.html.match(/<section\b[^>]*aria-labelledby="property-lookup-heading"[^]*?<\/section>/)?.[0];
-  assert.ok(lookup, "The Polish property lookup is present.");
+  const lookups = polishHome.html.match(/<section\b[^>]*aria-labelledby="property-lookup-heading"[^]*?<\/section>/g);
+  assert.equal(lookups?.length, 1, "The Polish property lookup appears once.");
+  const [lookup] = lookups;
   assert.match(lookup, /<h2\b[^>]*>Masz numer oferty\?<\/h2>/);
-  assert.match(lookup, /name="offerNumber"[^]*?Zobacz ofertę[^]*?Numer oferty znajdziesz w naszych ogłoszeniach nieruchomości\./);
+  assert.match(lookup, /Masz numer oferty z OLX lub innego portalu\? Wpisz go, aby zobaczyć szczegóły, zdjęcia i dostępne materiały\./);
+  assert.match(lookup, /<input\b[^>]*\bplaceholder="Np\. 01U\/1126"/);
+  assert.match(lookup, /<input\b[^>]*\bname="offerNumber"/);
+  assert.match(lookup, /<button\b[^>]*>Sprawdź<\/button>/);
+  assert.match(polishHome.html, /<\/header><main\b[^>]*><section\b[^>]*id="numer-oferty"[^]*?<\/section><section\b[^>]*id="najem-split"/);
+  assert.match(polishHome.html, /<footer\b[^>]*>[^]*?href="#numer-oferty"/);
 
   for (const language of ["en", "ru"]) {
     const home = await page(server, `/${language}`);
     assert.equal(home.response.status, 200);
     assert.match(home.html, new RegExp(`<html[^>]+lang="${language}"`));
     assert.doesNotMatch(home.html, /Najemcy znalezieni w|Rozliczenia z agencją|Plan 2D/);
-    assert.doesNotMatch(home.html, /Masz numer oferty\?|Numer oferty znajdziesz w naszych ogłoszeniach nieruchomości/);
+    assert.doesNotMatch(home.html, /Masz numer oferty\?|Masz numer oferty z OLX/);
     const offer = await page(server, `/${language}/oferta/${existingOffer}`);
     assert.equal(offer.response.status, 404);
   }

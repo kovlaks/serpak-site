@@ -22,8 +22,7 @@
 }
 
 .lookup {
-  border: 1px solid var(--home-border);
-  border-radius: var(--home-radius);
+  border-bottom: 1px solid var(--home-border);
   background: var(--home-panel);
   color: var(--home-heading);
 }

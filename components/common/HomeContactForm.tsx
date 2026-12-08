@@ -26,6 +26,8 @@ type HomeContactFormProps = {
 );
 
 const FORM_ENDPOINT = "https://formspree.io/f/xwvyennd";
+const ownerInquiryServices = ["Najem Split", "Najem Solo", "Asystent Najmu", "Wirtualny spacer 3D", "Inna sprawa"];
+const ownerMessageMaxLength = 2000;
 
 const statusMessages: Record<Language, { success: string; error: string; validation: string }> = {
   ru: {
@@ -55,11 +57,14 @@ export default function HomeContactForm(props: HomeContactFormProps) {
   const isOwnerInquiry = props.variant === "owner-inquiry";
   const nameId = useId();
   const phoneId = useId();
+  const detailsId = useId();
   const statusId = useId();
   const pendingRef = useRef(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
+  const [service, setService] = useState("");
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<{ type: "success" | "error" | "validation"; text: string } | null>(null);
 
@@ -73,6 +78,13 @@ export default function HomeContactForm(props: HomeContactFormProps) {
         type: "validation",
         text: isOwnerInquiry ? "Podaj prawidłowy numer telefonu." : statusMessages[language].validation,
       });
+      return;
+    }
+
+    const trimmedMessage = message.trim();
+    if (isOwnerInquiry && trimmedMessage.length > ownerMessageMaxLength) {
+      setDetailsOpen(true);
+      setStatus({ type: "error", text: `Wiadomość może zawierać maksymalnie ${ownerMessageMaxLength} znaków.` });
       return;
     }
 
@@ -90,7 +102,8 @@ export default function HomeContactForm(props: HomeContactFormProps) {
         body: JSON.stringify({
           name: name.trim(),
           phone: trimmedPhone,
-          message: message.trim(),
+          message: trimmedMessage,
+          ...(isOwnerInquiry && ownerInquiryServices.includes(service) ? { service } : {}),
           page_language: language,
           source_page: sourcePage,
           source: "SERPAKOWSKI website",
@@ -106,6 +119,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
       setName("");
       setPhone("");
       setMessage("");
+      setService("");
     } catch {
       setStatus({ type: "error", text: statusMessages[language].error });
     } finally {
@@ -160,6 +174,61 @@ export default function HomeContactForm(props: HomeContactFormProps) {
           <div className="grid gap-2">
             <label htmlFor={phoneId} className="text-sm font-semibold text-white">{props.phoneLabel}</label>
             {phoneField}
+          </div>
+          <div>
+            <button
+              type="button"
+              aria-expanded={detailsOpen}
+              aria-controls={detailsId}
+              onClick={() => setDetailsOpen(!detailsOpen)}
+              className="flex min-h-11 w-full items-center justify-between gap-2 text-left text-sm font-semibold"
+            >
+              Dodatkowe informacje (opcjonalnie)
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className={`size-4 shrink-0 ${detailsOpen ? "rotate-180" : ""}`}
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div id={detailsId} hidden={!detailsOpen}>
+              <div className="mt-2 grid min-w-0 gap-4">
+                <div className="grid min-w-0 gap-2">
+                  <label htmlFor={`${detailsId}-service`} className="text-sm font-semibold">Interesuje mnie</label>
+                  <select
+                    id={`${detailsId}-service`}
+                    name="service"
+                    value={service}
+                    onChange={(event) => setService(event.target.value)}
+                    className={controlClass}
+                  >
+                    <option value="">Wybierz usługę</option>
+                    {ownerInquiryServices.map((option) => <option key={option}>{option}</option>)}
+                  </select>
+                </div>
+                <div className="grid min-w-0 gap-2">
+                  <label htmlFor={`${detailsId}-message`} className="text-sm font-semibold">
+                    Wiadomość <span className="font-normal">(opcjonalnie)</span>
+                  </label>
+                  <textarea
+                    id={`${detailsId}-message`}
+                    name="message"
+                    placeholder="Napisz, w czym możemy Ci pomóc..."
+                    rows={3}
+                    maxLength={ownerMessageMaxLength}
+                    value={message}
+                    onChange={(event) => setMessage(event.target.value)}
+                    className={`${controlClass} resize-y`}
+                  />
+                </div>
+              </div>
+            </div>
           </div>
         </>
       ) : (

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { Container } from "../../components/layout/Container";
 import { lookupProperty } from "./property-lookup-action";
 import styles from "./home-footer.module.css";
 
@@ -52,50 +53,54 @@ export default function PropertyLookup() {
     <section
       id="numer-oferty"
       aria-labelledby="property-lookup-heading"
-      className={`mt-6 max-w-md scroll-mt-20 p-4 ${styles.lookup}`}
+      className={`scroll-mt-20 ${styles.lookup}`}
     >
-      <h2 id="property-lookup-heading" className="font-serif text-xl leading-tight">Masz numer oferty?</h2>
-      <form noValidate onSubmit={handleSubmit}>
-        <label htmlFor="property-lookup-offer" className="sr-only">Numer oferty</label>
-        <div className="mt-2 flex gap-2">
-          <input
-            ref={inputRef}
-            id="property-lookup-offer"
-            name="offerNumber"
-            type="text"
-            required
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            placeholder="np. 01U-1126"
-            value={offerNumber}
-            disabled={!isReady}
-            readOnly={isPending}
-            aria-invalid={error === invalidOffer || undefined}
-            aria-describedby={error ? "property-lookup-help property-lookup-status" : "property-lookup-help"}
-            onChange={(event) => {
-              setOfferNumber(event.target.value);
-              setError("");
-            }}
-            className={`min-h-11 min-w-0 flex-1 px-2.5 py-2 text-base ${styles.lookupInput}`}
-          />
-          <button
-            type="submit"
-            disabled={!isReady}
-            aria-disabled={isPending || undefined}
-            aria-busy={isPending}
-            className={`min-h-11 shrink-0 px-3 text-sm font-semibold aria-disabled:cursor-wait ${styles.lookupButton}`}
-          >
-            Zobacz ofertę
-          </button>
+      <Container className="grid grid-cols-1 items-start gap-2 py-2.5 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] md:items-center md:gap-6">
+        <div>
+          <h2 id="property-lookup-heading" className="font-serif text-lg leading-tight">Masz numer oferty?</h2>
+          <p id="property-lookup-help" className={`mt-0.5 text-[13px] leading-snug ${styles.lookupHelp}`}>
+            Masz numer oferty z OLX lub innego portalu? Wpisz go, aby zobaczyć szczegóły, zdjęcia i dostępne materiały.
+          </p>
         </div>
-        <p id="property-lookup-help" className={`mt-2 text-[13px] leading-relaxed ${styles.lookupHelp}`}>
-          Numer oferty znajdziesz w naszych ogłoszeniach nieruchomości.
-        </p>
-        <p id="property-lookup-status" role="status" className={`text-sm ${styles.lookupStatus}`}>
-          {error && <span className="mt-2 block">{error}</span>}
-        </p>
-      </form>
+        <form noValidate onSubmit={handleSubmit}>
+          <label htmlFor="property-lookup-offer" className="sr-only">Numer oferty</label>
+          <div className="flex gap-2">
+            <input
+              ref={inputRef}
+              id="property-lookup-offer"
+              name="offerNumber"
+              type="text"
+              required
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              placeholder="Np. 01U/1126"
+              value={offerNumber}
+              disabled={!isReady}
+              readOnly={isPending}
+              aria-invalid={error === invalidOffer || undefined}
+              aria-describedby={error ? "property-lookup-help property-lookup-status" : "property-lookup-help"}
+              onChange={(event) => {
+                setOfferNumber(event.target.value);
+                setError("");
+              }}
+              className={`min-h-11 min-w-0 flex-1 px-2.5 py-2 text-base ${styles.lookupInput}`}
+            />
+            <button
+              type="submit"
+              disabled={!isReady}
+              aria-disabled={isPending || undefined}
+              aria-busy={isPending}
+              className={`min-h-11 shrink-0 px-3 text-sm font-semibold aria-disabled:cursor-wait ${styles.lookupButton}`}
+            >
+              Sprawdź
+            </button>
+          </div>
+          <p id="property-lookup-status" role="status" className={`text-sm ${styles.lookupStatus}`}>
+            {error && <span className="mt-2 block">{error}</span>}
+          </p>
+        </form>
+      </Container>
     </section>
   );
 }

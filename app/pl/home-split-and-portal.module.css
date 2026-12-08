@@ -30,6 +30,18 @@
   color: var(--home-error);
 }
 
+.rentSlider {
+  height: 2rem;
+  accent-color: var(--home-accent);
+  cursor: pointer;
+  color-scheme: dark;
+}
+
+.rentSlider:focus-visible {
+  outline: 2px solid var(--home-focus);
+  outline-offset: 2px;
+}
+
 .result {
   border: 1px solid var(--home-border);
   border-radius: calc(var(--home-radius) - 0.25rem);
