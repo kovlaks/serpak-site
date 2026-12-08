@@ -11,7 +11,7 @@ const slogans = [
   "Wsparcie po przekazaniu mieszkania.",
 ];
 
-const headlineClass = "font-serif text-white leading-tight tracking-tight text-4xl max-[340px]:text-[2.125rem]/[2.8125rem] sm:text-5xl md:text-6xl lg:text-7xl";
+const headlineClass = "font-serif leading-tight tracking-tight sm:text-5xl md:text-6xl lg:text-7xl";
 const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300";
 
 export default function HomeHero() {
@@ -48,29 +48,33 @@ export default function HomeHero() {
       </div>
 
       <Container>
-        <div className="pt-[50vh] sm:pt-[54vh] md:pt-[58vh] pb-24 sm:pb-28 md:pb-32 lg:-ml-8 xl:-ml-12">
+        <div className="pt-[50vh] sm:pt-[54vh] md:pt-[58vh] pb-28 sm:pb-32 md:pb-36 lg:-ml-6 min-[1344px]:-ml-12">
           <div className="grid">
-            <h1 className={`col-start-1 row-start-1 min-h-[2lh] ${headlineClass}`}>
+            <h1 className={`col-start-1 row-start-1 self-end text-[2rem] max-[340px]:text-[1.875rem] ${headlineClass}`}>
               <strong
-                className={`text-amber-300 inline-block transition-opacity duration-500 ${
+                className={`text-amber-300 inline-block max-sm:font-medium max-sm:text-balance transition-opacity duration-500 ${
                   isFading ? "opacity-0" : "opacity-100"
                 }`}
               >
                 {slogans[sloganIndex]}
               </strong>
             </h1>
-            {/* Reserve space for every phrase at the current width. */}
+            {/* Measure the original headline height so the photo crop stays fixed. */}
             {slogans.map((slogan) => (
-              <div key={slogan} aria-hidden="true" className={`invisible col-start-1 row-start-1 ${headlineClass}`}>
+              <div
+                key={slogan}
+                aria-hidden="true"
+                className={`invisible col-start-1 row-start-1 min-h-[2lh] text-4xl max-[340px]:text-[2.125rem]/[2.8125rem] ${headlineClass}`}
+              >
                 <strong className="inline-block">{slogan}</strong>
               </div>
             ))}
           </div>
 
-          <p className="mt-6 text-lg text-white max-w-2xl">Unikalne warunki dla właścicieli.</p>
+          <p className="mt-5 text-lg text-white max-w-2xl">Unikalne warunki dla właścicieli.</p>
 
-          <div className="mt-10">
-            <a href="#contact" className={`text-sm text-neutral-200/90 hover:text-white ${focusClass}`}>Zgłoś mieszkanie</a>
+          <div className="mt-7">
+            <a href="#contact" className={`text-sm text-neutral-200/90 hover:text-white ${focusClass}`}>Zgłoś mieszkanie →</a>
           </div>
         </div>
       </Container>
