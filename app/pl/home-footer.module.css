@@ -1,46 +1,42 @@
 .footer {
-  --home-focus: var(--home-gold);
-
-  border-top: 1px solid var(--home-dark-border);
-  background: var(--home-footer);
-  color: var(--home-light-muted);
+  border-top: 1px solid var(--home-border);
+  background: var(--home-deep);
+  color: var(--home-subtle);
 }
 
 .footer a:hover,
 .footer button:hover {
-  color: var(--home-gold);
+  color: var(--home-heading);
 }
 
 .brand {
-  color: var(--home-gold);
+  color: var(--home-heading);
 }
 
 .logo {
-  border: 1px solid var(--home-dark-border);
+  border: 1px solid var(--home-border);
 }
 
 .legal {
-  border-top: 1px solid var(--home-dark-border);
+  border-top: 1px solid var(--home-border);
 }
 
 .lookup {
-  --home-focus: var(--home-green);
-
   border: 1px solid var(--home-border);
   border-radius: var(--home-radius);
-  background: var(--home-ivory);
-  color: var(--home-forest);
+  background: var(--home-panel);
+  color: var(--home-heading);
 }
 
 .lookupInput {
   border: 1px solid var(--home-field-border);
   border-radius: 0.5rem;
-  background: var(--home-paper);
+  background: var(--home-field);
 }
 
 .lookupInput::placeholder,
 .lookupHelp {
-  color: var(--home-muted);
+  color: var(--home-subtle);
 }
 
 .lookupInput[aria-invalid="true"] {
@@ -50,24 +46,24 @@
 .lookupButton {
   border: 1px solid transparent;
   border-radius: 0.5rem;
-  background: var(--home-forest);
-  color: var(--home-ivory);
+  background: var(--home-cta);
+  color: var(--home-background);
 }
 
 .lookup .lookupButton:enabled:not([aria-disabled="true"]):hover {
-  background: var(--home-green);
-  color: var(--home-ivory);
+  background: var(--home-accent);
+  color: var(--home-background);
 }
 
 .lookup .lookupButton:enabled:not([aria-disabled="true"]):active {
-  background: var(--home-deep);
+  background: var(--home-cta-active);
 }
 
 .lookup .lookupButton:disabled,
 .lookup .lookupButton[aria-disabled="true"] {
   border-color: var(--home-border);
-  background: var(--home-beige);
-  color: var(--home-muted);
+  background: var(--home-field);
+  color: var(--home-disabled-text);
 }
 
 .lookupStatus {

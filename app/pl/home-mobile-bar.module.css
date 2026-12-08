@@ -1,8 +1,6 @@
 .bar {
-  --home-focus: var(--home-gold);
-
   transition: visibility 0s linear 150ms;
-  border-top: 1px solid var(--home-dark-border);
+  border-top: 1px solid var(--home-border);
   background: var(--home-deep);
   padding: 0.5rem max(0.75rem, env(safe-area-inset-right))
     calc(0.5rem + env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
@@ -10,7 +8,7 @@
 
 .spacer {
   height: calc(3.75rem + 1px + env(safe-area-inset-bottom));
-  background-color: var(--home-footer);
+  background-color: var(--home-deep);
 }
 
 .primary,
@@ -19,30 +17,30 @@
 }
 
 .primary {
-  background: var(--home-gold);
-  color: var(--home-footer);
+  background: var(--home-cta);
+  color: var(--home-background);
 }
 
 .primary:hover {
-  background: var(--home-gold-hover);
+  background: var(--home-accent);
 }
 
 .primary:active {
-  background: var(--home-gold-active);
+  background: var(--home-cta-active);
 }
 
 .contact {
-  border: 1px solid var(--home-dark-border);
-  background: var(--home-forest);
-  color: var(--home-ivory);
+  border: 1px solid var(--home-border);
+  background: rgb(255 255 255 / 10%);
+  color: var(--home-heading);
 }
 
 .contact:hover {
-  background: var(--home-green);
+  background: rgb(255 255 255 / 15%);
 }
 
 .contact:active {
-  background: var(--home-footer);
+  background: var(--home-raised);
 }
 
 :global(body:has([data-home-cookie-overlay])) .bar,
