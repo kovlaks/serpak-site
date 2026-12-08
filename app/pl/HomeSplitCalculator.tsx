@@ -7,7 +7,7 @@ const installmentCount = 12;
 const firstInstallmentCount = installmentCount - 1;
 const minimumSliderRent = 1_000;
 const maximumSliderRent = 15_000;
-const defaultRent = 5_000;
+const defaultRent = 4_800;
 const sliderStep = 100;
 
 function parseRentGrosze(value: string) {
@@ -48,30 +48,36 @@ export default function HomeSplitCalculator() {
   const invalid = commission === null;
 
   return (
-    <div className={`min-w-0 bg-[#123746] p-5 sm:p-7 ${homeStyles.panel}`} role="group" aria-labelledby="home-split-calculator-title">
-      <h2 id="home-split-calculator-title" className="font-serif text-2xl text-white sm:text-3xl">
+    <div
+      className={`grid min-w-0 items-center gap-4 bg-[#123746] p-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.1fr)_auto] lg:gap-6 ${homeStyles.panel}`}
+      role="group"
+      aria-labelledby="home-split-calculator-title"
+    >
+      <h2 id="home-split-calculator-title" className="sr-only">
         Oblicz swoją ratę
       </h2>
 
-      <div className="mt-4">
-        <label htmlFor="home-split-rent" className="block text-sm font-semibold text-white">
-          Miesięczny czynsz najmu
-        </label>
-        <div className="relative mt-2">
-          <input
-            id="home-split-rent"
-            type="text"
-            inputMode="decimal"
-            value={rent}
-            onChange={(event) => setRent(event.currentTarget.value)}
-            onBlur={() => {
-              if (commission !== null) setRent(formatAmount(commission));
-            }}
-            aria-invalid={invalid || undefined}
-            aria-describedby={invalid ? "home-split-rent-unit home-split-rent-error" : "home-split-rent-unit"}
-            className="w-full min-w-0 rounded-xl bg-white/5 px-4 py-3 pr-12 text-base font-semibold tabular-nums text-white ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300 aria-invalid:ring-rose-300 aria-invalid:focus:ring-amber-300"
-          />
-          <span id="home-split-rent-unit" className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm text-neutral-200">zł</span>
+      <div className="min-w-0">
+        <div className="flex items-center justify-between gap-3">
+          <label htmlFor="home-split-rent" className="shrink-0 text-sm font-semibold text-white">
+            Czynsz najmu
+          </label>
+          <div className="relative w-36 min-w-0">
+            <input
+              id="home-split-rent"
+              type="text"
+              inputMode="decimal"
+              value={rent}
+              onChange={(event) => setRent(event.currentTarget.value)}
+              onBlur={() => {
+                if (commission !== null) setRent(formatAmount(commission));
+              }}
+              aria-invalid={invalid || undefined}
+              aria-describedby={invalid ? "home-split-rent-unit home-split-rent-error" : "home-split-rent-unit"}
+              className="min-h-11 w-full min-w-0 rounded-xl bg-white/5 py-2 pl-3 pr-9 text-base font-semibold tabular-nums text-white ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300 aria-invalid:ring-rose-300 aria-invalid:focus:ring-amber-300"
+            />
+            <span id="home-split-rent-unit" className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-neutral-200">zł</span>
+          </div>
         </div>
         <input
           type="range"
@@ -82,9 +88,9 @@ export default function HomeSplitCalculator() {
           aria-label="Miesięczny czynsz najmu – suwak"
           aria-valuetext={formatCurrency(sliderRent * 100)}
           onChange={(event) => setRent(formatAmount(event.currentTarget.valueAsNumber * 100))}
-          className="mt-2 block h-8 w-full min-w-0 cursor-pointer accent-amber-400 [color-scheme:dark]"
+          className="mt-1 block h-8 w-full min-w-0 cursor-pointer accent-amber-400 [color-scheme:dark]"
         />
-        <div className="flex justify-between gap-2 text-sm text-neutral-200" aria-hidden="true">
+        <div className="flex justify-between gap-2 text-xs text-neutral-200" aria-hidden="true">
           <span>{formatCurrency(minimumSliderRent * 100)}</span>
           <span>{formatCurrency(maximumSliderRent * 100)}</span>
         </div>
@@ -95,31 +101,42 @@ export default function HomeSplitCalculator() {
         )}
       </div>
 
-      <dl className="mt-4 rounded-xl bg-[#0A2530] p-4 ring-1 ring-white/10" aria-live="polite" aria-atomic="true">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <dt className="text-sm text-neutral-200/90">Całkowita prowizja</dt>
-          <dd className="ml-auto min-w-0 break-words text-right text-sm font-semibold tabular-nums">{formatCurrency(commission)}</dd>
-        </div>
-        <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-white/10 pt-4">
-          <dt className="text-sm font-semibold">Twoja miesięczna rata</dt>
-          <dd className="ml-auto min-w-0 break-words text-right">
-            <span className="block font-serif text-4xl leading-tight tabular-nums text-amber-300 [overflow-wrap:anywhere] sm:text-5xl">{formatCurrency(installment)}</span>
-            {installment !== null && <span className="mt-1 block text-sm text-neutral-200/90">× 12 miesięcy</span>}
-          </dd>
-        </div>
-        {hasRoundingAdjustment && (
-          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm text-neutral-200/90">
-            <dt>Ostatnia rata po zaokrągleniu</dt>
-            <dd className="ml-auto min-w-0 break-words text-right font-semibold tabular-nums">{formatCurrency(lastInstallment)}</dd>
-          </div>
-        )}
-      </dl>
+      <span aria-hidden="true" className="hidden text-xl text-neutral-200/75 lg:block">→</span>
 
-      <ul className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-sm font-semibold text-amber-200">
-        <li>12 rat</li>
-        <li>0 zł odsetek</li>
-        <li className="font-normal text-neutral-200/75">Cena brutto</li>
-      </ul>
+      <div className="min-w-0 border-t border-white/10 pt-3 lg:border-0 lg:pt-0">
+        <dl aria-live="polite" aria-atomic="true">
+          <div>
+            <dt className="sr-only">Twoja miesięczna rata</dt>
+            <dd className="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+              {installment !== null && (
+                <span className="text-lg text-amber-200">{hasRoundingAdjustment ? firstInstallmentCount : installmentCount} × </span>
+              )}
+              <span className="min-w-0 font-serif text-3xl leading-tight text-amber-300 [overflow-wrap:anywhere] sm:text-4xl">
+                {formatCurrency(installment)}
+              </span>
+            </dd>
+          </div>
+          {hasRoundingAdjustment && (
+            <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-neutral-200/90">
+              <dt>Ostatnia rata po zaokrągleniu</dt>
+              <dd className="min-w-0 font-semibold tabular-nums [overflow-wrap:anywhere]">{formatCurrency(lastInstallment)}</dd>
+            </div>
+          )}
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-neutral-200/90">
+            <dt>Całkowita prowizja</dt>
+            <dd className="min-w-0 font-semibold tabular-nums [overflow-wrap:anywhere]">{formatCurrency(commission)}</dd>
+          </div>
+        </dl>
+        <ul className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-neutral-200/90">
+          <li className="font-semibold text-amber-200">0 zł odsetek</li>
+          <li aria-hidden="true">·</li>
+          <li>Cena brutto</li>
+        </ul>
+      </div>
+
+      <div className="hidden lg:block">
+        <a href="#contact" className={homeStyles.primaryButton}>Zgłoś mieszkanie</a>
+      </div>
     </div>
   );
 }

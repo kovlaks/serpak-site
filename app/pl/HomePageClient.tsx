@@ -1,8 +1,10 @@
+import Image from "next/image";
 import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
 import { SiteFooterPl } from "../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../components/layout/SiteHeaderPl";
 import { FaqAccordion } from "./landlord/FaqAccordion";
+import HomeHeroSlogans from "./HomeHeroSlogans";
 import HomeInquiry from "./HomeInquiry";
 import { HomeMobileBar } from "./HomeMobileBar";
 import { HomeRentalZone } from "./HomeRentalZone";
@@ -111,39 +113,29 @@ export default function HomePageClient() {
       <main className={styles.main}>
         <PropertyLookup />
         <section id="najem-split" aria-labelledby="split-title" className={styles.hero}>
-          <img
-            src="/hero.webp"
-            alt="Panorama Warszawy"
-            fetchPriority="high"
-            width={1920}
-            height={1258}
-            className={styles.heroPhoto}
-          />
-
-          <Container>
-            <div className="grid items-start gap-y-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:grid-rows-[auto_auto_1fr] md:gap-x-8 lg:gap-x-14 xl:gap-x-20">
-              <div className="md:col-start-1 md:row-start-1">
-                <p className={styles.eyebrow}>NAJEM SPLIT</p>
-                <h1 id="split-title" className={styles.heroTitle}>
-                  <span className="block">Wynajmij mieszkanie.</span>{" "}
-                  <span className="block">Prowizję rozłóż na 12 rat.</span>
-                </h1>
-              </div>
-
-              <p className={`max-w-lg text-lg md:col-start-1 md:row-start-2 ${styles.sectionCopy}`}>
-                Kompleksowe pośrednictwo w wynajmie mieszkania. Płacisz w 12 ratach bez odsetek, a dokumenty i rozliczenia masz w Strefie Najmu.
-              </p>
-
-              <div className="min-w-0 md:col-start-2 md:row-span-3 md:row-start-1 md:self-center">
-                <HomeSplitCalculator />
-              </div>
-
-              <div className="flex flex-col items-center gap-3 min-[450px]:flex-row min-[450px]:flex-wrap min-[450px]:gap-x-5 md:col-start-1 md:row-start-3">
-                <a href="#contact" className={`${styles.primaryButton} ${styles.heroInquiryButton}`}>Zgłoś mieszkanie</a>
-                <Button href="/pl/najem-split" className="gap-2 text-center">Poznaj Najem Split <span aria-hidden="true">→</span></Button>
-              </div>
+          <div className={styles.heroLayout}>
+            <div className={styles.heroBackdrop}>
+              <Image
+                src="/Depositphotos_455695662_XL.jpg"
+                alt="Panorama Warszawy z Pałacem Kultury i Nauki"
+                fill
+                priority
+                sizes="100vw"
+                className={styles.heroPhoto}
+              />
             </div>
-          </Container>
+
+            <Container className={styles.heroContent}>
+              <HomeHeroSlogans />
+              <Button href="/pl/najem-split" className="mt-4 gap-2 text-center">
+                Poznaj Najem Split <span aria-hidden="true">→</span>
+              </Button>
+            </Container>
+
+            <Container className={styles.heroCalculator}>
+              <HomeSplitCalculator />
+            </Container>
+          </div>
 
           <div className={styles.benefits}>
             <Container>
