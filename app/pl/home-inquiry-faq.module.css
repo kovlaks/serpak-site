@@ -64,17 +64,17 @@
 .inquiry button[type="submit"] {
   min-height: 2.75rem;
   border-radius: 0.5rem;
-  background: var(--home-cta);
+  background: var(--home-accent);
   color: var(--home-background);
   box-shadow: none;
 }
 
 .inquiry button[type="submit"]:hover:not(:disabled) {
-  background: var(--home-accent);
+  background: var(--home-accent-hover);
 }
 
 .inquiry button[type="submit"]:active:not(:disabled) {
-  background: var(--home-cta-active);
+  background: var(--home-accent);
 }
 
 .inquiry button:focus-visible {
@@ -111,18 +111,15 @@
 }
 
 .messenger {
-  background: linear-gradient(to right, var(--messenger-background), var(--messenger-hover));
-  color: var(--home-deep);
+  color: #04171f;
 }
 
 .whatsapp {
-  --messenger-background: #25d366;
-  --messenger-hover: #1fb95a;
+  background: linear-gradient(to right, #25d366, #1fb95a, #199f4f);
 }
 
 .telegram {
-  --messenger-background: #229ed9;
-  --messenger-hover: #1c94cb;
+  background: linear-gradient(to right, #229ed9, #1c94cb, #178abf);
 }
 
 .call {
@@ -138,7 +135,7 @@
 }
 
 .callIcon {
-  background: var(--home-cta);
+  background: rgb(252 211 77 / 90%);
   color: var(--home-background);
 }
 

@@ -55,7 +55,7 @@ export default function HomeInquiry() {
               <PhoneIcon className="size-5" />
             </span>
             <span>
-              <span className="block text-xs uppercase tracking-widest">Zadzwoń</span>
+              <span className="block text-xs uppercase tracking-widest text-neutral-100/70">Zadzwoń</span>
               <span className="block">+48 453 053 969</span>
             </span>
           </a>

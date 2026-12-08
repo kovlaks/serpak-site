@@ -223,7 +223,7 @@ export default function HomePageClient() {
                       <span aria-hidden="true" className={styles.arrow}>→</span>
                     </div>
                     <p className={`mb-4 mt-2 text-sm ${styles.sectionCopy}`}>{description}</p>
-                    <p className="mt-auto text-sm font-semibold">{price}</p>
+                    <p className={`mt-auto text-sm font-semibold ${styles.servicePrice}`}>{price}</p>
                     {note && <p className={`mt-1 text-[13px] ${styles.sectionCopy}`}>{note}</p>}
                   </a>
                 </li>

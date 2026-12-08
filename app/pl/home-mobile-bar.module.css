@@ -17,16 +17,16 @@
 }
 
 .primary {
-  background: var(--home-cta);
+  background: var(--home-accent);
   color: var(--home-background);
 }
 
 .primary:hover {
-  background: var(--home-accent);
+  background: var(--home-accent-hover);
 }
 
 .primary:active {
-  background: var(--home-cta-active);
+  background: var(--home-accent);
 }
 
 .contact {

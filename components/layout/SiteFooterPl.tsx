@@ -64,7 +64,7 @@ export function SiteFooterPl({ homepage = false }: { homepage?: boolean }) {
           <div>NIP: 1133184502 • REGON: 543202915</div>
           <div>Adres korespondencyjny: ul. Nowy Świat 33/13, 00-029 Warszawa</div>
         </div>
-        <div className={homepage ? "mt-3 text-[13px]" : "mt-10 text-xs text-neutral-200/60"}>© {new Date().getFullYear()} SERPAKOWSKI Nieruchomości. Wszelkie prawa zastrzeżone.</div>
+        <div className={homepage ? `mt-3 text-[13px] ${styles.copyright}` : "mt-10 text-xs text-neutral-200/60"}>© {new Date().getFullYear()} SERPAKOWSKI Nieruchomości. Wszelkie prawa zastrzeżone.</div>
       </Container>
     </footer>
   );
