@@ -23,7 +23,7 @@ async function reservePort() {
   return port;
 }
 
-async function startNext(t, { catalog, reports, sanity = [], rental, notify = false }) {
+async function startNext(t, { catalog, reports, sanity = [], rental, notify = false, blockUpstream = false }) {
   const buildDirectory = join(root, ".next");
   assert.ok(existsSync(join(buildDirectory, "BUILD_ID")), "Run npm run build before the route tests.");
   const scratch = mkdtempSync(join(tmpdir(), "serpak-catalog-routes-"));
@@ -35,6 +35,7 @@ async function startNext(t, { catalog, reports, sanity = [], rental, notify = fa
   const rentalFile = join(scratch, "rental.json");
   const notificationFile = join(scratch, "notifications.json");
   const agencyQueriesFile = join(scratch, "agency-queries");
+  const upstreamRequestsFile = join(scratch, "upstream-requests");
   const redisFile = join(scratch, "redis-state");
   const sanityFile = join(scratch, "sanity-state.json");
   const sanityQueriesFile = join(scratch, "sanity-queries");
@@ -55,6 +56,7 @@ async function startNext(t, { catalog, reports, sanity = [], rental, notify = fa
   const setNotification = (mode) => writeFileSync(notificationFile, JSON.stringify({ mode, requests: [] }));
   const readNotifications = () => JSON.parse(readFileSync(notificationFile, "utf8")).requests;
   const agencyQueries = () => readFileSync(agencyQueriesFile, "utf8").split("\n").filter(Boolean);
+  const upstreamRequests = () => readFileSync(upstreamRequestsFile, "utf8").split("\n").filter(Boolean);
 
   setWorkbooks(catalog, reports);
   setRental(rental ?? null);
@@ -63,6 +65,7 @@ async function startNext(t, { catalog, reports, sanity = [], rental, notify = fa
   setSanity(sanity);
   writeFileSync(sanityQueriesFile, "");
   writeFileSync(agencyQueriesFile, "");
+  writeFileSync(upstreamRequestsFile, "");
 
   const port = await reservePort();
   const origin = `http://127.0.0.1:${port}`;
@@ -73,6 +76,7 @@ async function startNext(t, { catalog, reports, sanity = [], rental, notify = fa
     PROPERTY_CATALOG_TEST_RENTAL: rentalFile,
     PROPERTY_CATALOG_TEST_NOTIFICATIONS: notificationFile,
     PROPERTY_CATALOG_TEST_AGENCY_QUERIES: agencyQueriesFile,
+    PROPERTY_CATALOG_TEST_BLOCK_UPSTREAM: blockUpstream ? upstreamRequestsFile : "",
     NODE_ENV: "production",
     NEXT_TELEMETRY_DISABLED: "1",
     PROPERTY_CATALOG_TEST_SERVER: "1",
@@ -123,7 +127,7 @@ async function startNext(t, { catalog, reports, sanity = [], rental, notify = fa
       await request("/");
       return {
         origin, request, setWorkbooks, setRedis, setSanity, sanityQueries, expireDataCache,
-        setRental, readRental, setNotification, readNotifications, agencyQueries,
+        setRental, readRental, setNotification, readNotifications, agencyQueries, upstreamRequests,
       };
     } catch {
       await delay(100);

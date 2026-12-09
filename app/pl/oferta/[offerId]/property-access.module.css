@@ -104,8 +104,16 @@
 .pinLabel {
   display: block;
   margin-block-end: 0.25rem;
+}
+
+.pinLabel,
+.pinHint {
   color: #365f48;
   font-size: 0.8125rem;
+}
+
+.pinHint {
+  margin-block-start: 0.4rem;
 }
 
 .pinControls {

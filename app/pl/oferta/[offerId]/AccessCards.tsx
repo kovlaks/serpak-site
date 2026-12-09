@@ -8,7 +8,7 @@ type Role = "owner" | "tenant";
 
 export type AccessCardState =
   | { kind: "unavailable" }
-  | { kind: "signedOut"; signIn: SignInAction }
+  | { kind: "signedOut"; signIn: SignInAction; allowDemo?: boolean }
   | { kind: "signedIn"; signOut: () => Promise<void> };
 
 const roles = {
@@ -61,7 +61,7 @@ function AccessCard({ role, state, expanded, onToggle }: {
       </h2>
       {state.kind === "signedOut" && (
         <div id={entryId} className={styles.pinEntry} data-expanded={expanded}>
-          <OwnerPinForm role={role} signIn={state.signIn} />
+          <OwnerPinForm role={role} signIn={state.signIn} allowDemo={role === "owner" && state.allowDemo} />
         </div>
       )}
       {state.kind === "unavailable" && (

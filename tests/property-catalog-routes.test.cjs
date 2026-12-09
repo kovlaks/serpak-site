@@ -11,6 +11,7 @@ const { rentalWorkbook } = require("./rental-fixtures.cjs");
 
 const existingPath = `/pl/oferta/${existingOffer}`;
 const newPath = `/pl/oferta/${newOffer}`;
+const demoPath = "/pl/strefa-najmu/demo";
 const firstUpdate = "Fikcyjna prywatna aktualizacja pierwszej oferty.";
 const secondUpdate = "Fikcyjna prywatna aktualizacja drugiej oferty.";
 const catalogPhotoUrl = "https://lh3.googleusercontent.com/d/test-pilot-catalog-photo";
@@ -85,6 +86,9 @@ test("the built site serves active Sheets offers with property metadata and keep
   assert.match(existing.html, /Oferta <span>01U-1126<\/span>/);
   assert.match(existing.html, /<meta name="description" content="Oferta 01U-1126\./);
   assert.match(existing.html, /name="offer_number"[^>]*value="01U-1126"/);
+  assert.match(existing.html, /<label\b[^>]*for="owner-pin"[^>]*>Kod dostępu<\/label>/);
+  assert.match(existing.html, /<input\b[^>]*id="owner-pin"[^>]*placeholder="Kod PIN lub DEMO"/);
+  assert.match(existing.html, /Chcesz zobaczyć, jak działa panel właściciela\? Wpisz DEMO zamiast kodu PIN\./);
   assert.ok(existing.html.includes(`href="https://www.youtube.com/watch?v=${existingVideo}"`));
   assert.match(existing.html, /Odtwórz spacer wideo/);
   const pilotPlan = floorPlanSection(existing.html);
@@ -93,11 +97,17 @@ test("the built site serves active Sheets offers with property metadata and keep
   assert.match(pilotPlan, /alt="Rzut oferty testowej"/);
   assert.doesNotMatch(pilotPlan, /w przygotowaniu/);
   assert.match(added.html, /<title>ul\. Przykładowa 22, Gdańsk \| SERPAKOWSKI<\/title>/);
+  assert.match(added.html, /<label\b[^>]*for="owner-pin"[^>]*>Kod PIN \(6 cyfr\)<\/label>/);
+  assert.doesNotMatch(added.html, /Kod PIN lub DEMO|Wpisz DEMO zamiast kodu PIN/);
   assert.match(added.html, /<link rel="canonical" href="https:\/\/[^"]+\/pl\/oferta\/02U-1226"\s*\/>/);
   assert.match(added.html, /Zdjęcia w przygotowaniu/);
   assert.match(added.html, /Rzut w przygotowaniu/);
   assert.match(added.html, /Spacer wideo w przygotowaniu/);
   assert.doesNotMatch(added.html, /href="#spacer-wideo"/);
+
+  const incorrectPin = await signIn(server, existingPath, existing.html, secondPin);
+  assert.equal(incorrectPin.headers.get("set-cookie"), null);
+  assert.match(await incorrectPin.text(), /Nieprawidłowy kod PIN\. Spróbuj ponownie\./);
 
   for (const id of ["02u-1226", "02U%2F1226", "03U-1226", "04U-1226", "05U-1226", "99U-1226"]) {
     const invalid = await page(server, `/pl/oferta/${id}`);
@@ -140,6 +150,10 @@ test("the built site serves active Sheets offers with property metadata and keep
 
   const newLogin = await signIn(server, newPath, added.html, secondPin);
   const newSession = newLogin.headers.get("set-cookie").split(";")[0];
+  const demo = await page(server, `${demoPath}?offerId=${newOffer}`, newSession);
+  assert.equal(demo.response.status, 200);
+  assert.equal(demo.response.headers.get("set-cookie"), null);
+  assert.doesNotMatch(demo.html, /fictional-(existing|new)-folder|Fikcyjna prywatna aktualizacja|ul\. Przykładowa 22/);
   server.setWorkbooks(catalog, null);
   const failedReport = await page(server, newPath, newSession);
   assert.match(failedReport.html, /Dane raportu są obecnie niedostępne/);
@@ -230,8 +244,9 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
   const [lookup] = lookups;
   assert.match(lookup, /<h2\b[^>]*>Masz numer oferty\?<\/h2>/);
   assert.match(lookup, /<button\b[^>]*aria-label="Gdzie znajdę numer oferty\?"[^>]*aria-expanded="false"/);
-  assert.match(lookup, /<p\b[^>]*id="property-lookup-help"[^>]*\bhidden=""[^>]*>Numer oferty znajdziesz w naszych ogłoszeniach na OLX lub innych portalach\. Wpisz go tutaj, aby zobaczyć szczegóły oferty, zdjęcia i dostępne materiały\.<br\s*\/>Wpisz DEMO, aby przetestować przykładową Strefę Najmu\.<\/p>/);
-  assert.match(lookup, /<input\b[^>]*\bplaceholder="Np\. 01U-1126 lub DEMO"/);
+  assert.match(lookup, /<p\b[^>]*id="property-lookup-help"[^>]*\bhidden=""[^>]*>Numer oferty znajdziesz w naszych ogłoszeniach na OLX lub innych portalach\. Wpisz go tutaj, aby zobaczyć szczegóły oferty, zdjęcia i dostępne materiały\.<\/p>/);
+  assert.match(lookup, /<input\b[^>]*\bplaceholder="Np\. 01U-1126"/);
+  assert.doesNotMatch(lookup, /DEMO/);
   assert.match(lookup, /<input\b[^>]*\bname="offerNumber"/);
   assert.match(lookup, /<button\b[^>]*>Sprawdź<\/button>/);
   const hero = polishHome.html.match(/<section\b[^>]*id="homepage-hero"[^]*?<\/section>/)?.[0];
@@ -239,6 +254,10 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
   assert.match(hero, /id="najem-split"[^>]*aria-labelledby="home-split-calculator-title"/);
   assert.ok(polishHome.html.includes(`</header><main>${hero}${lookup}`));
   assert.match(polishHome.html, /<footer\b[^>]*>[^]*?href="#numer-oferty"/);
+  assert.match(polishHome.html, /Przetestuj panel właściciela/);
+  assert.match(polishHome.html, /<details\b[^>]*id="owner-demo-widget-settlements"[^>]*\bopen=""/);
+  assert.ok(!polishHome.html.includes(`href="${demoPath}"`));
+  assert.doesNotMatch(polishHome.html, /Otwórz pełną wersję demo/);
 
   for (const language of ["en", "ru"]) {
     const home = await page(server, `/${language}`);
@@ -249,6 +268,40 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
     const offer = await page(server, `/${language}/oferta/${existingOffer}`);
     assert.equal(offer.response.status, 404);
   }
+});
+
+test("the public owner demo serves the fixed fictional snapshot without upstream services", async (t) => {
+  const server = await startNext(t, { blockUpstream: true });
+  const demo = await page(server, `${demoPath}?offerId=${existingOffer}`);
+  assert.equal(demo.response.status, 200);
+  assert.equal(demo.response.headers.get("set-cookie"), null);
+  assert.match(demo.html, /href="\/pl\/oferta\/01U-1126#strefa-wlasciciela">Zakończ demo<\/a>/);
+
+  const content = demo.html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0].replaceAll("<!-- -->", "");
+  assert.ok(content);
+  assert.match(content, /<h1\b[^>]*>Strefa właściciela - DEMO<\/h1>/);
+  assert.match(content, /To jest wersja demonstracyjna\. Wszystkie dane są przykładowe\./);
+  assert.match(content, /Mieszkanie demonstracyjne/);
+  assert.match(content, /Najemcy znalezieni w 7 dni/);
+  for (const section of ["Rozliczenia z agencją", "Dokumenty", "Informacje o najmie", "Raport właściciela", "Statystyki", "Prezentacje", "Aktualizacje", "Zdjęcia dla właściciela"]) {
+    assert.ok(content.includes(`data-portal-title="true">${section}</span>`), section);
+  }
+  const progress = content.match(/<ol\b[^>]*aria-label="Postęp spłaty rat"[^>]*>[\s\S]*?<\/ol>/)?.[0];
+  assert.ok(progress);
+  assert.deepEqual([...progress.matchAll(/data-state="([^"]+)"/g)].map(([, state]) => state), ["paid", "paid", ...Array(10).fill("pending")]);
+  assert.match(content, /Wyświetlenia ogłoszeń<\/dt><dd>480<span[^>]*>Przykładowe źródło: OLX<\/span><\/dd>/);
+  assert.match(content, /Zapytania<\/dt><dd>18<\/dd>/);
+  assert.match(content, /Umówione prezentacje<\/dt><dd>6<\/dd>/);
+  assert.match(content, /Odbyte prezentacje<\/dt><dd>5<\/dd>/);
+  const viewings = content.match(/<details id="owner-demo-viewings"[^>]*>[\s\S]*?<\/details>/)?.[0];
+  assert.ok(viewings);
+  assert.equal([...viewings.matchAll(/>Odbyta<\/span>/g)].length, 5);
+  assert.equal([...viewings.matchAll(/>Odwołana<\/span>/g)].length, 1);
+  const updateTimes = [...content.matchAll(/<time datetime="(2026-\d{2}-\d{2}T\d{2}:\d{2})"/gi)].map(([, timestamp]) => timestamp);
+  assert.equal(updateTimes.length, 16);
+  assert.deepEqual(updateTimes, [...updateTimes].sort().reverse());
+  assert.doesNotMatch(content, /01U-1126|Pieskowa Skała|drive\.google\.com|cdn\.sanity\.io/);
+  assert.deepEqual(server.upstreamRequests(), []);
 });
 
 test("catalog outages hide property pages and preserve the Polish homepage video lookup", async (t) => {
