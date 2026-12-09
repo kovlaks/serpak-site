@@ -40,15 +40,17 @@ export default function HomeHero() {
   }, []);
 
   return (
-    <section id="homepage-hero" className="relative isolate pb-6 pt-[clamp(34rem,67svh,38rem)] sm:pb-8 lg:pt-[clamp(26rem,54svh,38rem)]">
-      <div className="absolute inset-0 -z-10">
-        <img
-          src="/Depositphotos_455695662_XL.jpg"
-          alt="Panorama Warszawy"
-          className="h-full w-full object-cover object-center lg:object-[center_32%]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0C2D3A]/25 to-[#0C2D3A]" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0C2D3A]/90 via-[#0C2D3A]/50 to-transparent" />
+    <section id="homepage-hero" className={`${styles.hero} relative isolate pb-6 pt-[clamp(34rem,67svh,38rem)] sm:pb-8 lg:pt-[clamp(26rem,54svh,38rem)]`}>
+      <div className="absolute inset-0 -z-10 max-sm:overflow-hidden">
+        <div className={`${styles.heroBackdrop} absolute inset-0`}>
+          <img
+            src="/Depositphotos_455695662_XL.jpg"
+            alt="Panorama Warszawy"
+            className="h-full w-full object-cover object-center lg:object-[center_32%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0C2D3A]/25 to-[#0C2D3A]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0C2D3A]/90 via-[#0C2D3A]/50 to-transparent" />
+        </div>
       </div>
 
       <Container>
@@ -57,7 +59,7 @@ export default function HomeHero() {
             UNIKALNE WARUNKI DLA WŁAŚCICIELI
           </p>
           <div className="mt-3 grid">
-            <h1 className={headlineClass}>
+            <h1 className={`${headlineClass} max-sm:self-center`}>
               <strong
                 className={`${sloganClass} text-amber-300 transition-opacity duration-500 ${
                   isFading ? "opacity-0" : "opacity-100"
@@ -78,12 +80,12 @@ export default function HomeHero() {
             ))}
           </div>
 
-          <a href="/pl/najem-split" className={`mt-5 ${styles.textLink} ${focusClass}`}>
+          <a href="/pl/najem-split" className={`mt-5 max-sm:mt-3 ${styles.textLink} ${focusClass}`}>
             Poznaj Najem Split <span aria-hidden="true">→</span>
           </a>
         </div>
 
-        <div className="mt-8 lg:mt-14">
+        <div className="mt-8 max-sm:mt-7 lg:mt-14">
           <HomeSplitCalculator />
         </div>
       </Container>
