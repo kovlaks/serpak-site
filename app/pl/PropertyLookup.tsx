@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { buttonStyle } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
+import { ownerDemoPath } from "./owner-demo/path";
 import { lookupProperty } from "./property-lookup-action";
 import styles from "./home.module.css";
 
@@ -49,7 +50,13 @@ export default function PropertyLookup() {
     event.preventDefault();
     if (isPending) return;
 
-    if (!offerNumber.trim()) {
+    const trimmedOfferNumber = offerNumber.trim();
+    if (trimmedOfferNumber.toUpperCase() === "DEMO") {
+      window.location.assign(ownerDemoPath);
+      return;
+    }
+
+    if (!trimmedOfferNumber) {
       setError(invalidOffer);
       inputRef.current?.focus();
       return;
@@ -100,6 +107,7 @@ export default function PropertyLookup() {
               className={`absolute left-0 top-full z-20 mt-1 w-80 max-w-full bg-[#123746] p-3.5 text-sm leading-relaxed text-neutral-100 sm:max-w-none ${styles.panel}`}
             >
               Numer oferty znajdziesz w naszych ogłoszeniach na OLX lub innych portalach. Wpisz go tutaj, aby zobaczyć szczegóły oferty, zdjęcia i dostępne materiały.
+              <br />Wpisz DEMO, aby przetestować przykładową Strefę Najmu.
             </p>
           </div>
         </div>
@@ -115,7 +123,7 @@ export default function PropertyLookup() {
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
-              placeholder="Np. 01U-1126"
+              placeholder="Np. 01U-1126 lub DEMO"
               value={offerNumber}
               disabled={!isReady}
               readOnly={isPending}

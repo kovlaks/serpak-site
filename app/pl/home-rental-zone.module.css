@@ -1,0 +1,71 @@
+.widget {
+  --paper: #f7f5ef;
+  --ink: #0c2d3a;
+  --muted: #506168;
+  --line: #dedfd6;
+  --accent: #e8ba59;
+
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 0.75rem;
+  min-width: 0;
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.widgetTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.demoBadge {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.demoNote {
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.widgetSections {
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .widget {
+    height: 45.5rem;
+    padding-block: 1rem;
+  }
+
+  .widgetSections {
+    overflow: auto;
+    scrollbar-gutter: stable;
+    margin: -0.25rem;
+    padding: 0.25rem;
+  }
+
+  .widgetSections [data-portal-section] > summary > :first-child {
+    min-height: 2.75rem;
+  }
+
+  .widgetSections [data-portal-section] > summary + div {
+    gap: 0.6rem;
+    padding-block: 0.7rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .widget {
+    height: 44.5rem;
+  }
+}

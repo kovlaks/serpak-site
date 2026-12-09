@@ -1,19 +1,15 @@
 import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
+import { DemoOwnerSections, DemoRentalStatus } from "./owner-demo/DemoOwnerContent";
+import { ownerDemoPath } from "./owner-demo/path";
 import homeStyles from "./home.module.css";
+import demoStyles from "./home-rental-zone.module.css";
 
 const features = [
   "Aktualizacje dotyczące przebiegu najmu",
   "Raty i płatności najemcy w jednym miejscu",
   "Dokumenty zawsze pod ręką",
   "Zgłaszanie zapotrzebowania na dodatkowe usługi bezpośrednio z panelu.",
-];
-
-const exampleEvents = [
-  "Dziś: 2 pokazy",
-  "Zdjęcia gotowe",
-  "Znaleziono najemcę",
-  "Przekazanie mieszkania: 12.01",
 ];
 
 export function HomeRentalZone() {
@@ -23,7 +19,7 @@ export function HomeRentalZone() {
       aria-labelledby="strefa-najmu-title"
       className={`scroll-mt-24 ${homeStyles.section} ${homeStyles.ownerSection}`}
     >
-      <Container className="grid items-center gap-7 md:grid-cols-2 md:gap-9 lg:gap-16">
+      <Container className="grid items-center gap-7 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-9 lg:gap-16">
         <div className="min-w-0">
           <p className={homeStyles.eyebrow}>STREFA NAJMU</p>
           <h2 id="strefa-najmu-title" className={`mt-3 max-w-lg ${homeStyles.sectionHeading}`}>
@@ -51,23 +47,34 @@ export function HomeRentalZone() {
           </Button>
         </div>
 
-        <figure
-          id="podglad-strefy-najmu"
-          className={`w-full min-w-0 max-w-xl scroll-mt-20 justify-self-center bg-[#123746] p-5 sm:p-7 md:justify-self-end ${homeStyles.panel}`}
-        >
-          <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-white/10 pb-4">
-            <span className="font-serif text-2xl text-white sm:text-3xl">Strefa Najmu</span>
-            <span className="text-sm text-neutral-200/75">Przykładowe dane</span>
-          </figcaption>
-          <ol role="list" className="grid gap-3 text-sm font-semibold text-white">
-            {exampleEvents.map((event) => (
-              <li key={event} className="flex min-h-11 items-center gap-3 rounded-xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
-                <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-amber-300" />
-                {event}
-              </li>
-            ))}
-          </ol>
-        </figure>
+        <div id="podglad-strefy-najmu" className="w-full min-w-0 scroll-mt-20">
+          <h3 className="flex items-center gap-2 font-serif text-2xl text-white">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"
+              strokeLinejoin="round" aria-hidden="true" className="size-5 shrink-0 text-amber-300">
+              <path d="M5 3v15l4-4 3 6 3-1.5-3-6h6L5 3Z" />
+            </svg>
+            Przetestuj panel właściciela
+          </h3>
+          <p className={`mb-4 mt-1 text-sm ${homeStyles.sectionCopy}`}>
+            Kliknij wybraną sekcję i sprawdź, jak działa Strefa Najmu.
+          </p>
+          <div className={`${demoStyles.widget} ${homeStyles.panel}`}>
+            <header>
+              <div className={demoStyles.widgetTitle}>
+                <p className="font-serif text-xl sm:text-2xl">Strefa właściciela</p>
+                <span className={demoStyles.demoBadge}>DEMO</span>
+              </div>
+              <p className={demoStyles.demoNote}>Wersja demonstracyjna · Przykładowe dane</p>
+            </header>
+            <DemoRentalStatus />
+            <div className={demoStyles.widgetSections}>
+              <DemoOwnerSections compact />
+            </div>
+          </div>
+          <Button href={ownerDemoPath} className="mt-4 min-h-11 gap-2 text-center">
+            Otwórz pełną wersję demo <span aria-hidden="true">→</span>
+          </Button>
+        </div>
       </Container>
     </section>
   );
