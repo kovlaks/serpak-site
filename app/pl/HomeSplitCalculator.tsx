@@ -9,6 +9,7 @@ const minimumSliderRent = 1_000;
 const maximumSliderRent = 15_000;
 const defaultRent = 4_800;
 const sliderStep = 100;
+const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300";
 
 function parseRentGrosze(value: string) {
   const parts = value.trim().match(/^(\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)?(?:[.,](\d{1,2}))?$/);
@@ -49,7 +50,8 @@ export default function HomeSplitCalculator() {
 
   return (
     <div
-      className={`grid min-w-0 items-center gap-4 bg-[#123746] p-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1.1fr)_auto] lg:gap-6 ${homeStyles.panel}`}
+      id="najem-split"
+      className={`grid min-w-0 scroll-mt-20 items-center gap-4 bg-[#123746] p-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_auto] lg:gap-8 ${homeStyles.panel}`}
       role="group"
       aria-labelledby="home-split-calculator-title"
     >
@@ -88,7 +90,7 @@ export default function HomeSplitCalculator() {
           aria-label="Miesięczny czynsz najmu – suwak"
           aria-valuetext={formatCurrency(sliderRent * 100)}
           onChange={(event) => setRent(formatAmount(event.currentTarget.valueAsNumber * 100))}
-          className="mt-1 block h-8 w-full min-w-0 cursor-pointer accent-amber-400 [color-scheme:dark]"
+          className={`mt-1 block h-8 w-full min-w-0 cursor-pointer accent-amber-400 [color-scheme:dark] ${focusClass}`}
         />
         <div className="flex justify-between gap-2 text-xs text-neutral-200" aria-hidden="true">
           <span>{formatCurrency(minimumSliderRent * 100)}</span>
@@ -101,9 +103,7 @@ export default function HomeSplitCalculator() {
         )}
       </div>
 
-      <span aria-hidden="true" className="hidden text-xl text-neutral-200/75 lg:block">→</span>
-
-      <div className="min-w-0 border-t border-white/10 pt-3 lg:border-0 lg:pt-0">
+      <div className="min-w-0 border-t border-white/10 pt-3 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
         <dl aria-live="polite" aria-atomic="true">
           <div>
             <dt className="sr-only">Twoja miesięczna rata</dt>
@@ -134,8 +134,8 @@ export default function HomeSplitCalculator() {
         </ul>
       </div>
 
-      <div className="hidden lg:block">
-        <a href="#contact" className={homeStyles.primaryButton}>Zgłoś mieszkanie</a>
+      <div>
+        <a href="#contact" className={`${homeStyles.primaryButton} motion-reduce:transition-none ${focusClass}`}>Zgłoś mieszkanie</a>
       </div>
     </div>
   );
