@@ -40,7 +40,7 @@ export default function HomeHero() {
   }, []);
 
   return (
-    <section id="homepage-hero" className="relative isolate pb-6 pt-28 sm:pb-8 lg:pt-32">
+    <section id="homepage-hero" className="relative isolate pb-6 pt-[clamp(34rem,67svh,38rem)] sm:pb-8 lg:pt-[clamp(26rem,54svh,38rem)]">
       <div className="absolute inset-0 -z-10">
         <img
           src="/Depositphotos_455695662_XL.jpg"
@@ -53,7 +53,7 @@ export default function HomeHero() {
 
       <Container>
         <div className="max-w-xl lg:w-[54%] xl:max-w-[38rem]">
-          <p className="text-sm font-semibold tracking-[0.14em] text-amber-300">
+          <p className="text-sm font-semibold tracking-[0.14em] text-white">
             UNIKALNE WARUNKI DLA WŁAŚCICIELI
           </p>
           <div className="mt-3 grid">
@@ -78,14 +78,9 @@ export default function HomeHero() {
             ))}
           </div>
 
-          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <a href="#contact" className={`${styles.primaryButton} gap-2 motion-reduce:transition-none ${focusClass}`}>
-              Zgłoś mieszkanie <span aria-hidden="true">→</span>
-            </a>
-            <a href="/pl/najem-split" className={`${styles.textLink} ${focusClass}`}>
-              Poznaj Najem Split <span aria-hidden="true">→</span>
-            </a>
-          </div>
+          <a href="/pl/najem-split" className={`mt-5 ${styles.textLink} ${focusClass}`}>
+            Poznaj Najem Split <span aria-hidden="true">→</span>
+          </a>
         </div>
 
         <div className="mt-8 lg:mt-14">
