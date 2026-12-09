@@ -234,7 +234,10 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
   assert.match(lookup, /<input\b[^>]*\bplaceholder="Np\. 01U-1126"/);
   assert.match(lookup, /<input\b[^>]*\bname="offerNumber"/);
   assert.match(lookup, /<button\b[^>]*>Sprawdź<\/button>/);
-  assert.match(polishHome.html, /<\/header><main\b[^>]*><section\b[^>]*id="homepage-hero"[^]*?<\/section><section\b[^>]*id="numer-oferty"[^]*?<\/section><section\b[^>]*id="najem-split"/);
+  const hero = polishHome.html.match(/<section\b[^>]*id="homepage-hero"[^]*?<\/section>/)?.[0];
+  assert.ok(hero);
+  assert.match(hero, /id="najem-split"[^>]*aria-labelledby="home-split-calculator-title"/);
+  assert.ok(polishHome.html.includes(`</header><main>${hero}${lookup}`));
   assert.match(polishHome.html, /<footer\b[^>]*>[^]*?href="#numer-oferty"/);
 
   for (const language of ["en", "ru"]) {

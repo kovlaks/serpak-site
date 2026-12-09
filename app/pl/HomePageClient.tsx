@@ -1,4 +1,3 @@
-import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
 import { SiteFooterPl } from "../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../components/layout/SiteHeaderPl";
@@ -6,7 +5,6 @@ import { FaqAccordion } from "./landlord/FaqAccordion";
 import HomeHero from "./HomeHero";
 import HomeInquiry from "./HomeInquiry";
 import { HomeRentalZone } from "./HomeRentalZone";
-import HomeSplitCalculator from "./HomeSplitCalculator";
 import PropertyLookup from "./PropertyLookup";
 import detailStyles from "./home-inquiry-faq.module.css";
 import styles from "./home.module.css";
@@ -112,23 +110,7 @@ export default function HomePageClient() {
         <HomeHero />
         <PropertyLookup />
 
-        <section id="najem-split" aria-labelledby="split-title" className={sectionClass}>
-          <Container>
-            <p className="text-sm font-semibold tracking-[0.14em] text-amber-300">NAJEM SPLIT</p>
-            <h2 id="split-title" className={`mt-3 max-w-3xl ${headingClass}`}>
-              Wynajmij mieszkanie. Prowizję rozłóż na 12 rat.
-            </h2>
-            <p className={`mt-4 max-w-2xl ${styles.sectionCopy}`}>
-              Kompleksowe pośrednictwo w wynajmie mieszkania. Płacisz w 12 ratach bez odsetek, a dokumenty i rozliczenia masz w Strefie Najmu.
-            </p>
-            <Button href="/pl/najem-split" className="mt-4 gap-2 text-center">
-              Poznaj Najem Split <span aria-hidden="true">→</span>
-            </Button>
-            <div className="mt-6">
-              <HomeSplitCalculator />
-            </div>
-          </Container>
-
+        <div className={styles.section}>
           <div className={styles.benefits}>
             <Container>
               <ul className="grid py-1 sm:grid-cols-3 sm:gap-x-4 sm:py-3">
@@ -143,7 +125,7 @@ export default function HomePageClient() {
               </ul>
             </Container>
           </div>
-        </section>
+        </div>
 
         <section id="services" aria-labelledby="co-nas-wyroznia" className={ownerSectionClass}>
           <Container>
