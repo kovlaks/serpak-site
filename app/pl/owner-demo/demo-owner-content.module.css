@@ -1,0 +1,67 @@
+.rentalStatus {
+  min-width: 0;
+  padding: clamp(0.75rem, 1.5vw, 1rem);
+  color: #236641;
+  background: #edf6ee;
+  border: 1px solid #b7d8c0;
+  border-radius: 0.875rem;
+}
+
+.sections .progress {
+  --marker-size: clamp(0.75rem, 3.8vw, 1.25rem);
+}
+
+.settlement {
+  display: grid;
+  min-width: 0;
+  gap: 0.55rem;
+}
+
+.settlementHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.65rem;
+}
+
+.commissionTitle {
+  font-weight: 680;
+}
+
+.documents {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.documents li {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  background: #f6f2eb;
+  border-radius: 0.45rem;
+}
+
+.documents svg {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: #234a56;
+}
+
+.gallery {
+  display: grid;
+  min-width: 0;
+  gap: 0.65rem;
+}
+
+.gallery button:focus-visible {
+  outline: 2px solid #234a56;
+  outline-offset: 2px;
+}
+
+.gallery button:empty:focus-visible {
+  outline-color: #fffdfa;
+  outline-offset: -4px;
+}

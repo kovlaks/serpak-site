@@ -17,18 +17,22 @@ const icons = {
   updates: "M4 4h16v13H9l-5 4z M8 8h8 M8 12h6",
 };
 
-export default function PortalSection({ id, title, icon, summary, nested, highlighted, children }: {
+export default function PortalSection({ id, title, icon, summary, nested, highlighted, name, open, headingLevel, children }: {
   id: string;
   title: string;
   icon: keyof typeof icons;
   summary?: ReactNode;
   nested?: boolean;
   highlighted?: boolean;
+  name?: string;
+  open?: boolean;
+  headingLevel?: 2 | 3 | 4 | 5;
   children: ReactNode;
 }) {
-  const Heading = nested ? "h4" : "h3";
+  const Heading = `h${headingLevel ?? (nested ? 4 : 3)}` as const;
   return (
-    <details id={id} className={styles.section} data-portal-section data-highlighted={highlighted || undefined}>
+    <details id={id} className={styles.section} data-portal-section data-highlighted={highlighted || undefined}
+      name={name} open={open}>
       <summary className={styles.sectionToggle}>
         <Heading className={styles.sectionHeading}>
           <svg className={styles.sectionIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
