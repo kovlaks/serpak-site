@@ -32,6 +32,45 @@
   @apply inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white underline decoration-amber-200/50 underline-offset-4 hover:text-amber-200;
 }
 
+@media not all and (min-width: 640px) {
+  .hero {
+    /* Allow for the wrapping label, reserved headline and link above the calculator. */
+    --hero-copy-space: 12rem;
+    --hero-top: max(5rem, 100dvh - var(--hero-copy-space));
+    padding-top: var(--hero-top);
+  }
+
+  .heroBackdrop {
+    /* Keep the original cover scale as the padding and gaps change. */
+    height: calc(100% - var(--hero-top) + clamp(34rem, 67svh, 38rem) + 0.75rem);
+    transform: translateY(-1.5rem);
+  }
+}
+
+@media not all and (min-width: 365px) {
+  .hero {
+    --hero-copy-space: 13.25rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .hero {
+    --hero-copy-space: 13rem;
+  }
+}
+
+@media not all and (min-width: 310px) {
+  .hero {
+    --hero-copy-space: 15.375rem;
+  }
+}
+
+@media (min-width: 533px) and (max-width: 639.98px) {
+  .hero {
+    --hero-copy-space: 9.5rem;
+  }
+}
+
 .benefits {
   @apply mt-6;
 }
