@@ -20,7 +20,7 @@ export default async function PropertyClientAccess({ offerId, status }: { offerI
   const owner: AccessCardState = report.kind !== "unauthenticated"
     ? { kind: "signedIn", signOut: signOutOwner.bind(null, offerId) }
     : getOwnerAccessConfig(offerId)
-      ? { kind: "signedOut", signIn: signInOwner.bind(null, offerId) }
+      ? { kind: "signedOut", signIn: signInOwner.bind(null, offerId), allowDemo: offerId === "01U-1126" }
       : { kind: "unavailable" };
   const tenant: Exclude<AccessCardState, { kind: "unavailable" }> | null = tenantRental.kind === "ready"
     ? { kind: "signedIn", signOut: signOutTenant.bind(null, offerId) }

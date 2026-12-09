@@ -1,7 +1,6 @@
 import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
 import { DemoOwnerSections, DemoRentalStatus } from "./owner-demo/DemoOwnerContent";
-import { ownerDemoPath } from "./owner-demo/path";
 import homeStyles from "./home.module.css";
 import demoStyles from "./home-rental-zone.module.css";
 
@@ -71,9 +70,6 @@ export function HomeRentalZone() {
               <DemoOwnerSections compact />
             </div>
           </div>
-          <Button href={ownerDemoPath} className="mt-4 min-h-11 gap-2 text-center">
-            Otwórz pełną wersję demo <span aria-hidden="true">→</span>
-          </Button>
         </div>
       </Container>
     </section>

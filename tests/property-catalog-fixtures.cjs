@@ -145,11 +145,16 @@ function sanityFetch(url, options, { documents, queriesFile }) {
 
 // The route test starts Next with this module preloaded and substitutes only upstream requests.
 if (process.env.PROPERTY_CATALOG_TEST_SERVER === "1") {
-  const { readFileSync } = require("node:fs");
+  const { appendFileSync, readFileSync } = require("node:fs");
   const { rentalFetch, rentalRedis } = require("./rental-fixtures.cjs");
   const fetch = globalThis.fetch;
   globalThis.fetch = async (input, options) => {
     const url = new URL(input instanceof Request ? input.url : input);
+    const upstreamRequestsFile = process.env.PROPERTY_CATALOG_TEST_BLOCK_UPSTREAM;
+    if (upstreamRequestsFile && url.hostname !== "127.0.0.1") {
+      appendFileSync(upstreamRequestsFile, `${url.origin}\n`);
+      throw new Error("This test blocks upstream requests");
+    }
     if (url.origin === redisUrl) {
       if (readFileSync(process.env.PROPERTY_CATALOG_TEST_REDIS_STATE, "utf8") === "offline") {
         return new Response("Mock Redis error", { status: 503 });
