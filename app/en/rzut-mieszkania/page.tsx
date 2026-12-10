@@ -4,7 +4,7 @@ import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
 import { SiteHeaderEn } from "../../../components/layout/SiteHeaderEn";
 import { FaqAccordion } from "../../pl/landlord/FaqAccordion";
 
-const title = "2D Floor Plans for Property Listings | SERPAKOWSKI";
+const title = "2D Floor Plan for Property Listings | SERPAKOWSKI";
 const description =
   "Professional 2D floor plans for residential property sales and rental listings in Poland. Clear layouts for owners, agents and real estate agencies. Individual quotes available.";
 const canonical = "https://www.serpakowski.pl/en/rzut-mieszkania";
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     languages: {
       pl: "https://www.serpakowski.pl/pl/rzut-mieszkania",
       en: "https://www.serpakowski.pl/en/rzut-mieszkania",
+      ru: "https://www.serpakowski.pl/ru/rzut-mieszkania",
     },
   },
   robots: { index: true, follow: true },
@@ -290,7 +291,7 @@ export default function FloorPlanPage() {
                   </li>
                 ))}
               </ul>
-              <a href="#contact" className={primaryCtaClass}>Request a Floor Plan</a>
+              <a href="#contact" className={primaryCtaClass}>Request a 2D Floor Plan</a>
             </div>
             <ExampleFloorPlan />
           </section>
@@ -299,7 +300,7 @@ export default function FloorPlanPage() {
             <h2 className={headingClass}>Photos Show the Interior. A Floor Plan Shows the Layout.</h2>
             <div className={`max-w-3xl space-y-3 ${bodyClass}`}>
               <p>Photos show what the apartment looks like. A floor plan makes it easier to see how the rooms connect.</p>
-              <p>A 2D floor plan adds context to the listing by showing how the space is organized and how it can be used.</p>
+              <p>A 2D floor plan adds context to the listing by showing how the space is organised and how it can be used.</p>
             </div>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {benefits.map(({ title, description }) => (
@@ -377,8 +378,8 @@ export default function FloorPlanPage() {
               <h3 className="font-serif text-2xl text-white">Do You Need Full Brokerage Support to Rent Out Your Apartment?</h3>
               <p className={`mt-2 ${bodyClass}`}>Explore the two ways to pay for our brokerage services.</p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <a href="/en/najem-solo" className={secondaryCtaClass}>Explore Najem Solo</a>
-                <a href="/en/najem-split" className={secondaryCtaClass}>Explore Najem Split</a>
+                <a href="/en/najem-solo" className={secondaryCtaClass}>Explore the Solo Plan</a>
+                <a href="/en/najem-split" className={secondaryCtaClass}>Explore the Split Plan</a>
               </div>
             </div>
           </section>
@@ -386,9 +387,9 @@ export default function FloorPlanPage() {
           <section className={panelClass}>
             <h2 className="font-serif text-2xl text-white">Want to Show More Than the Floor Plan?</h2>
             <p className={`mt-2 max-w-3xl ${bodyClass}`}>
-              Explore our Virtual 3D Tour service and let prospective tenants or buyers experience the property remotely.
+              Explore our 3D Virtual Tour service and let prospective tenants or buyers experience the property remotely.
             </p>
-            <a href="/en/spacer-3d" className={`mt-5 ${secondaryCtaClass}`}>Explore Virtual 3D Tour</a>
+            <a href="/en/spacer-3d" className={`mt-5 ${secondaryCtaClass}`}>Explore the 3D Virtual Tour</a>
           </section>
 
           <section className={panelClass}>

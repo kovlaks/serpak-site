@@ -4,9 +4,9 @@ import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
 import { SiteHeaderEn } from "../../../components/layout/SiteHeaderEn";
 import { FaqAccordion } from "../../pl/landlord/FaqAccordion";
 
-const title = "Virtual 3D Property Tours in Warsaw from PLN 500 | SERPAKOWSKI";
+const title = "3D Virtual Tour in Warsaw - From 500 zł | SERPAKOWSKI";
 const description =
-  "Interactive virtual 3D tours for apartments and houses in Warsaw, for sale and rental listings. Prices start from PLN 500, VAT included. Individual quotes available.";
+  "Interactive 3D virtual tours of apartments and houses in Warsaw for sale and rental listings. Prices start at 500 zł including VAT. Individual quotes available.";
 const canonical = "https://www.serpakowski.pl/en/spacer-3d";
 
 export const metadata: Metadata = {
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     languages: {
       pl: "https://www.serpakowski.pl/pl/spacer-3d",
       en: "https://www.serpakowski.pl/en/spacer-3d",
+      ru: "https://www.serpakowski.pl/ru/spacer-3d",
     },
   },
   robots: { index: true, follow: true },
@@ -73,10 +74,10 @@ const presentationTools = [
   {
     title: "2D Floor Plan",
     description: "A floor plan shows where the rooms are in relation to each other and how the space is organised.",
-    link: { href: "/en/rzut-mieszkania", label: "Explore 2D Floor Plans" },
+    link: { href: "/en/rzut-mieszkania", label: "Explore the 2D Floor Plan" },
   },
   {
-    title: "Virtual 3D Tour",
+    title: "3D Virtual Tour",
     description: "A virtual tour lets people explore the property through an interactive presentation of its interior.",
   },
 ];
@@ -139,12 +140,12 @@ const priceFactors = [
 
 const faqItems = [
   {
-    question: "What is a Virtual 3D Tour?",
-    answer: ["A virtual 3D tour is an interactive property presentation that lets you explore the interior remotely and see how the rooms are arranged."],
+    question: "What is a 3D Virtual Tour?",
+    answer: ["A 3D virtual tour is an interactive property presentation that lets you explore the interior remotely and see how the rooms are arranged."],
   },
   {
-    question: "How much does a virtual 3D tour cost?",
-    answer: ["Prices start from PLN 500, VAT included. We quote individually based on the size of the property, the number of rooms and the scope of work."],
+    question: "How much does a 3D virtual tour cost?",
+    answer: ["Prices start at 500 zł including VAT. We quote individually based on the size of the property, the number of rooms and the scope of work."],
   },
   {
     question: "Do you create virtual tours for apartments and houses?",
@@ -152,7 +153,7 @@ const faqItems = [
   },
   {
     question: "Can I order a virtual tour separately from your brokerage services?",
-    answer: ["Yes. The Virtual 3D Tour is available as a standalone service."],
+    answer: ["Yes. The 3D Virtual Tour is available as a standalone service."],
   },
   {
     question: "Can I use the tour in a sales or rental listing?",
@@ -259,7 +260,7 @@ export default function VirtualTourPage() {
             <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr] lg:gap-x-12">
               <div className="space-y-3">
                 <p className="text-xs uppercase tracking-[0.18em] text-amber-200/80">SERPAKOWSKI NIERUCHOMOŚCI</p>
-                <h1 className="font-serif text-4xl leading-tight text-white sm:text-5xl">Virtual 3D Tour</h1>
+                <h1 className="font-serif text-4xl leading-tight text-white sm:text-5xl">3D Virtual Tour</h1>
                 <p className="font-serif text-2xl text-white sm:text-3xl">Show Your Property As If Your Client Were There.</p>
               </div>
               <div className={`space-y-3 ${bodyClass}`}>
@@ -267,9 +268,9 @@ export default function VirtualTourPage() {
                 <p>It is a modern way to present apartments and houses, complementing traditional photographs and property descriptions.</p>
               </div>
               <div className="rounded-3xl bg-[#0A2530] p-5 ring-1 ring-amber-200/25 sm:p-6 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:self-center">
-                <p className="font-serif text-4xl leading-tight text-amber-300 sm:text-5xl">From PLN 500</p>
+                <p className="font-serif text-4xl leading-tight text-amber-300 sm:text-5xl">From 500 zł</p>
                 <p className={`mt-3 text-sm ${bodyClass}`}>
-                  VAT included. Final pricing depends on the property’s size and the scope of the service.
+                  Price including VAT. We quote individually based on the property’s size and the scope of the service.
                 </p>
                 <ul className="mt-5 space-y-2 border-t border-white/10 pt-5 text-sm font-semibold text-amber-100">
                   {heroBenefits.map((benefit) => (
@@ -281,7 +282,7 @@ export default function VirtualTourPage() {
                 </ul>
               </div>
               <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <a href="#contact" className={primaryCtaClass}>Request a Virtual 3D Tour</a>
+                <a href="#contact" className={primaryCtaClass}>Request a 3D Virtual Tour</a>
                 <a href="#details" className={secondaryCtaClass}>Explore Details</a>
               </div>
             </div>
@@ -310,7 +311,7 @@ export default function VirtualTourPage() {
           </section>
 
           <section className={`space-y-6 ${panelClass}`}>
-            <h2 className={headingClass}>Photos, 2D Floor Plan or Virtual 3D Tour?</h2>
+            <h2 className={headingClass}>Photos, 2D Floor Plan or 3D Virtual Tour?</h2>
             <div className="grid gap-4 md:grid-cols-3">
               {presentationTools.map(({ title, description, link }) => (
                 <article key={title} className={`flex flex-col items-start gap-3 ${cardClass}`}>
@@ -326,7 +327,7 @@ export default function VirtualTourPage() {
           </section>
 
           <section className="space-y-6">
-            <h2 className={headingClass}>Who Is the Virtual 3D Tour For?</h2>
+            <h2 className={headingClass}>Who Is the 3D Virtual Tour For?</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {audiences.map(({ title, description }) => (
                 <article key={title} className={cardClass}>
@@ -336,7 +337,7 @@ export default function VirtualTourPage() {
               ))}
             </div>
             <p className="font-semibold leading-relaxed text-amber-100">
-              We create virtual tours of apartments and houses in Warsaw. You can order a Virtual 3D Tour as a standalone service, separately from our comprehensive brokerage service.
+              We create virtual tours of apartments and houses in Warsaw. You can order a 3D Virtual Tour as a standalone service, separately from our comprehensive brokerage service.
             </p>
           </section>
 
@@ -356,7 +357,7 @@ export default function VirtualTourPage() {
           </section>
 
           <section className="space-y-6">
-            <h2 className={headingClass}>How Is a Virtual 3D Tour Created?</h2>
+            <h2 className={headingClass}>How Is a 3D Virtual Tour Created?</h2>
             <ol role="list" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {cooperationSteps.map(({ title, description }, index) => (
                 <li key={title} className={cardClass}>
@@ -370,8 +371,8 @@ export default function VirtualTourPage() {
 
           <section className="grid items-center gap-6 rounded-3xl bg-gradient-to-r from-[#123746] to-[#0A2530] p-6 ring-1 ring-amber-200/25 sm:p-10 lg:grid-cols-2 lg:gap-10">
             <div className="space-y-4">
-              <h2 className={headingClass}>How Much Does a Virtual 3D Tour Cost?</h2>
-              <p className="font-serif text-4xl leading-tight text-amber-300 sm:text-5xl">From PLN 500, VAT Included</p>
+              <h2 className={headingClass}>How Much Does a 3D Virtual Tour Cost?</h2>
+              <p className="font-serif text-4xl leading-tight text-amber-300 sm:text-5xl">From 500 zł including VAT</p>
               <p className={bodyClass}>The price depends on the property’s characteristics and the scope of the work.</p>
               <p className="font-semibold leading-relaxed text-white">The final quote is agreed individually before work begins.</p>
               <a href="#contact" className={primaryCtaClass}>Request a Quote</a>
@@ -396,8 +397,8 @@ export default function VirtualTourPage() {
                 <h3 className="font-serif text-2xl text-white">Need Help Renting Out Your Property?</h3>
                 <p className={`mt-3 ${bodyClass}`}>We offer comprehensive brokerage services to help you let your property.</p>
                 <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                  <a href="/en/najem-solo" className={secondaryCtaClass}>Explore Najem Solo</a>
-                  <a href="/en/najem-split" className={secondaryCtaClass}>Explore Najem Split</a>
+                  <a href="/en/najem-solo" className={secondaryCtaClass}>Explore the Solo Plan</a>
+                  <a href="/en/najem-split" className={secondaryCtaClass}>Explore the Split Plan</a>
                 </div>
               </article>
             </div>
@@ -411,10 +412,10 @@ export default function VirtualTourPage() {
           <section id="contact" className="scroll-mt-28 rounded-3xl bg-gradient-to-r from-[#0F3A4D] via-[#0C2D3A] to-[#0A2530] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:p-10">
             <h2 className={headingClass}>Present Your Property in a Modern Way.</h2>
             <p className={`mt-4 max-w-2xl text-lg ${bodyClass}`}>
-              Tell us about your property. We will prepare an individual quote for a virtual 3D tour and discuss the details of the service.
+              Tell us about your property. We will prepare an individual quote for a 3D virtual tour and discuss the details of the service.
             </p>
-            <a href="/en#contact" className={`mt-6 ${primaryCtaClass}`}>Request a Virtual 3D Tour</a>
-            <p className={`mt-3 text-sm ${bodyClass}`}>Please mention “Virtual 3D Tour” and provide the approximate property size in your message.</p>
+            <a href="/en#contact" className={`mt-6 ${primaryCtaClass}`}>Request a 3D Virtual Tour</a>
+            <p className={`mt-3 text-sm ${bodyClass}`}>Please mention “3D Virtual Tour” and provide the approximate property size in your message.</p>
           </section>
         </Container>
       </main>

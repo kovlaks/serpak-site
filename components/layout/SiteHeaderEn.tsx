@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { Button } from "./Button";
 import { Container } from "./Container";
 
-type LanguageLinks = { pl: string; ru: string | null; en: string };
+type LanguageLinks = { pl: string; ru: string; en: string };
 
 const homeLanguageLinks = { pl: "/pl", ru: "/ru", en: "/en" };
 const languageSwitcherMap: Record<string, LanguageLinks | undefined> = {
@@ -15,22 +15,18 @@ const languageSwitcherMap: Record<string, LanguageLinks | undefined> = {
   "/en/partnership": { pl: "/pl/wspolpraca", ru: "/ru/wspolpraca", en: "/en/partnership" },
   "/en/privacy": { pl: "/pl/polityka-prywatnosci", ru: "/ru/privacy", en: "/en/privacy" },
   "/en/cookies": { pl: "/pl/polityka-cookies", ru: "/ru/cookies", en: "/en/cookies" },
-  "/en/najem-solo": { pl: "/pl/najem-solo", ru: null, en: "/en/najem-solo" },
-  "/en/najem-split": { pl: "/pl/najem-split", ru: null, en: "/en/najem-split" },
-  "/en/umowa-najmu": { pl: "/pl/umowa-najmu", ru: null, en: "/en/umowa-najmu" },
-  "/en/rzut-mieszkania": { pl: "/pl/rzut-mieszkania", ru: null, en: "/en/rzut-mieszkania" },
-  "/en/spacer-3d": { pl: "/pl/spacer-3d", ru: null, en: "/en/spacer-3d" },
-  "/en/asystent-najmu": { pl: "/pl/asystent-najmu", ru: null, en: "/en/asystent-najmu" },
+  "/en/najem-solo": { pl: "/pl/najem-solo", ru: "/ru/najem-solo", en: "/en/najem-solo" },
+  "/en/najem-split": { pl: "/pl/najem-split", ru: "/ru/najem-split", en: "/en/najem-split" },
+  "/en/umowa-najmu": { pl: "/pl/umowa-najmu", ru: "/ru/umowa-najmu", en: "/en/umowa-najmu" },
+  "/en/rzut-mieszkania": { pl: "/pl/rzut-mieszkania", ru: "/ru/rzut-mieszkania", en: "/en/rzut-mieszkania" },
+  "/en/spacer-3d": { pl: "/pl/spacer-3d", ru: "/ru/spacer-3d", en: "/en/spacer-3d" },
+  "/en/asystent-najmu": { pl: "/pl/asystent-najmu", ru: "/ru/asystent-najmu", en: "/en/asystent-najmu" },
 };
 
 export function SiteHeaderEn() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const languageLinks = languageSwitcherMap[pathname.replace(/\/$/, "")] ?? homeLanguageLinks;
-  const russianHref = languageLinks.ru ?? homeLanguageLinks.ru;
-  const russianFallbackLabel = languageLinks.ru === null
-    ? "Russian homepage - this service page is not yet available in Russian."
-    : undefined;
   const headerRef = useRef<HTMLElement | null>(null);
   const mobileMenuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -67,14 +63,14 @@ export function SiteHeaderEn() {
           </a>
 
           <nav aria-label="Primary navigation" className="hidden xl:flex shrink-0 items-center gap-8 whitespace-nowrap text-sm text-neutral-200/80">
-            <a href="/en#services" className="hover:text-white">Services</a>
+            <a href="/en#uslugi-dodatkowe" className="hover:text-white">Services</a>
             <a href="/en/partnership" className="hover:text-white">Partnership</a>
             <a href="/en#contact" className="hover:text-white">Contact</a>
 
             <div className="flex items-center gap-3">
               <a href={languageLinks.pl} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Polish">PL</a>
               <span className="text-white/30">/</span>
-              <a href={russianHref} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" aria-label={russianFallbackLabel} title={russianFallbackLabel ?? "Russian"}>RU</a>
+              <a href={languageLinks.ru} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Russian">RU</a>
               <span className="text-white/30">/</span>
               <a href={languageLinks.en} className="text-xs uppercase tracking-widest text-white" aria-current="true" title="Current language">EN</a>
             </div>
@@ -108,14 +104,14 @@ export function SiteHeaderEn() {
       >
         <Container>
           <div className="flex flex-col gap-1 py-4 text-neutral-200/90 [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-amber-300">
-            <a href="/en#services" className="flex min-h-11 items-center hover:text-white">Services</a>
+            <a href="/en#uslugi-dodatkowe" className="flex min-h-11 items-center hover:text-white">Services</a>
             <a href="/en/partnership" className="flex min-h-11 items-center hover:text-white">Partnership</a>
             <a href="/en#contact" className="flex min-h-11 items-center hover:text-white">Contact</a>
 
             <div className="flex items-center gap-2">
               <a href={languageLinks.pl} className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Polish">PL</a>
               <span className="text-white/30">/</span>
-              <a href={russianHref} className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs uppercase tracking-widest text-white/80 hover:text-white" aria-label={russianFallbackLabel} title={russianFallbackLabel ?? "Russian"}>RU</a>
+              <a href={languageLinks.ru} className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Russian">RU</a>
               <span className="text-white/30">/</span>
               <a href={languageLinks.en} className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs uppercase tracking-widest text-white" aria-current="true" title="Current language">EN</a>
             </div>

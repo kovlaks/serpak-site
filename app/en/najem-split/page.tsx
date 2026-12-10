@@ -5,9 +5,9 @@ import { SiteHeaderEn } from "../../../components/layout/SiteHeaderEn";
 import { FaqAccordion } from "../../pl/landlord/FaqAccordion";
 import CommissionCalculator from "./CommissionCalculator";
 
-const title = "Najem Split - 12 Interest-Free Instalments | SERPAKOWSKI";
+const title = "Split Plan - 12 Interest-Free Instalments | SERPAKOWSKI";
 const description =
-  "Najem Split offers apartment letting brokerage with a commission in 12 interest-free instalments, PLN 0 tenant commission and a conditional reletting discount.";
+  "The Split Plan offers apartment letting brokerage with a commission in 12 interest-free monthly instalments, 0 zł tenant commission and a conditional reletting discount.";
 const canonical = "https://www.serpakowski.pl/en/najem-split";
 
 export const metadata: Metadata = {
@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     languages: {
       pl: "https://www.serpakowski.pl/pl/najem-split",
       en: "https://www.serpakowski.pl/en/najem-split",
+      ru: "https://www.serpakowski.pl/ru/najem-split",
     },
   },
   robots: { index: true, follow: true },
@@ -39,7 +40,7 @@ const benefits = [
     description: "One commission spread over 12 monthly payments.",
   },
   {
-    figure: "PLN 0",
+    figure: "0 zł",
     title: "Tenant Commission",
     description: "We charge the tenant no agency commission for letting your property.",
   },
@@ -56,15 +57,15 @@ const benefits = [
 ];
 
 const heroBenefits = [
-  "PLN 0 agency commission for the tenant.",
+  "0 zł agency commission for the tenant.",
   "Conditional discount on reletting.",
   "14 days of support after handover.",
 ];
 
 const exampleAmounts = [
-  ["New standard commission", "PLN 3,600"],
-  ["Discount", "PLN 900"],
-  ["New commission after discount", "PLN 2,700"],
+  ["New standard commission", "3 600 zł"],
+  ["Discount", "900 zł"],
+  ["New commission after discount", "2 700 zł"],
 ];
 
 const discountConditions = [
@@ -98,10 +99,10 @@ const serviceScope: ({ title: string; points: string[] } | { title: string; para
     ],
   },
   {
-    title: "Tailored Lease Agreement",
+    title: "Tailored Rental Agreement",
     paragraphs: [
-      "We draft a lease tailored to your property, the specific letting terms and your interests as the owner.",
-      "We help set out the terms for payments, the deposit, use of the property and each party’s responsibilities.",
+      "We draft a rental agreement tailored to your property, the specific letting terms and your interests as the owner.",
+      "We help set out the terms for payments, the security deposit, use of the property and each party’s responsibilities.",
     ],
   },
   {
@@ -141,7 +142,7 @@ const cooperationSteps = [
   },
   {
     title: "Prepare the Documents and Hand Over the Property.",
-    description: "We draft a tailored lease and a handover report, then coordinate the handover of the keys.",
+    description: "We draft a tailored rental agreement and a handover report, then coordinate the handover of the keys.",
   },
   {
     title: "Pay the Commission in 12 Monthly Instalments.",
@@ -151,8 +152,12 @@ const cooperationSteps = [
 
 const standaloneServices = [
   {
-    title: "Tailored Lease Agreement",
-    description: "A draft lease tailored to your property, circumstances and letting terms.",
+    title: "Tailored Rental Agreement",
+    description: "A draft agreement tailored to your property, circumstances and letting terms.",
+  },
+  {
+    title: "Formal and Legal Assistance",
+    description: "Help preparing documents and understanding the formalities involved in letting a property.",
   },
   {
     title: "2D Floor Plan",
@@ -164,7 +169,7 @@ const faqItems = [
   {
     question: "How much is the commission?",
     answer: [
-      "The total standard gross commission equals one month’s base rent and is spread over 12 interest-free monthly instalments.",
+      "The total standard commission, including VAT, equals one month’s base rent and is spread over 12 interest-free monthly instalments.",
     ],
   },
   {
@@ -173,7 +178,7 @@ const faqItems = [
   },
   {
     question: "Does the commission include VAT?",
-    answer: ["Yes. The quoted commission is the final gross amount and includes VAT."],
+    answer: ["Yes. The quoted commission is the final amount including VAT."],
   },
   {
     question: "Do administrative charges and utilities count towards the commission?",
@@ -193,7 +198,7 @@ const faqItems = [
   },
   {
     question: "Does the tenant pay a commission?",
-    answer: ["The tenant’s agency commission is PLN 0. The property owner alone pays the agency commission."],
+    answer: ["The tenant’s agency commission is 0 zł. The property owner alone pays the agency commission."],
   },
   {
     question: "What happens if the tenant moves out early?",
@@ -204,7 +209,7 @@ const faqItems = [
   {
     question: "Can the discount reach 100%?",
     answer: [
-      "Yes. If the calculated discount equals or exceeds the new commission, the commission for the new service is PLN 0. Any unused discount is neither paid out nor carried forward as a separate balance for future services. Previous obligations remain payable and any commission already paid is non-refundable.",
+      "Yes. If the calculated discount equals or exceeds the new commission, the commission for the new service is 0 zł. Any unused discount is neither paid out nor carried forward as a separate balance for future services. Previous obligations remain payable and any commission already paid is non-refundable.",
     ],
   },
   {
@@ -230,8 +235,8 @@ const faqItems = [
     answer: ["Yes. The property owner makes the final decision."],
   },
   {
-    question: "Do you draft a tailored lease agreement?",
-    answer: ["Yes. Drafting a tailored lease is part of the brokerage service."],
+    question: "Do you draft a tailored rental agreement?",
+    answer: ["Yes. Drafting a tailored rental agreement is part of the brokerage service."],
   },
   {
     question: "Do you manage the property for the full 12 months?",
@@ -269,7 +274,7 @@ export default function NajemSplitPage() {
             <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
               <div className="space-y-3">
                 <p className={eyebrowClass}>SERPAKOWSKI NIERUCHOMOŚCI</p>
-                <h1 className="font-serif text-4xl leading-tight text-white sm:text-5xl">Najem Split</h1>
+                <h1 className="font-serif text-4xl leading-tight text-white sm:text-5xl">Split Plan</h1>
                 <p className="font-serif text-2xl text-white sm:text-3xl">Split the Commission. Not the Quality.</p>
               </div>
               <p className="self-center rounded-3xl bg-[#0A2530] p-5 text-lg font-semibold text-white ring-1 ring-amber-200/25 sm:p-6 lg:row-span-2">
@@ -295,14 +300,14 @@ export default function NajemSplitPage() {
               </div>
             </div>
             <p className="mt-6 border-t border-white/10 pt-4 text-sm leading-relaxed text-neutral-200/90">
-              *Approximately 8.33% of the monthly base rent represents one of 12 instalments. The total standard gross commission equals one month’s base rent. Instalments remain payable even if the tenancy ends early.
+              *Approximately 8.33% of the monthly base rent represents one of 12 instalments. The total standard commission, including VAT, equals one month’s base rent. Instalments remain payable even if the tenancy ends early.
             </p>
           </section>
 
           <section className="space-y-6">
-            <h2 className={headingClass}>What Najem Split Offers</h2>
+            <h2 className={headingClass}>What the Split Plan Offers</h2>
             <p className={`max-w-3xl ${bodyClass}`}>
-              Najem Solo and Najem Split offer the same scope of services, total standard commission and additional benefits. The only difference is how you pay.
+              The Solo Plan and the Split Plan offer the same scope of services, total standard commission and additional benefits. The only difference is how you pay.
             </p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {benefits.map(({ figure, title, description }) => (
@@ -321,38 +326,38 @@ export default function NajemSplitPage() {
             <h2 className={headingClass}>One Commission. <span className="text-amber-300">12 Instalments.</span> 0% Interest.</h2>
             <div className={`mt-5 max-w-3xl space-y-3 ${bodyClass}`}>
               <p>With a traditional payment model, the agency commission is often due in one payment.</p>
-              <p>The standard commission is 100% of one month’s base rent. With Najem Split, the owner can spread that cost over 12 months with no interest for paying in instalments.</p>
+              <p>The standard commission is 100% of one month’s base rent. With the Split Plan, the owner can spread that cost over 12 months with no interest for paying in instalments.</p>
               <p>We calculate the commission using only the base rent payable to the owner, excluding administrative charges, utilities and other additional costs. If the base rent varies, we use the average specified in the brokerage agreement.</p>
-              <p>All quoted commission amounts are final gross amounts, including VAT.</p>
+              <p>All quoted commission amounts include VAT.</p>
               <p>The agency earns the commission for successful brokerage once the lease has been concluded and the property has actually been handed over to the tenant, under the terms of the brokerage agreement.</p>
               <p>For the initial brokerage engagement, the first instalment is due within 7 days of actual handover to the tenant.</p>
             </div>
-            <p className={`mt-6 ${bodyClass}`}>With a monthly base rent of <strong className="text-white">PLN 3,600</strong>, the standard commission is <strong className="text-white">PLN 3,600 gross</strong>.</p>
+            <p className={`mt-6 ${bodyClass}`}>With a monthly base rent of <strong className="text-white">3 600 zł</strong>, the standard commission is <strong className="text-white">3 600 zł including VAT</strong>.</p>
             <dl className="mt-6 grid gap-4 sm:grid-cols-2">
               <div className={cardClass}>
-                <dt className="text-sm text-neutral-200/90">Najem Solo · One Payment</dt>
-                <dd className="mt-2 font-serif text-2xl text-white sm:text-3xl">PLN 3,600</dd>
+                <dt className="text-sm text-neutral-200/90">Solo Plan · One Payment</dt>
+                <dd className="mt-2 font-serif text-2xl text-white sm:text-3xl">3 600 zł</dd>
               </div>
               <div className="rounded-2xl bg-amber-300/10 p-5 ring-1 ring-amber-200/30">
-                <dt className="text-sm font-semibold text-amber-100">Najem Split</dt>
-                <dd className="mt-2 font-serif text-2xl text-amber-300 sm:text-3xl">12 instalments of PLN 300</dd>
+                <dt className="text-sm font-semibold text-amber-100">Split Plan</dt>
+                <dd className="mt-2 font-serif text-2xl text-amber-300 sm:text-3xl">12 instalments of 300 zł</dd>
               </div>
             </dl>
-            <p className={`mt-4 text-sm ${bodyClass}`}>Interest for instalment payments in this example is PLN 0. Both options cost the same.</p>
+            <p className={`mt-4 text-sm ${bodyClass}`}>Interest for instalment payments in this example is 0 zł. Both options cost the same.</p>
           </section>
 
           <section id="calculator" className="scroll-mt-28 space-y-5">
             <h2 className={headingClass}>Calculate Your Monthly Instalment</h2>
-            <p className={bodyClass}>See how much the standard Najem Split commission would be based on your monthly base rent.</p>
+            <p className={bodyClass}>See how much the standard Split Plan commission would be based on your monthly base rent.</p>
             <CommissionCalculator />
           </section>
 
           <section className="grid gap-5 rounded-3xl bg-[#0A2530] p-6 ring-1 ring-white/10 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-8">
             <div>
-              <h2 className={headingClass}><span className="text-amber-300">PLN 0</span> Agency Commission for the Tenant</h2>
+              <h2 className={headingClass}><span className="text-amber-300">0 zł</span> Agency Commission for the Tenant</h2>
               <div className={`mt-4 space-y-3 ${bodyClass}`}>
-                <p>The first month’s rent, the deposit and moving costs are already significant expenses for someone looking for a home.</p>
-                <p>With Najem Split, the tenant pays our agency no commission for letting your property.</p>
+                <p>The first month’s rent, the security deposit and moving costs are already significant expenses for someone looking for a home.</p>
+                <p>With the Split Plan, the tenant pays our agency no commission for letting your property.</p>
                 <p>This can make your listing more attractive to prospective tenants.</p>
                 <p>The property owner alone pays the brokerage commission in 12 monthly instalments.</p>
               </div>
@@ -369,7 +374,7 @@ export default function NajemSplitPage() {
               <div className={`mt-4 space-y-3 ${bodyClass}`}>
                 <p>A tenant may change jobs, move to another city or end the tenancy earlier than expected.</p>
                 <p>Under either payment option, you may qualify for a discount on the new commission when you relet the same property. We add up the value of the future portions from all applicable previous schedules as of the date the property is actually handed over to the new tenant. We use the handover date even if the new lease was signed earlier.</p>
-                <p>We base the discount on a 12-month schedule for each commission. For Najem Split, we use the instalment schedule. For Najem Solo, we divide the one-time commission into 12 notional monthly portions solely to calculate the discount.</p>
+                <p>We base the discount on a 12-month schedule for each commission. For the Split Plan, we use the instalment schedule. For the Solo Plan, we divide the one-off commission into 12 notional monthly portions solely to calculate the discount.</p>
                 <p>The accounting period and existing payment schedules continue even if the tenancy ends early, the property is vacant, a tenant search is under way or the new lease is being prepared. The time spent finding the next tenant counts towards the accounting period.</p>
                 <p>The discount reduces the new commission only. Previous obligations remain in force and any commission already paid is non-refundable.</p>
               </div>
@@ -377,9 +382,9 @@ export default function NajemSplitPage() {
             <div className={panelClass}>
               <h3 className="font-serif text-2xl text-white">Reletting Example</h3>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
-                <p>The monthly base rent is <strong className="text-white">PLN 3,600</strong>.</p>
-                <p>The original commission of <strong className="text-white">PLN 3,600</strong> is split into <strong className="text-white">12 instalments of PLN 300</strong>.</p>
-                <p>The tenant moves out after 8 months. Finding the next tenant takes another month. On the date the property is actually handed over to the new tenant, 3 future instalments of PLN 300 remain, giving a discount of PLN 900.</p>
+                <p>The monthly base rent is <strong className="text-white">3 600 zł</strong>.</p>
+                <p>The original commission of <strong className="text-white">3 600 zł</strong> is split into <strong className="text-white">12 instalments of 300 zł</strong>.</p>
+                <p>The tenant moves out after 8 months. Finding the next tenant takes another month. On the date the property is actually handed over to the new tenant, 3 future instalments of 300 zł remain, giving a discount of 900 zł.</p>
               </div>
               <figure className={`my-6 ${cardClass}`}>
                 <div aria-hidden="true" className="grid grid-cols-6 gap-1 sm:grid-cols-12 sm:gap-2">
@@ -412,8 +417,8 @@ export default function NajemSplitPage() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-5 font-serif text-2xl text-amber-300">Najem Split · 12 new instalments of PLN 225</p>
-              <p className="mt-2 font-serif text-xl text-white">Najem Solo · One payment of PLN 2,700</p>
+              <p className="mt-5 font-serif text-2xl text-amber-300">Split Plan · 12 new instalments of 225 zł</p>
+              <p className="mt-2 font-serif text-xl text-white">Solo Plan · One payment of 2 700 zł</p>
               <p className={`mt-3 text-sm ${bodyClass}`}>
                 This example assumes that the base rent stays the same, there are no overdue payments, and you sign a separate brokerage agreement and meet its terms. Previous instalments remain due according to their schedule. The new agreement sets the due dates for the new instalments.
               </p>
@@ -432,7 +437,7 @@ export default function NajemSplitPage() {
               ))}
             </ul>
             <p className={`mt-5 max-w-3xl ${bodyClass}`}>
-              If the calculated discount equals or exceeds the new commission, the new commission is PLN 0. We neither pay out unused discounts nor carry them forward as a separate balance for future services. You and the agency must agree to the new instruction, and you must meet the remaining terms of the brokerage agreement to qualify for the discount.
+              If the calculated discount equals or exceeds the new commission, the new commission is 0 zł. We neither pay out unused discounts nor carry them forward as a separate balance for future services. You and the agency must agree to the new instruction, and you must meet the remaining terms of the brokerage agreement to qualify for the discount.
             </p>
           </section>
 
@@ -471,7 +476,7 @@ export default function NajemSplitPage() {
           </section>
 
           <section className="space-y-6">
-            <h2 className={headingClass}>How Does Najem Split Work?</h2>
+            <h2 className={headingClass}>How Does the Split Plan Work?</h2>
             <ol role="list" className="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {cooperationSteps.map(({ title, description }, index) => (
                 <li key={title} className={`flex items-start gap-4 ${cardClass}`}>
@@ -497,19 +502,19 @@ export default function NajemSplitPage() {
             </section>
             <section className="self-start rounded-3xl bg-[#0A2530] p-6 ring-1 ring-white/10 sm:p-8">
               <p className={eyebrowClass}>Optional Service</p>
-              <h2 className="mt-3 font-serif text-3xl leading-tight text-white">Rental Assistant</h2>
+              <h2 className="mt-3 font-serif text-3xl leading-tight text-white">Rental Assistance</h2>
               <div className={`mt-4 space-y-3 ${bodyClass}`}>
                 <p className="font-semibold text-white">Need support during the tenancy too?</p>
                 <p>You can arrange additional help with day-to-day matters while the property is let.</p>
                 <p>We agree the scope of support with you individually.</p>
-                <p>We charge separately for this service, outside the Najem Split commission.</p>
+                <p>We charge separately for this service, outside the Split Plan commission.</p>
               </div>
             </section>
           </div>
 
           <section className="space-y-5">
             <h2 className={headingClass}>Letting Your Property Yourself?</h2>
-            <p className={bodyClass}>You can order either of these services separately from our comprehensive brokerage service.</p>
+            <p className={bodyClass}>You can order any of these services separately from our comprehensive brokerage service.</p>
             <div className="grid gap-4 md:grid-cols-3">
               {standaloneServices.map(({ title, description }) => (
                 <article key={title} className={cardClass}>
@@ -525,10 +530,10 @@ export default function NajemSplitPage() {
               <p className={eyebrowClass}>Alternative Payment Option</p>
               <h2 className={`mt-2 ${headingClass}`}>Prefer to Pay Once?</h2>
               <p className={`mt-3 ${bodyClass}`}>
-                Najem Solo offers the same scope of services and additional benefits for the same standard commission. You pay it in one payment.
+                The Solo Plan offers the same scope of services and additional benefits for the same standard commission. You pay it in one payment.
               </p>
             </div>
-            <a href="/en/najem-solo" className={`mt-5 shrink-0 lg:mt-0 ${secondaryCtaClass}`}>Explore Najem Solo</a>
+            <a href="/en/najem-solo" className={`mt-5 shrink-0 lg:mt-0 ${secondaryCtaClass}`}>Explore the Solo Plan</a>
           </section>
 
           <section className="space-y-6">
@@ -538,14 +543,14 @@ export default function NajemSplitPage() {
 
           <section id="contact" className="scroll-mt-28 rounded-3xl bg-gradient-to-r from-[#0F3A4D] via-[#0C2D3A] to-[#0A2530] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:p-10">
             <h2 className={headingClass}>Have a Property to Rent Out?</h2>
-            <p className={`mt-4 text-lg ${bodyClass}`}>Ask us how Najem Split could work for your property.</p>
+            <p className={`mt-4 text-lg ${bodyClass}`}>Ask us how the Split Plan could work for your property.</p>
             <p className="mt-3 max-w-2xl font-semibold leading-relaxed text-amber-100">
-              12 interest-free monthly instalments. PLN 0 agency commission for the tenant. A conditional discount on reletting.
+              12 interest-free monthly instalments. 0 zł agency commission for the tenant. A conditional discount on reletting.
             </p>
-            <a href="/en#contact" className={`mt-6 ${primaryCtaClass}`}>Ask About Najem Split</a>
-            <p className={`mt-3 text-sm ${bodyClass}`}>Please mention “Najem Split” in your message.</p>
+            <a href="/en#contact" className={`mt-6 ${primaryCtaClass}`}>Ask About the Split Plan</a>
+            <p className={`mt-3 text-sm ${bodyClass}`}>Please mention “Split Plan” in your message.</p>
             <p className={`mt-4 max-w-2xl border-t border-white/10 pt-4 text-sm ${bodyClass}`}>
-              Najem Split is currently offered as a pilot service. Submitting an enquiry does not create an agreement or guarantee that we will accept the instruction.
+              The Split Plan is currently offered as a pilot service. Submitting an enquiry does not create an agreement or guarantee that we will accept the instruction.
             </p>
           </section>
         </Container>

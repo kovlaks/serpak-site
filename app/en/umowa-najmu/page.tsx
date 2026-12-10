@@ -4,9 +4,9 @@ import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
 import { SiteHeaderEn } from "../../../components/layout/SiteHeaderEn";
 import { FaqAccordion } from "../../pl/landlord/FaqAccordion";
 
-const title = "Tailored Residential Lease Agreement | SERPAKOWSKI";
+const title = "Tailored Rental Agreement | SERPAKOWSKI";
 const description =
-  "Individually tailored residential lease agreements in Poland. Available as a standalone service or included in Najem Solo and Najem Split brokerage.";
+  "Tailored rental agreements for residential properties in Poland. Available as a standalone service or included in the Solo Plan and the Split Plan.";
 const canonical = "https://www.serpakowski.pl/en/umowa-najmu";
 
 export const metadata: Metadata = {
@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     languages: {
       pl: "https://www.serpakowski.pl/pl/umowa-najmu",
       en: "https://www.serpakowski.pl/en/umowa-najmu",
+      ru: "https://www.serpakowski.pl/ru/umowa-najmu",
     },
   },
   robots: { index: true, follow: true },
@@ -148,7 +149,7 @@ const tailoringFactors = [
 const ownerProfiles = [
   {
     title: "Landlords Managing Their Own Rentals",
-    description: "You already have a tenant and need a lease that reflects the terms of the tenancy.",
+    description: "You already have a tenant and need a rental agreement that reflects the terms of the tenancy.",
   },
   {
     title: "First-Time Landlords",
@@ -185,9 +186,9 @@ const preparationSteps = [
 
 const faqItems = [
   {
-    question: "Can I request a tailored agreement without using your brokerage service?",
+    question: "Can I request a tailored rental agreement without using your brokerage service?",
     answer: [
-      "Yes. We can draft a tailored lease agreement as a standalone service.",
+      "Yes. We can draft a tailored rental agreement as a standalone service.",
     ],
   },
   {
@@ -207,8 +208,8 @@ const faqItems = [
     answer: ["Yes, as long as those requirements are consistent with applicable law and the terms agreed by both parties."],
   },
   {
-    question: "Is a tailored lease agreement included in Najem Solo and Najem Split?",
-    answer: ["Yes. Drafting a tailored lease agreement is part of both comprehensive brokerage options."],
+    question: "Is a tailored rental agreement included in the Solo Plan and the Split Plan?",
+    answer: ["Yes. Drafting a tailored rental agreement is part of both comprehensive brokerage options."],
   },
   {
     question: "How much does the service cost?",
@@ -245,7 +246,7 @@ export default function TailoredLeaseAgreementPage() {
             <div className="space-y-3">
               <p className={eyebrowClass}>SERPAKOWSKI NIERUCHOMOŚCI</p>
               <h1 className="font-serif text-4xl leading-tight text-white sm:text-5xl">
-                Tailored Lease Agreement
+                Tailored Rental Agreement
               </h1>
               <p className="font-serif text-2xl text-white sm:text-3xl">
                 Your Property. Your Terms. A Tailored Agreement.
@@ -253,7 +254,7 @@ export default function TailoredLeaseAgreementPage() {
             </div>
             <div className="mt-5 grid items-start gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10">
               <p className={`text-lg ${bodyClass}`}>
-                Every property is different, and every tenancy has its own requirements. We prepare individually tailored residential lease agreements based on the property, the owner’s circumstances and the terms agreed with the tenant.
+                Every property is different, and every tenancy has its own requirements. We prepare tailored residential rental agreements based on the property, the owner’s circumstances and the terms agreed with the tenant.
               </p>
               <ul role="list" className="space-y-2 rounded-2xl bg-[#0A2530] p-5 text-sm font-semibold text-amber-100 ring-1 ring-amber-200/25 sm:p-6">
                 {heroBenefits.map((benefit) => (
@@ -264,13 +265,13 @@ export default function TailoredLeaseAgreementPage() {
                 ))}
               </ul>
             </div>
-            <a href="#contact" className={`mt-6 ${primaryCtaClass}`}>Request a Tailored Agreement</a>
+            <a href="#contact" className={`mt-6 ${primaryCtaClass}`}>Request a Tailored Rental Agreement</a>
           </section>
 
           <section className="space-y-6">
-            <h2 className={headingClass}>Why Might a Standard Lease Template Not Be Enough?</h2>
+            <h2 className={headingClass}>Why Might a Standard Rental Agreement Template Fall Short?</h2>
             <p className={`max-w-3xl ${bodyClass}`}>
-              An online lease template can be a starting point. It may need adapting to reflect the landlord’s needs, the specifics of the property and the terms agreed with the tenant.
+              An online rental agreement template can be a starting point. It may need adapting to reflect the landlord’s needs, the specifics of the property and the terms agreed with the tenant.
             </p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {templateConsiderations.map(({ title, description }) => (
@@ -283,7 +284,7 @@ export default function TailoredLeaseAgreementPage() {
           </section>
 
           <section className={panelClass}>
-            <h2 className={headingClass}>Standard Template or Tailored Agreement?</h2>
+            <h2 className={headingClass}>Standard Template or Tailored Rental Agreement?</h2>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
               <article className={cardClass}>
                 <h3 className="font-serif text-2xl text-white">Standard Template</h3>
@@ -292,7 +293,7 @@ export default function TailoredLeaseAgreementPage() {
                 </ul>
               </article>
               <article className="rounded-2xl bg-amber-300/10 p-5 ring-1 ring-amber-200/30">
-                <h3 className="font-serif text-2xl text-amber-200">Tailored Agreement</h3>
+                <h3 className="font-serif text-2xl text-amber-200">Tailored Rental Agreement</h3>
                 <ul className={bulletListClass}>
                   {individualAgreementPoints.map((point) => <li key={point}>{point}</li>)}
                 </ul>
@@ -301,7 +302,7 @@ export default function TailoredLeaseAgreementPage() {
           </section>
 
           <section className="space-y-6">
-            <h2 className={headingClass}>What Can Your Lease Agreement Cover?</h2>
+            <h2 className={headingClass}>What Can Your Rental Agreement Cover?</h2>
             <p className={bodyClass}>We decide what to include in the draft based on the property and the terms of the tenancy.</p>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {agreementTopics.map(({ title, points }) => (
@@ -319,13 +320,13 @@ export default function TailoredLeaseAgreementPage() {
             <div>
               <h2 className={headingClass}>An Agreement Prepared for Your Property</h2>
               <div className={`mt-4 space-y-3 ${bodyClass}`}>
-                <p>Before we draft your lease, we learn about your property, what you have agreed with the tenant and the terms that will apply throughout the tenancy.</p>
+                <p>Before we draft your agreement, we learn about your property, what you have agreed with the tenant and the terms that will apply throughout the tenancy.</p>
                 <p>We tailor the terms themselves to your tenancy, as well as recording both parties’ details.</p>
               </div>
             </div>
             <div className="rounded-2xl bg-[#123746] p-5 ring-1 ring-amber-200/20 sm:p-6">
               <p className="font-serif text-2xl leading-snug text-amber-100">
-                A good lease should reflect how the tenancy will work in practice.
+                A good rental agreement should reflect how the tenancy will work in practice.
               </p>
               <ul className={bulletListClass}>
                 {tailoringFactors.map((factor) => <li key={factor}>{factor}</li>)}
@@ -363,7 +364,7 @@ export default function TailoredLeaseAgreementPage() {
           </section>
 
           <section className={panelClass}>
-            <h2 className={headingClass}>How Much Does a Tailored Lease Agreement Cost?</h2>
+            <h2 className={headingClass}>How Much Does a Tailored Rental Agreement Cost?</h2>
             <div className={`mt-4 max-w-3xl space-y-3 ${bodyClass}`}>
               <p>Individual Quote</p>
               <p>The scope and cost depend on your circumstances, the documentation needed and your requirements as the owner. Tell us what you need and we’ll review your request before providing a quote and discussing the terms of the service.</p>
@@ -372,23 +373,23 @@ export default function TailoredLeaseAgreementPage() {
           </section>
 
           <section className="rounded-3xl bg-[#0A2530] p-6 ring-1 ring-white/10 sm:p-8">
-            <p className={eyebrowClass}>Najem Solo and Najem Split</p>
+            <p className={eyebrowClass}>Solo Plan and Split Plan</p>
             <h2 className={`mt-3 ${headingClass}`}>Already Included in Comprehensive Brokerage</h2>
             <div className={`mt-4 max-w-3xl space-y-3 ${bodyClass}`}>
-              <p>Both Najem Solo and Najem Split from SERPAKOWSKI Nieruchomości include drafting a tailored lease agreement as part of the comprehensive brokerage service.</p>
+              <p>The Solo Plan and the Split Plan from SERPAKOWSKI Nieruchomości both include drafting a tailored rental agreement as part of the comprehensive brokerage service.</p>
               <p>When drafting is part of your agreed brokerage scope, there is no need to order or pay for it separately.</p>
               <p className="font-semibold text-amber-100">Both options cover the same services. The only difference is how you pay the commission.</p>
             </div>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="/en/najem-solo" className={secondaryCtaClass}>Explore Najem Solo</a>
-              <a href="/en/najem-split" className={secondaryCtaClass}>Explore Najem Split</a>
+              <a href="/en/najem-solo" className={secondaryCtaClass}>Explore the Solo Plan</a>
+              <a href="/en/najem-split" className={secondaryCtaClass}>Explore the Split Plan</a>
             </div>
           </section>
 
           <section className="max-w-3xl space-y-4">
             <h2 className={headingClass}>Scope of the Standalone Service</h2>
             <div className={`space-y-3 ${bodyClass}`}>
-              <p>We prepare a tailored draft of an ordinary residential lease agreement based on the information you provide and the terms agreed by both parties.</p>
+              <p>We prepare a tailored draft of an ordinary residential rental agreement based on the information you provide and the terms agreed by both parties.</p>
               <p>If you need specialist legal advice, you can consult a Polish advocate (adwokat) or attorney-at-law (radca prawny) about the draft.</p>
             </div>
           </section>
@@ -399,12 +400,12 @@ export default function TailoredLeaseAgreementPage() {
           </section>
 
           <section id="contact" className="scroll-mt-28 rounded-3xl bg-gradient-to-r from-[#0F3A4D] via-[#0C2D3A] to-[#0A2530] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:p-10">
-            <h2 className={headingClass}>Need a Lease Agreement Tailored to Your Property?</h2>
+            <h2 className={headingClass}>Need a Rental Agreement Tailored to Your Property?</h2>
             <p className={`mt-4 max-w-3xl text-lg ${bodyClass}`}>
               Tell us about your property and the proposed rental terms. We will discuss the scope of the service and prepare an individual quote.
             </p>
-            <a href="/en#contact" className={`mt-6 ${primaryCtaClass}`}>Request a Tailored Lease Agreement</a>
-            <p className={`mt-3 text-sm ${bodyClass}`}>Please mention “Tailored Lease Agreement” in your message.</p>
+            <a href="/en#contact" className={`mt-6 ${primaryCtaClass}`}>Request a Tailored Rental Agreement</a>
+            <p className={`mt-3 text-sm ${bodyClass}`}>Please mention “Tailored Rental Agreement” in your message.</p>
           </section>
         </Container>
       </main>
