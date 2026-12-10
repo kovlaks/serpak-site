@@ -75,7 +75,7 @@ export default function HomeHero({ locale = "pl" }: { locale?: keyof typeof copy
           <img
             src="/Depositphotos_455695662_XL.jpg"
             alt={imageAlt}
-            className={styles.heroImage}
+            className={locale === "pl" ? `${styles.heroImage} ${styles.polishHeroImage}` : styles.heroImage}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0C2D3A]/25 to-[#0C2D3A]" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0C2D3A]/90 via-[#0C2D3A]/50 to-transparent" />
