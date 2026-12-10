@@ -42,7 +42,7 @@ export function SiteHeaderEnLandlord() {
           </a>
 
           <nav aria-label="Primary navigation" className="hidden xl:flex shrink-0 items-center gap-8 whitespace-nowrap text-sm text-neutral-200/80">
-            <a href="/en#services" className="hover:text-white">Services</a>
+            <a href="/en#uslugi-dodatkowe" className="hover:text-white">Services</a>
             <a href="/en/partnership" className="hover:text-white">Partnership</a>
             <a href="/en#contact" className="hover:text-white">Contact</a>
 
@@ -83,7 +83,7 @@ export function SiteHeaderEnLandlord() {
       >
         <Container>
           <div className="flex flex-col gap-1 py-4 text-neutral-200/90 [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-amber-300">
-            <a href="/en#services" className="flex min-h-11 items-center hover:text-white">Services</a>
+            <a href="/en#uslugi-dodatkowe" className="flex min-h-11 items-center hover:text-white">Services</a>
             <a href="/en/partnership" className="flex min-h-11 items-center hover:text-white">Partnership</a>
             <a href="/en#contact" className="flex min-h-11 items-center hover:text-white">Contact</a>
 

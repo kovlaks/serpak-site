@@ -15,10 +15,10 @@ function parseGrosze(value: string) {
 }
 
 function formatCurrency(grosze: number) {
-  const zlotys = String(Math.floor(grosze / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const zlotys = String(Math.floor(grosze / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   const remainder = grosze % 100;
   const fraction = String(remainder).padStart(2, "0");
-  return `PLN ${zlotys}.${fraction}`;
+  return `${zlotys}.${fraction}\u00a0zł`;
 }
 
 function calculateInstallments(totalGrosze: number) {
@@ -56,11 +56,11 @@ export default function CommissionCalculator() {
                 aria-describedby={totalGrosze === null ? "en-najem-split-rent-error" : undefined}
                 className="min-w-0 w-full rounded-xl bg-white/5 px-4 py-3 text-white ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300"
               />
-              <span className="text-sm text-neutral-200">PLN</span>
+              <span className="text-sm text-neutral-200">zł</span>
             </div>
             {totalGrosze === null && (
               <p id="en-najem-split-rent-error" className="mt-2 text-sm text-amber-200">
-                Enter a valid amount of at least PLN 0. Use a period or comma for decimals, with no more than two decimal places.
+                Enter a valid amount of at least 0 zł. Use a point or comma as the decimal separator, with up to two decimal places.
               </p>
             )}
           </div>
@@ -97,7 +97,7 @@ export default function CommissionCalculator() {
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-sm text-neutral-200">Total Gross Commission</dt>
+            <dt className="text-sm text-neutral-200">Total Commission Including VAT</dt>
             <dd className="mt-1 break-words font-semibold text-white">
               {totalGrosze === null ? "—" : formatCurrency(totalGrosze)}
             </dd>

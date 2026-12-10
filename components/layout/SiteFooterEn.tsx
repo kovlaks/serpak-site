@@ -19,7 +19,7 @@ export function SiteFooterEn() {
           <nav aria-label="Footer navigation">
             <div className="text-white">Navigation</div>
             <ul className="mt-2 space-y-2">
-              <li><a href="/en#services" className="hover:text-white">Services</a></li>
+              <li><a href="/en#uslugi-dodatkowe" className="hover:text-white">Services</a></li>
               <li><a href="/en/landlord" className="hover:text-white">For Landlords</a></li>
               <li><a href="/en/rent" className="hover:text-white">For Tenants</a></li>
               <li><a href="/en/partnership" className="hover:text-white">Partnership</a></li>
@@ -27,12 +27,12 @@ export function SiteFooterEn() {
             </ul>
             <div className="mt-4 text-white">Rental services</div>
             <ul className="mt-2 space-y-2">
-              <li><a href="/en/najem-solo" className="hover:text-white">Najem Solo</a></li>
-              <li><a href="/en/najem-split" className="hover:text-white">Najem Split</a></li>
-              <li><a href="/en/umowa-najmu" className="hover:text-white">Tailored Lease Agreement</a></li>
+              <li><a href="/en/najem-solo" className="hover:text-white">Solo Plan</a></li>
+              <li><a href="/en/najem-split" className="hover:text-white">Split Plan</a></li>
+              <li><a href="/en/umowa-najmu" className="hover:text-white">Tailored Rental Agreement</a></li>
               <li><a href="/en/rzut-mieszkania" className="hover:text-white">2D Floor Plan</a></li>
-              <li><a href="/en/spacer-3d" className="hover:text-white">Virtual 3D Tour</a></li>
-              <li><a href="/en/asystent-najmu" className="hover:text-white">Rental Assistant</a></li>
+              <li><a href="/en/spacer-3d" className="hover:text-white">3D Virtual Tour</a></li>
+              <li><a href="/en/asystent-najmu" className="hover:text-white">Rental Assistance</a></li>
             </ul>
           </nav>
           <div>
@@ -54,7 +54,7 @@ export function SiteFooterEn() {
         </div>
         <div className="mt-8 text-[13px] leading-relaxed text-neutral-200/75">
           <div>NIP: 1133184502 • REGON: 543202915</div>
-          <div>Mailing address: Złota 75A/7, 00-819 Warsaw</div>
+          <div>Mailing address: Nowy Świat 33/13, 00-029 Warsaw</div>
         </div>
         <div className="mt-10 text-xs text-neutral-200/60">© {new Date().getFullYear()} SERPAKOWSKI Nieruchomości. All rights reserved.</div>
       </Container>

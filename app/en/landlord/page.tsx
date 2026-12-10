@@ -6,7 +6,7 @@ import { createSeoMetadata, seoAlternates } from "../../seo";
 
 export const metadata = createSeoMetadata({
   title: "Rent Out Your Apartment in Warsaw | SERPAKOWSKI Nieruchomości",
-  description: "Comprehensive apartment letting services in Warsaw. Najem Solo and Najem Split: one month’s base rent as the total gross commission, one payment or 12 interest-free instalments, and no agency commission for the tenant.",
+  description: "Apartment letting in Warsaw with the Solo Plan or Split Plan. The standard commission is one month’s base rent including VAT, payable in one payment or 12 interest-free monthly instalments. Tenants pay no commission.",
   canonicalPath: "/en/landlord",
   languages: seoAlternates.landlord,
   locale: "en_US",
@@ -55,7 +55,7 @@ const serviceSections: ContentSection[] = [
       "Arrange viewings.",
       "Collect basic information about applicants.",
       "Help with preliminary tenant screening.",
-      "Agree the lease, deposit and running costs.",
+      "Agree the terms of the rental agreement, including the security deposit and running costs.",
       "Coordinate the property handover and prepare the handover report.",
     ],
     closing: "You stay in control and make the final decision. We handle the day-to-day details.",
@@ -92,8 +92,8 @@ const serviceSections: ContentSection[] = [
       "Preparation and publication of the listing.",
     ],
     closing: "If needed, we can separately agree on arranging cleaning, minor repairs or additional preparation for photos and viewings.",
-    ctaIntro: "You can also order a Virtual 3D Tour as an additional way to present the property.",
-    cta: "Explore Virtual 3D Tours",
+    ctaIntro: "You can also order a 3D Virtual Tour as an additional way to present the property.",
+    cta: "Explore 3D Virtual Tours",
     ctaHref: "/en/spacer-3d",
   },
   {
@@ -133,16 +133,16 @@ const serviceSections: ContentSection[] = [
   },
   {
     eyebrow: "Documents and Keys",
-    title: "Lease Agreement and Property Handover",
+    title: "Rental Agreement and Property Handover",
     paragraphs: [
       "Once you have chosen a tenant, we help agree the letting terms and document the condition of the apartment.",
       "You get a coordinated handover, with clear terms and a record of what was agreed.",
     ],
     intro: "We help with the following steps.",
     points: [
-      "Prepare and agree on the lease.",
-      "Agree terms for the deposit, rent payments and running costs.",
-      "Arrange najem okazjonalny where appropriate. This Polish residential lease arrangement requires a notarised declaration from the tenant.",
+      "Prepare the rental agreement or help agree its terms.",
+      "Agree terms for the security deposit, rent payments and running costs.",
+      "Arrange an Occasional Tenancy Agreement where appropriate. This type of agreement requires a notarised declaration from the tenant.",
       "Coordinate arrangements with a notary.",
       "Prepare the property handover report.",
       "Document the apartment’s condition with photographs.",
@@ -174,8 +174,8 @@ const afterRentalSections: ContentSection[] = [
     eyebrow: "During the Tenancy",
     title: "Ongoing Support After Letting",
     paragraphs: [
-      "Once the tenant moves in, you can arrange ongoing help with communication and other day-to-day matters through Rental Assistant.",
-      "Rental Assistant is especially useful if you prefer help handling regular contact with the tenant. It is a separate service outside the standard brokerage commission, with a scope we agree with you individually.",
+      "After signing the rental agreement, you can arrange ongoing help with communication and other day-to-day matters through Rental Assistance.",
+      "Rental Assistance is especially useful if you prefer help handling regular contact with the tenant. It is a separate service outside the standard brokerage commission, with a scope we agree with you individually.",
     ],
     intro: "Depending on what we agree, ongoing support can include the following.",
     points: [
@@ -187,9 +187,9 @@ const afterRentalSections: ContentSection[] = [
       "Organisational help with day-to-day matters.",
       "Reminders about important lease deadlines.",
     ],
-    cta: "Ask About Rental Assistant",
+    cta: "Ask About Rental Assistance",
     ctaHref: "#contact",
-    relatedService: { label: "Explore Rental Assistant", href: "/en/asystent-najmu" },
+    relatedService: { label: "Explore Rental Assistance", href: "/en/asystent-najmu" },
   },
   {
     eyebrow: "Before the Lease Ends",
@@ -212,16 +212,16 @@ const afterRentalSections: ContentSection[] = [
 
 const paymentModels = [
   {
-    name: "Najem Solo",
+    name: "Solo Plan",
     eyebrow: "Standard Payment",
     amount: "100%",
-    frequency: "One-Time Payment",
+    frequency: "One-Off Payment",
     description: "Comprehensive apartment letting brokerage with a single commission payment.",
-    paymentBenefit: "100% of one month’s base rent, VAT included.",
+    paymentBenefit: "100% of one month’s base rent, including VAT.",
     href: "/en/najem-solo",
   },
   {
-    name: "Najem Split",
+    name: "Split Plan",
     eyebrow: "Flexible Payment",
     amount: "8.33%*",
     frequency: "Monthly for 12 Months",
@@ -232,7 +232,7 @@ const paymentModels = [
 ];
 
 const sharedPaymentBenefits = [
-  "PLN 0 agency commission for the tenant.",
+  "0 zł commission for the tenant.",
   "Up to 100% conditional discount on reletting.",
   "Comprehensive brokerage services.",
   "14 days of additional support after property handover.",
@@ -260,15 +260,15 @@ const faqItems: FaqItem[] = [
     ],
   },
   {
-    question: "Do you help with najem okazjonalny?",
+    question: "Do you help with Occasional Tenancy Agreements?",
     answer: [
-      "Yes. Where this Polish residential lease arrangement is appropriate, we can agree on the steps, help both parties prepare and coordinate arrangements with a notary.",
+      "Yes. Where this type of agreement is appropriate, we can agree on the steps, help both parties prepare and coordinate arrangements with a notary.",
     ],
   },
   {
-    question: "What is included in the brokerage fee?",
+    question: "What does the commission cover?",
     answer: [
-      "The fee covers assessing the rental price, preparing and publishing the listing, communicating with applicants, arranging viewings, and helping with tenant selection, screening, the lease and property handover.",
+      "The commission covers assessing the rental price, preparing and publishing the listing, communicating with applicants, arranging viewings, and helping with tenant selection, screening, the rental agreement and property handover.",
       "It also includes 14 days of as-needed support after handover with urgent matters relating to the start of the tenancy, the handover and the documents we prepared.",
     ],
   },
@@ -281,12 +281,12 @@ const faqItems: FaqItem[] = [
   {
     question: "What is the total commission?",
     answer: [
-      "The total standard commission is 100% of one month’s base rent, VAT included. The calculation uses the base rent payable to the owner and excludes administrative charges, utilities and other additional fees.",
-      "You can pay it in one payment with Najem Solo or in 12 interest-free monthly instalments with Najem Split.",
+      "The total standard commission is 100% of one month’s base rent, including VAT. The calculation uses the base rent payable to the owner and excludes administrative charges, utilities and other additional fees.",
+      "You can make a one-off payment with the Solo Plan or pay in 12 interest-free monthly instalments with the Split Plan.",
     ],
   },
   {
-    question: "What is the difference between Najem Solo and Najem Split?",
+    question: "What is the difference between the Solo Plan and the Split Plan?",
     answer: [
       "Both options offer the same service, benefits, standard of support and total standard commission. The only difference is how you pay.",
     ],
@@ -300,7 +300,7 @@ const faqItems: FaqItem[] = [
   {
     question: "Can I arrange ongoing support after letting the apartment?",
     answer: [
-      "Yes. After the lease is signed, you can discuss Rental Assistant separately. It can cover tenant communication, payment monitoring, coordination of minor repairs, reports and reminders about lease deadlines. The standard brokerage commission does not include Rental Assistant.",
+      "Yes. After the rental agreement is signed, you can discuss Rental Assistance separately. It can cover tenant communication, payment monitoring, coordination of minor repairs, reports and reminders about rental agreement deadlines. The standard brokerage commission does not include Rental Assistance.",
     ],
   },
 ];
@@ -428,7 +428,7 @@ export default function Page() {
             ))}
           </div>
           <div className="mt-6 max-w-3xl space-y-3 text-sm leading-relaxed text-neutral-200/90">
-            <p>The total standard gross commission is 100% of one month’s base rent, VAT included, under either option. We calculate it solely on the base rent payable to the property owner, excluding administrative charges, utilities and other additional fees.</p>
+            <p>The total standard commission under either option is 100% of one month’s base rent, including VAT. We calculate it solely on the base rent payable to the property owner, excluding administrative charges, utilities and other additional fees.</p>
             <p>* Approximately 8.33% of the monthly base rent represents one of 12 instalments. It is not the total commission. The final instalment may differ due to rounding.</p>
             <p>Both options offer a conditional discount of up to 100% on the new commission when reletting the same apartment. The amount depends on the value of the future portions from all applicable previous schedules on the date the property is actually handed over to the new tenant and on the terms of the brokerage agreement.</p>
           </div>

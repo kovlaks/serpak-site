@@ -15,10 +15,10 @@ function parseGrosze(value: string) {
 }
 
 function formatCurrency(grosze: number) {
-  const zlotys = String(Math.floor(grosze / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const zlotys = String(Math.floor(grosze / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   const remainder = grosze % 100;
   const fraction = remainder ? `.${String(remainder).padStart(2, "0")}` : "";
-  return `PLN ${zlotys}${fraction}`;
+  return `${zlotys}${fraction}\u00a0zł`;
 }
 
 export default function SubscriptionCalculator() {
@@ -26,7 +26,7 @@ export default function SubscriptionCalculator() {
   const rentGrosze = parseGrosze(rent);
   const subscriptionGrosze = rentGrosze === null ? null : Math.round(rentGrosze / (100 / subscriptionRate));
   const sliderValue = Math.min(sliderMax, Math.max(sliderMin, Math.round((rentGrosze ?? 0) / 100)));
-  const monthlyCost = subscriptionGrosze === null ? "—" : `${formatCurrency(subscriptionGrosze)} gross`;
+  const monthlyCost = subscriptionGrosze === null ? "—" : `${formatCurrency(subscriptionGrosze)} including VAT`;
 
   return (
     <div className="space-y-4">
@@ -47,11 +47,11 @@ export default function SubscriptionCalculator() {
                 aria-describedby={rentGrosze === null ? "asystent-najmu-rent-error" : undefined}
                 className="min-w-0 w-full rounded-xl bg-white/5 px-4 py-3 text-white ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300"
               />
-              <span className="text-sm text-neutral-200">PLN</span>
+              <span className="text-sm text-neutral-200">zł</span>
             </div>
             {rentGrosze === null && (
               <p id="asystent-najmu-rent-error" className="mt-2 text-sm text-amber-200">
-                Enter a valid amount of at least PLN 0, with up to two decimal places.
+                Enter a valid amount of at least 0 zł, with up to two decimal places.
               </p>
             )}
           </div>
@@ -86,7 +86,7 @@ export default function SubscriptionCalculator() {
             <dd className="mt-1 break-words font-serif text-3xl text-amber-300">{monthlyCost}</dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-sm text-neutral-200">Base Monthly Rent</dt>
+            <dt className="text-sm text-neutral-200">Monthly Base Rent</dt>
             <dd className="mt-1 break-words font-semibold text-white">
               {rentGrosze === null ? "—" : formatCurrency(rentGrosze)}
             </dd>
