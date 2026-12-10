@@ -196,8 +196,8 @@ export default function HomeSplitCalculator({ locale = "pl" }: { locale?: "pl" |
           </div>
 
           <div className="mt-4 flex flex-col items-center gap-1 lg:flex-row-reverse lg:justify-between">
-            <a href="/pl/najem-split" className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>{text.splitCta}</a>
-            <a href="/pl/najem-solo" className={homeStyles.textLink}>
+            <a href={`/${locale}/najem-split`} className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>{text.splitCta}</a>
+            <a href={`/${locale}/najem-solo`} className={homeStyles.textLink}>
               {text.soloCta} <span aria-hidden="true">→</span>
             </a>
           </div>

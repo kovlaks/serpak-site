@@ -84,7 +84,7 @@ export function HomeTenantDiscount({ locale = "pl" }: { locale?: "pl" | "ru" }) 
           </dl>
         </div>
 
-        <a href="/pl/najem-split#rabat" className={`${styles.primaryButton} justify-self-start md:col-start-1 md:row-start-3 md:mt-5`}>
+        <a href={`/${locale}/najem-split#rabat`} className={`${styles.primaryButton} justify-self-start md:col-start-1 md:row-start-3 md:mt-5`}>
           {text.cta}
         </a>
       </Container>

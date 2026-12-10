@@ -6,6 +6,37 @@ const sliderMin = 1000;
 const sliderMax = 15000;
 const subscriptionRate = 5;
 
+const calculatorCopy = {
+  pl: {
+    monthlyBaseRent: "Miesięczny bazowy czynsz najmu",
+    baseRentSlider: "Miesięczny bazowy czynsz najmu (suwak)",
+    invalidRent: "Podaj poprawną kwotę od 0 zł z dokładnością do pełnych groszy.",
+    sliderHint: "Możesz wpisać kwotę spoza zakresu suwaka.",
+    monthlySubscription: "Twój miesięczny abonament",
+    baseRent: "Bazowy czynsz najmu",
+    subscriptionRate: "Stawka abonamentu",
+    monthlyCost: "Miesięczny koszt usługi",
+    estimate:
+      "Kalkulacja orientacyjna. Podstawą abonamentu jest bazowy czynsz najmu, bez opłat administracyjnych i mediów.",
+    gross: "brutto",
+    missingAmount: "—",
+  },
+  ru: {
+    monthlyBaseRent: "Месячная базовая арендная плата",
+    baseRentSlider: "Месячная базовая арендная плата (ползунок)",
+    invalidRent: "Укажите корректную сумму от 0 zł с точностью до гроша.",
+    sliderHint: "Вы можете ввести сумму за пределами диапазона ползунка.",
+    monthlySubscription: "Ваша ежемесячная абонентская плата",
+    baseRent: "Базовая арендная плата",
+    subscriptionRate: "Ставка абонентской платы",
+    monthlyCost: "Ежемесячная стоимость услуги",
+    estimate:
+      "Расчёт ориентировочный. Абонентская плата рассчитывается от базовой арендной платы без учёта административных платежей и коммунальных услуг.",
+    gross: "с НДС",
+    missingAmount: "-",
+  },
+};
+
 function parseGrosze(value: string) {
   const parts = value.match(/^(\d*)(?:[.,](\d{1,2}))?$/);
   if (!parts || value === "") return null;
@@ -21,12 +52,13 @@ function formatCurrency(grosze: number) {
   return `${zlotys}${fraction}\u00a0zł`;
 }
 
-export default function SubscriptionCalculator() {
+export default function SubscriptionCalculator({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+  const copy = calculatorCopy[locale];
   const [rent, setRent] = useState("3000");
   const rentGrosze = parseGrosze(rent);
   const subscriptionGrosze = rentGrosze === null ? null : Math.round(rentGrosze / (100 / subscriptionRate));
   const sliderValue = Math.min(sliderMax, Math.max(sliderMin, Math.round((rentGrosze ?? 0) / 100)));
-  const monthlyCost = subscriptionGrosze === null ? "—" : `${formatCurrency(subscriptionGrosze)} brutto`;
+  const monthlyCost = subscriptionGrosze === null ? copy.missingAmount : `${formatCurrency(subscriptionGrosze)} ${copy.gross}`;
 
   return (
     <div className="space-y-4">
@@ -34,7 +66,7 @@ export default function SubscriptionCalculator() {
         <div className="min-w-0 space-y-6 rounded-2xl bg-[#0A2530] p-5 ring-1 ring-white/10 sm:p-6">
           <div>
             <label htmlFor="asystent-najmu-rent" className="block text-sm font-semibold text-white">
-              Miesięczny bazowy czynsz najmu
+              {copy.monthlyBaseRent}
             </label>
             <div className="mt-2 flex items-center gap-3">
               <input
@@ -51,14 +83,14 @@ export default function SubscriptionCalculator() {
             </div>
             {rentGrosze === null && (
               <p id="asystent-najmu-rent-error" className="mt-2 text-sm text-amber-200">
-                Podaj poprawną kwotę od 0 zł z dokładnością do pełnych groszy.
+                {copy.invalidRent}
               </p>
             )}
           </div>
 
           <div>
             <label htmlFor="asystent-najmu-rent-slider" className="sr-only">
-              Miesięczny bazowy czynsz najmu (suwak)
+              {copy.baseRentSlider}
             </label>
             <input
               id="asystent-najmu-rent-slider"
@@ -75,34 +107,34 @@ export default function SubscriptionCalculator() {
               <span>{formatCurrency(sliderMax * 100)}</span>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-neutral-200/90">
-              Możesz wpisać kwotę spoza zakresu suwaka.
+              {copy.sliderHint}
             </p>
           </div>
         </div>
 
         <dl className="grid min-w-0 gap-4 rounded-2xl bg-white/5 p-5 ring-1 ring-white/10 sm:grid-cols-3 sm:p-6">
           <div aria-live="polite" aria-atomic="true" className="min-w-0 rounded-xl bg-[#0A2530] p-4 ring-1 ring-amber-200/30 sm:col-span-3">
-            <dt className="text-sm text-neutral-200">Twój miesięczny abonament</dt>
+            <dt className="text-sm text-neutral-200">{copy.monthlySubscription}</dt>
             <dd className="mt-1 break-words font-serif text-3xl text-amber-300">{monthlyCost}</dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-sm text-neutral-200">Bazowy czynsz najmu</dt>
+            <dt className="text-sm text-neutral-200">{copy.baseRent}</dt>
             <dd className="mt-1 break-words font-semibold text-white">
-              {rentGrosze === null ? "—" : formatCurrency(rentGrosze)}
+              {rentGrosze === null ? copy.missingAmount : formatCurrency(rentGrosze)}
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-neutral-200">Stawka abonamentu</dt>
+            <dt className="text-sm text-neutral-200">{copy.subscriptionRate}</dt>
             <dd className="mt-1 font-semibold text-amber-200">{subscriptionRate}%</dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-sm text-neutral-200">Miesięczny koszt usługi</dt>
+            <dt className="text-sm text-neutral-200">{copy.monthlyCost}</dt>
             <dd className="mt-1 break-words font-semibold text-white">{monthlyCost}</dd>
           </div>
         </dl>
       </div>
       <p className="text-sm leading-relaxed text-neutral-200/90">
-        Kalkulacja orientacyjna. Podstawą abonamentu jest bazowy czynsz najmu, bez opłat administracyjnych i mediów.
+        {copy.estimate}
       </p>
     </div>
   );

@@ -44,8 +44,8 @@ export function SiteFooterPl({
   homepage?: boolean;
   locale?: "pl" | "ru";
 }) {
-  const activeLocale = homepage ? locale : "pl";
-  const copy = footerText[activeLocale];
+  const copy = footerText[locale];
+  const isRussian = locale === "ru";
 
   return (
     <footer className="py-12 bg-gradient-to-b from-transparent to-[#0A2530]">
@@ -70,19 +70,19 @@ export function SiteFooterPl({
           {homepage ? (
             <nav aria-label={copy.navigation}>
               <ul className="space-y-2">
-                <li><a id="dla-najemcow" href={`/${activeLocale}/rent`} className="scroll-mt-20 hover:text-white">{copy.rent}</a></li>
-                <li><a id="wspolpraca" href={`/${activeLocale}/wspolpraca`} className="scroll-mt-20 hover:text-white">{copy.partnership}</a></li>
+                <li><a id="dla-najemcow" href={`/${locale}/rent`} className="scroll-mt-20 hover:text-white">{copy.rent}</a></li>
+                <li><a id="wspolpraca" href={`/${locale}/wspolpraca`} className="scroll-mt-20 hover:text-white">{copy.partnership}</a></li>
                 <li><a href="#numer-oferty" className="hover:text-white">{copy.propertyNumber}</a></li>
                 <li><a href="#contact" className="hover:text-white">{copy.contact}</a></li>
               </ul>
             </nav>
           ) : (
             <div>
-              <div className="text-white">Nawigacja</div>
+              <div className="text-white">{isRussian ? "Навигация" : "Nawigacja"}</div>
               <ul className="mt-2 space-y-2">
-                <li><a href="/pl#services" className="hover:text-white">Usługi</a></li>
-                <li><a href="/pl/wspolpraca" className="hover:text-white">Współpraca</a></li>
-                <li><a href="/pl#contact" className="hover:text-white">Kontakt</a></li>
+                <li><a href={isRussian ? "/ru#najem-split" : "/pl#services"} className="hover:text-white">{isRussian ? "Услуги" : "Usługi"}</a></li>
+                <li><a href={`/${locale}/wspolpraca`} className="hover:text-white">{copy.partnership}</a></li>
+                <li><a href={`/${locale}#contact`} className="hover:text-white">{copy.contact}</a></li>
               </ul>
             </div>
           )}
