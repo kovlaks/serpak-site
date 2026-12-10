@@ -76,7 +76,7 @@
   outline-offset: -4px;
 }
 
-/* The compact demo cards have their Polish labels embedded in the image. */
+/* The demo cards have their Polish labels embedded in the image. */
 .gallery button:has(> .photoOverlay) {
   position: relative;
   overflow: hidden;
@@ -105,8 +105,17 @@
   white-space: nowrap;
 }
 
-.photoOverlayTitle {
+.fullPhotoOverlay > span {
+  inset-inline: 8%;
+}
+
+.photoOverlayTitle,
+.longPhotoOverlayTitle {
   font-family: Georgia, ui-serif, serif;
   font-size: 7cqw;
   line-height: 1.2;
+}
+
+.longPhotoOverlayTitle {
+  font-size: 4.5cqw;
 }

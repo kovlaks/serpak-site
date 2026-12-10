@@ -10,13 +10,18 @@ import styles from "./demo-owner-content.module.css";
 import { fullDemoOwnerData } from "./full-demo-data";
 
 type DemoData = typeof demoOwnerData | typeof fullDemoOwnerData;
+type DemoLocale = keyof typeof demoCopy;
 
-const updateDateFormat = new Intl.DateTimeFormat("pl-PL", {
+const updateDateOptions = {
   day: "2-digit",
   month: "long",
   year: "numeric",
   timeZone: "UTC",
-});
+} as const;
+const updateDateFormats = {
+  pl: new Intl.DateTimeFormat("pl-PL", updateDateOptions),
+  ru: new Intl.DateTimeFormat("ru-RU", updateDateOptions),
+};
 
 function formatZloty(amount: number) {
   return `${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0zł`;
@@ -28,7 +33,7 @@ function DemoDate({ value }: { value: string }) {
 
 export function DemoRentalStatus({ rental = demoOwnerData.rental, locale = "pl" }: {
   rental?: typeof demoOwnerData.rental & { status?: string };
-  locale?: "pl" | "ru";
+  locale?: DemoLocale;
 }) {
   const copy = demoCopy[locale];
   const { brokerageAgreementSignedOn, tenantsFoundOn, durationLabel, status = copy.rented } = rental;
@@ -36,7 +41,7 @@ export function DemoRentalStatus({ rental = demoOwnerData.rental, locale = "pl" 
   return (
     <div className={`${styles.rentalStatus} ${propertyStyles.rentalStatus}`}>
       <div className={propertyStyles.rentalStatusHeader}>
-        <span className={propertyStyles.availabilityBadge} data-status="rented">{status}</span>
+        <span className={propertyStyles.availabilityBadge} data-status="rented">{translateDemoLabel(status, locale)}</span>
         <p>{translateDemoLabel(durationLabel, locale)}</p>
       </div>
       <div className={propertyStyles.rentalDates}>
@@ -92,7 +97,8 @@ function DemoInstallmentSchedule({ installments, copy }: {
   );
 }
 
-function DemoSettlements({ data, headingLevel, copy }: { data: DemoData; headingLevel: 3 | 5; copy: DemoCopy }) {
+function DemoSettlements({ data, headingLevel, locale }: { data: DemoData; headingLevel: 3 | 5; locale: DemoLocale }) {
+  const copy = demoCopy[locale];
   const { installments, monthlyInstallment, total, paid, remaining, next } = data.settlement;
   const Heading = `h${headingLevel}` as const;
 
@@ -110,7 +116,7 @@ function DemoSettlements({ data, headingLevel, copy }: { data: DemoData; heading
             <Heading className={styles.commissionTitle}>{copy.commission}</Heading>
             <p className={portalStyles.muted}>{copy.installmentSummary(installments.length, formatZloty(monthlyInstallment))}</p>
           </div>
-          <span className={portalStyles.badge}>{"property" in data ? data.property.packageName : copy.split}</span>
+          <span className={portalStyles.badge}>{"property" in data ? translateDemoLabel(data.property.packageName, locale) : copy.split}</span>
         </div>
         <dl className={settlementStyles.totals}>
           <div><dt>{copy.total}</dt><dd>{formatZloty(total)}</dd></div>
@@ -145,7 +151,7 @@ function DemoSettlements({ data, headingLevel, copy }: { data: DemoData; heading
   );
 }
 
-function DemoDocuments({ documents, locale }: { documents: DemoData["documents"]; locale: "pl" | "ru" }) {
+function DemoDocuments({ documents, locale }: { documents: DemoData["documents"]; locale: DemoLocale }) {
   const copy = demoCopy[locale];
   return (
     <>
@@ -159,7 +165,7 @@ function DemoDocuments({ documents, locale }: { documents: DemoData["documents"]
                 strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6" /></svg>
               {typeof document === "string" ? translateDemoLabel(title, locale) : (
                 <div className={styles.documentDetails}>
-                  <span>{title}</span>
+                  <span>{translateDemoLabel(title, locale)}</span>
                   <span className={portalStyles.muted}><DemoDate value={document.date} /></span>
                 </div>
               )}
@@ -175,9 +181,10 @@ function DemoReport({ data, id, headingLevel, locale }: {
   data: DemoData;
   id: string;
   headingLevel: 3 | 5;
-  locale: "pl" | "ru";
+  locale: DemoLocale;
 }) {
   const copy = demoCopy[locale];
+  const updateDateFormat = updateDateFormats[locale];
   return (
     <>
       <PortalSection id={`${id}-statistics`} title={copy.statistics} icon="statistics" headingLevel={headingLevel}>
@@ -189,7 +196,7 @@ function DemoReport({ data, id, headingLevel, locale }: {
                 <dd>
                   {value}
                   {index === 0 && "statisticsSource" in data && (
-                    <span className={reportStyles.metricSource}>Przykładowe źródło: {data.statisticsSource}</span>
+                    <span className={reportStyles.metricSource}>{copy.statisticsSource}: {data.statisticsSource}</span>
                   )}
                 </dd>
               </div>
@@ -199,9 +206,10 @@ function DemoReport({ data, id, headingLevel, locale }: {
             {copy.statisticsNote}
             {"statisticsUpdatedAt" in data && (
               <>
-                {" "}Przykładowe dane demonstracyjne.<br />
-                Ostatnia aktualizacja statystyk{" "}
-                <time dateTime={data.statisticsUpdatedAt}>{updateDateFormat.format(new Date(data.statisticsUpdatedAt))}</time>.
+                {" "}{copy.demoStatistics}.<br />
+                {copy.statisticsUpdated}{" "}
+                <time dateTime={data.statisticsUpdatedAt}>{updateDateFormat.format(new Date(data.statisticsUpdatedAt))}</time>
+                {locale === "pl" && "."}
               </>
             )}
           </p>
@@ -215,7 +223,7 @@ function DemoReport({ data, id, headingLevel, locale }: {
                 <span><DemoDate value={viewing.date} /> · <time dateTime={viewing.time}>{viewing.time}</time></span>
                 <span className={reportStyles.status}>{translateDemoLabel(viewing.status, locale)}</span>
               </div>
-              {"feedback" in viewing && <p className={reportStyles.entryText}>{viewing.feedback}</p>}
+              {"feedback" in viewing && <p className={reportStyles.entryText}>{translateDemoLabel(viewing.feedback, locale)}</p>}
             </li>
           ))}
         </ul>
@@ -238,56 +246,66 @@ function DemoReport({ data, id, headingLevel, locale }: {
   );
 }
 
-function DemoRentalDetails() {
+function DemoRentalDetails({ locale }: { locale: DemoLocale }) {
+  const copy = demoCopy[locale];
   const { property, rental } = fullDemoOwnerData;
 
   return (
-    <PortalSection id="owner-demo-rental-details" title="Informacje o najmie" icon="details" headingLevel={2}
-      summary={<>Czynsz: {formatZloty(property.rent)} miesięcznie</>}>
+    <PortalSection id="owner-demo-rental-details" title={copy.rentalDetails} icon="details" headingLevel={2}
+      summary={copy.rentSummary(formatZloty(property.rent))}>
       <dl className={portalStyles.facts}>
-        <div><dt>Numer nieruchomości</dt><dd>{property.id}</dd></div>
-        <div><dt>Typ nieruchomości</dt><dd>{property.type}</dd></div>
-        <div><dt>Liczba pokoi</dt><dd>{property.rooms}</dd></div>
-        <div><dt>Powierzchnia</dt><dd>{property.areaSqm} m²</dd></div>
-        <div><dt>Podpisanie umowy najmu</dt><dd><DemoDate value={rental.agreementSignedOn} /></dd></div>
-        <div><dt>Przekazanie mieszkania</dt><dd><DemoDate value={rental.handoverOn} /></dd></div>
-        <div><dt>Początek najmu</dt><dd><DemoDate value={rental.moveInOn} /></dd></div>
-        <div><dt>Okres najmu</dt><dd>{property.rentalMonths} miesięcy</dd></div>
-        <div><dt>Czynsz najmu</dt><dd>{formatZloty(property.rent)}</dd></div>
-        <div><dt>Opłaty administracyjne</dt><dd>{formatZloty(property.adminFee)}</dd></div>
-        <div><dt>Razem miesięcznie</dt><dd>{formatZloty(property.totalMonthly)}</dd></div>
-        <div><dt>Kaucja</dt><dd>{formatZloty(property.deposit)}</dd></div>
-        <div><dt>Prowizja dla najemcy</dt><dd>{formatZloty(property.tenantCommission)}</dd></div>
-        <div><dt>Pakiet właściciela</dt><dd>{property.packageName}</dd></div>
+        <div><dt>{copy.propertyNumber}</dt><dd>{property.id}</dd></div>
+        <div><dt>{copy.propertyType}</dt><dd>{translateDemoLabel(property.type, locale)}</dd></div>
+        <div><dt>{copy.roomCount}</dt><dd>{property.rooms}</dd></div>
+        <div><dt>{copy.area}</dt><dd>{property.areaSqm} m²</dd></div>
+        <div><dt>{copy.rentalAgreement}</dt><dd><DemoDate value={rental.agreementSignedOn} /></dd></div>
+        <div><dt>{copy.handover}</dt><dd><DemoDate value={rental.handoverOn} /></dd></div>
+        <div><dt>{copy.rentalStart}</dt><dd><DemoDate value={rental.moveInOn} /></dd></div>
+        <div><dt>{copy.rentalPeriod}</dt><dd>{copy.rentalDuration(property.rentalMonths)}</dd></div>
+        <div><dt>{copy.rent}</dt><dd>{formatZloty(property.rent)}</dd></div>
+        <div><dt>{copy.administrativeFees}</dt><dd>{formatZloty(property.adminFee)}</dd></div>
+        <div><dt>{copy.totalMonthly}</dt><dd>{formatZloty(property.totalMonthly)}</dd></div>
+        <div><dt>{copy.deposit}</dt><dd>{formatZloty(property.deposit)}</dd></div>
+        <div><dt>{copy.tenantCommission}</dt><dd>{formatZloty(property.tenantCommission)}</dd></div>
+        <div><dt>{copy.ownerPackage}</dt><dd>{translateDemoLabel(property.packageName, locale)}</dd></div>
       </dl>
     </PortalSection>
   );
 }
 
-const russianPhotoCards: Readonly<Partial<Record<string, { title: string; color: string }>>> = {
+const russianPhotoCards: Readonly<Partial<Record<string, {
+  title: string;
+  color: string;
+  fullTitle?: string;
+  longTitle?: boolean;
+}>>> = {
   "/owner-demo/salon.webp": { title: "Гостиная", color: "#e9e8e0" },
   "/owner-demo/kuchnia.webp": { title: "Кухня", color: "#efe8dd" },
-  "/owner-demo/lazienka.webp": { title: "Ванная", color: "#e2e9e9" },
+  "/owner-demo/sypialnia.webp": { title: "Спальня", color: "#eae4ed" },
+  "/owner-demo/lazienka.webp": { title: "Ванная", fullTitle: "Ванная комната", color: "#e2e9e9" },
+  "/owner-demo/przedpokoj.webp": { title: "Прихожая", color: "#eee6de" },
+  "/owner-demo/dokumentacja.webp": { title: "Фотофиксация состояния квартиры", color: "#e2e7e3", longTitle: true },
 };
 const russianPhotoCaption = "Демонстрационное изображение";
 
-function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData["photos"]; compact: boolean; locale: "pl" | "ru" }) {
+function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData["photos"]; compact: boolean; locale: DemoLocale }) {
   const localize = locale === "ru";
-  const localizedPhotos = localize ? photos.map((photo) => {
-    const card = russianPhotoCards[photo.url];
+  const cards = localize ? photos.map(({ url }) => {
+    const card = russianPhotoCards[url];
+    return card && { ...card, title: compact ? card.title : card.fullTitle ?? card.title };
+  }) : undefined;
+  const localizedPhotos = cards ? photos.map((photo, index) => {
+    const card = cards[index];
     return card ? { ...photo, alt: `${card.title} · ${russianPhotoCaption}` } : photo;
   }) : photos;
-  const overlays = localize ? photos.map(({ url }) => {
-    const card = russianPhotoCards[url];
-    return card && (
-      <span className={styles.photoOverlay} aria-hidden="true">
-        <span style={{ backgroundColor: card.color }}>
-          <span className={styles.photoOverlayTitle}>{card.title}</span>
-          <span>{russianPhotoCaption}</span>
-        </span>
+  const overlays = cards?.map((card) => card && (
+    <span className={compact ? styles.photoOverlay : `${styles.photoOverlay} ${styles.fullPhotoOverlay}`} aria-hidden="true">
+      <span style={{ backgroundColor: card.color }}>
+        <span className={card.longTitle ? styles.longPhotoOverlayTitle : styles.photoOverlayTitle}>{card.title}</span>
+        <span>{russianPhotoCaption}</span>
       </span>
-    );
-  }) : undefined;
+    </span>
+  ));
 
   return (
     <div className={styles.gallery}>
@@ -308,9 +326,8 @@ function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData["photo
   );
 }
 
-export function DemoOwnerSections({ compact = false, locale = "pl" }: { compact?: boolean; locale?: "pl" | "ru" }) {
-  const demoLocale = compact ? locale : "pl";
-  const copy = demoCopy[demoLocale];
+export function DemoOwnerSections({ compact = false, locale = "pl" }: { compact?: boolean; locale?: DemoLocale }) {
+  const copy = demoCopy[locale];
   const data = compact ? demoOwnerData : fullDemoOwnerData;
   const id = compact ? "owner-demo-widget" : "owner-demo";
   const name = compact ? `${id}-sections` : undefined;
@@ -321,17 +338,17 @@ export function DemoOwnerSections({ compact = false, locale = "pl" }: { compact?
     <div className={`${portalStyles.portal} ${styles.sections}`}>
       <PortalSection id={`${id}-settlements`} title={copy.settlements} icon="settlement" headingLevel={headingLevel}
         name={name} open={compact || undefined}>
-        <DemoSettlements data={data} headingLevel={subheadingLevel} copy={copy} />
+        <DemoSettlements data={data} headingLevel={subheadingLevel} locale={locale} />
       </PortalSection>
       <PortalSection id={`${id}-documents`} title={copy.documents} icon="documents" name={name} headingLevel={headingLevel}>
-        <DemoDocuments documents={data.documents} locale={demoLocale} />
+        <DemoDocuments documents={data.documents} locale={locale} />
       </PortalSection>
-      {!compact && <DemoRentalDetails />}
+      {!compact && <DemoRentalDetails locale={locale} />}
       <PortalSection id={`${id}-report`} title={copy.report} icon="report" name={name} headingLevel={headingLevel}>
-        <DemoReport data={data} id={id} headingLevel={subheadingLevel} locale={demoLocale} />
+        <DemoReport data={data} id={id} headingLevel={subheadingLevel} locale={locale} />
       </PortalSection>
       <PortalSection id={`${id}-photos`} title={copy.photos} icon="photos" name={name} headingLevel={headingLevel}>
-        <DemoPhotoGallery photos={data.photos} compact={compact} locale={demoLocale} />
+        <DemoPhotoGallery photos={data.photos} compact={compact} locale={locale} />
       </PortalSection>
     </div>
   );

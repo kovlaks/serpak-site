@@ -1,4 +1,8 @@
 const pl = {
+  pageTitle: "Strefa właściciela - DEMO",
+  pageDescription: "Przykładowy panel właściciela Strefy Najmu.",
+  demoNotice: "To jest wersja demonstracyjna. Wszystkie dane są przykładowe.",
+  exitDemo: "Zakończ demo",
   rented: "Wynajęte",
   brokerageAgreement: "Umowa pośrednictwa",
   tenantsFound: "Znalezienie najemców",
@@ -22,9 +26,29 @@ const pl = {
   documents: "Dokumenty",
   demoDocuments: "Dokumenty demonstracyjne",
   documentsIntro: "Przykładowa lista dokumentów dostępnych dla właściciela.",
+  rentalDetails: "Informacje o najmie",
+  rentSummary: (amount: string) => `Czynsz: ${amount} miesięcznie`,
+  propertyNumber: "Numer nieruchomości",
+  propertyType: "Typ nieruchomości",
+  roomCount: "Liczba pokoi",
+  area: "Powierzchnia",
+  rentalAgreement: "Podpisanie umowy najmu",
+  handover: "Przekazanie mieszkania",
+  rentalStart: "Początek najmu",
+  rentalPeriod: "Okres najmu",
+  rentalDuration: (months: number) => `${months} miesięcy`,
+  rent: "Czynsz najmu",
+  administrativeFees: "Opłaty administracyjne",
+  totalMonthly: "Razem miesięcznie",
+  deposit: "Kaucja",
+  tenantCommission: "Prowizja dla najemcy",
+  ownerPackage: "Pakiet właściciela",
   report: "Raport właściciela",
   statistics: "Statystyki",
   statisticsNote: "Statystyki uzupełniane przez agencję.",
+  statisticsSource: "Przykładowe źródło",
+  statisticsUpdated: "Ostatnia aktualizacja statystyk",
+  demoStatistics: "Przykładowe dane demonstracyjne",
   viewings: "Prezentacje",
   updates: "Aktualizacje",
   photos: "Zdjęcia dla właściciela",
@@ -35,6 +59,10 @@ const pl = {
 export const demoCopy = {
   pl,
   ru: {
+    pageTitle: "Кабинет собственника - DEMO",
+    pageDescription: "Демонстрационный кабинет собственника недвижимости.",
+    demoNotice: "Это демонстрационная версия. Все данные приведены в качестве примера.",
+    exitDemo: "Завершить демонстрацию",
     rented: "Сдано",
     brokerageAgreement: "Договор с агентством",
     tenantsFound: "Арендаторы найдены",
@@ -58,9 +86,29 @@ export const demoCopy = {
     documents: "Документы",
     demoDocuments: "Демонстрационные документы",
     documentsIntro: "Пример списка документов, доступных собственнику.",
+    rentalDetails: "Информация об аренде",
+    rentSummary: (amount) => `Арендная плата: ${amount} в месяц`,
+    propertyNumber: "Номер объекта",
+    propertyType: "Тип недвижимости",
+    roomCount: "Количество комнат",
+    area: "Площадь",
+    rentalAgreement: "Подписание договора аренды",
+    handover: "Передача квартиры",
+    rentalStart: "Начало аренды",
+    rentalPeriod: "Срок аренды",
+    rentalDuration: (months) => `${months} месяцев`,
+    rent: "Арендная плата",
+    administrativeFees: "Административные платежи",
+    totalMonthly: "Всего в месяц",
+    deposit: "Залог",
+    tenantCommission: "Комиссия для арендатора",
+    ownerPackage: "Тариф собственника",
     report: "Отчёт для собственника",
     statistics: "Статистика",
     statisticsNote: "Статистика обновляется агентством.",
+    statisticsSource: "Пример источника",
+    statisticsUpdated: "Последнее обновление статистики",
+    demoStatistics: "Демонстрационные данные",
     viewings: "Показы",
     updates: "Обновления",
     photos: "Фотографии для собственника",
@@ -71,7 +119,7 @@ export const demoCopy = {
 
 export type DemoCopy = typeof pl;
 
-const compactRussianLabels: Readonly<Partial<Record<string, string>>> = {
+const russianLabels: Readonly<Partial<Record<string, string>>> = {
   "Najemcy znalezieni w 7 dni": "Арендаторы найдены за 7 дней",
   "Umowa pośrednictwa.pdf": "Договор с агентством.pdf",
   "Umowa najmu.pdf": "Договор аренды.pdf",
@@ -86,8 +134,51 @@ const compactRussianLabels: Readonly<Partial<Record<string, string>>> = {
   "Podpisanie umowy najmu.": "Подписан договор аренды.",
   "Znaleziono odpowiednich najemców.": "Найдены подходящие арендаторы.",
   "Publikacja ogłoszenia.": "Опубликовано объявление.",
+  [demoCopy.pl.rented]: demoCopy.ru.rented,
+  [demoCopy.pl.split]: demoCopy.ru.split,
+  "Mieszkanie demonstracyjne": "Демонстрационная квартира",
+  "Warszawa, Polska": "Варшава, Польша",
+  "Mieszkanie": "Квартира",
+  [demoCopy.pl.brokerageAgreement]: demoCopy.ru.brokerageAgreement,
+  "Umowa najmu": "Договор аренды",
+  "Protokół zdawczo-odbiorczy": "Акт приёма-передачи",
+  "Dokumentacja fotograficzna": "Фотодокументация",
+  "Stany liczników": "Показания счётчиков",
+  "Pierwsza prezentacja mieszkania.": "Первый показ квартиры.",
+  "Druga prezentacja mieszkania.": "Второй показ квартиры.",
+  "Trzecia prezentacja mieszkania.": "Третий показ квартиры.",
+  "Czwarta prezentacja mieszkania.": "Четвёртый показ квартиры.",
+  "Prezentacja odwołana przez zainteresowanego.": "Показ отменён потенциальным арендатором.",
+  "Piąta prezentacja. Znaleziono odpowiednich najemców.": "Пятый показ. Найдены подходящие арендаторы.",
+  "Wprowadzenie się najemców do mieszkania. Rozpoczęcie okresu najmu.":
+    "Арендаторы заселились в квартиру. Начался период аренды.",
+  "Przekazanie mieszkania najemcom. Sporządzono protokół zdawczo-odbiorczy oraz przekazano klucze.":
+    "Квартира передана арендаторам. Составлен акт приёма-передачи и переданы ключи.",
+  "Wykonano dokumentację fotograficzną stanu mieszkania oraz zapisano stany liczników.":
+    "Выполнена фотофиксация состояния квартиры и записаны показания счётчиков.",
+  "Zakończono przygotowanie mieszkania do przekazania najemcom.":
+    "Завершена подготовка квартиры к передаче арендаторам.",
+  "Podpisano umowę najmu. Ustalono termin przekazania mieszkania.":
+    "Подписан договор аренды. Согласована дата передачи квартиры.",
+  "Opracowano plan przygotowania mieszkania przed wydaniem najemcom.":
+    "Подготовлен план работ перед передачей квартиры арендаторам.",
+  "Piąta prezentacja mieszkania. Znaleziono odpowiednich najemców.":
+    "Проведён пятый показ квартиры. Найдены подходящие арендаторы.",
+  "Zaktualizowano informacje w ogłoszeniu i uporządkowano harmonogram prezentacji.":
+    "Обновлена информация в объявлении и упорядочен график показов.",
+  "Odbyła się czwarta prezentacja nieruchomości.": "Проведён четвёртый показ недвижимости.",
+  "Odbyła się trzecia prezentacja mieszkania.": "Проведён третий показ квартиры.",
+  "Zaktualizowano zdjęcia w ogłoszeniu. Dodano nowe ujęcia salonu i kuchni.":
+    "Обновлены фотографии в объявлении. Добавлены новые снимки гостиной и кухни.",
+  "Odbyła się druga prezentacja mieszkania.": "Проведён второй показ квартиры.",
+  "Odbyła się pierwsza prezentacja mieszkania.": "Проведён первый показ квартиры.",
+  "Opublikowano ogłoszenie na portalu nieruchomości.": "Объявление опубликовано на портале недвижимости.",
+  "Przygotowano opis nieruchomości oraz materiały fotograficzne do ogłoszenia.":
+    "Подготовлены описание недвижимости и фотографии для объявления.",
+  "Podpisano umowę pośrednictwa i rozpoczęto współpracę w ramach Najem Split.":
+    "Подписан договор с агентством и начато сотрудничество по тарифу Split.",
 };
 
 export function translateDemoLabel(label: string, locale: "pl" | "ru") {
-  return locale === "ru" ? compactRussianLabels[label] ?? label : label;
+  return locale === "ru" ? russianLabels[label] ?? label : label;
 }
