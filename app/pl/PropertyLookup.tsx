@@ -77,7 +77,7 @@ export default function PropertyLookup() {
     <section
       id="numer-oferty"
       aria-labelledby="property-lookup-heading"
-      className={`scroll-mt-20 ${styles.lookup}`}
+      className={`scroll-mt-20 ${styles.lightSection}`}
     >
       <Container className="grid gap-1 py-2.5 sm:flex sm:items-start sm:gap-4">
         <div className="relative flex items-center gap-1 sm:min-h-11 sm:shrink-0">
@@ -90,7 +90,7 @@ export default function PropertyLookup() {
               aria-expanded={isHelpOpen}
               aria-describedby={isHelpOpen ? "property-lookup-help" : undefined}
               onClick={() => setIsHelpOpen((open) => !open)}
-              className="flex h-8 w-8 items-center justify-center rounded-full text-amber-200 hover:bg-white/10"
+              className="flex h-8 w-8 items-center justify-center rounded-full hover:bg-sky-200 active:bg-sky-200"
             >
               <span aria-hidden="true" className="flex h-5 w-5 items-center justify-center rounded-full border border-current font-serif text-sm leading-none">i</span>
             </button>
@@ -132,7 +132,7 @@ export default function PropertyLookup() {
               disabled={!isReady}
               aria-disabled={isPending || undefined}
               aria-busy={isPending}
-              className={`min-h-11 shrink-0 aria-disabled:cursor-wait ${buttonStyle(!isReady || isPending)}`}
+              className={`min-h-11 shrink-0 aria-disabled:cursor-wait ${buttonStyle(!isReady || isPending)} ${styles.lookupButton}`}
             >
               Sprawdź
             </button>

@@ -21,12 +21,12 @@ const timeline = [
 
 export function HomeTenantDiscount() {
   return (
-    <section aria-labelledby="tenant-discount-title" className={`${styles.section} ${styles.ownerSection}`}>
+    <section aria-labelledby="tenant-discount-title" className={`${styles.section} ${styles.ownerSection} ${styles.lightSection}`}>
       <Container className="grid gap-5 md:grid-cols-[minmax(0,9fr)_minmax(0,11fr)] md:grid-rows-[1fr_auto_auto_1fr] md:gap-x-9 md:gap-y-0 lg:gap-x-16">
         <div className="min-w-0 md:col-start-1 md:row-start-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">NAJEM SPLIT</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--home-panel)]">NAJEM SPLIT</p>
           <h2 id="tenant-discount-title" className={`mt-3 ${styles.sectionHeading}`}>Zmiana najemcy z rabatem</h2>
-          <p className={`mt-4 max-w-md ${styles.sectionCopy}`}>
+          <p className="mt-4 max-w-md leading-relaxed text-[#0C2D3A]/80">
             Jeśli najemca wyprowadzi się wcześniej, pozostałe przyszłe raty mogą obniżyć koszt znalezienia kolejnego najemcy.
           </p>
         </div>
