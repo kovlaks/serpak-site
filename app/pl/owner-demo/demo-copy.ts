@@ -115,7 +115,64 @@ export const demoCopy = {
     galleryIntro: "Пример галереи с демонстрационными изображениями.",
     installmentSummary: (count, amount) => `${count} платежей по ${amount}`,
   },
-} satisfies Record<"pl" | "ru", typeof pl>;
+  en: {
+    pageTitle: "Owner Portal - DEMO",
+    pageDescription: "A sample Owner Portal within the Rental Portal.",
+    demoNotice: "This is a demonstration version. All data is provided for illustrative purposes.",
+    exitDemo: "Exit Demo",
+    rented: "Let",
+    brokerageAgreement: "Brokerage Agreement",
+    tenantsFound: "Tenants Found",
+    settlements: "Agency Payments",
+    nextPayment: "Next Payment",
+    commission: "Brokerage Commission",
+    split: "Split Plan",
+    total: "Total Amount",
+    paid: "Paid",
+    remaining: "Outstanding Amount",
+    showDetails: "View Details",
+    hideDetails: "Hide Details",
+    schedule: "Instalment Schedule",
+    progress: "Instalment payment progress",
+    installment: "Instalment",
+    dueDate: "Payment Due Date",
+    amount: "Amount",
+    status: "Status",
+    pending: "Awaiting Payment",
+    interest: "Interest",
+    documents: "Documents",
+    demoDocuments: "Demonstration documents",
+    documentsIntro: "A sample list of documents available to the property owner.",
+    rentalDetails: "Rental Details",
+    rentSummary: (amount) => `Rent: ${amount} per month`,
+    propertyNumber: "Property Reference Number",
+    propertyType: "Property Type",
+    roomCount: "Number of Rooms",
+    area: "Floor Area",
+    rentalAgreement: "Rental Agreement Signed",
+    handover: "Apartment Handover",
+    rentalStart: "Start of Tenancy",
+    rentalPeriod: "Tenancy Period",
+    rentalDuration: (months) => `${months} months`,
+    rent: "Rent",
+    administrativeFees: "Administration Charges",
+    totalMonthly: "Monthly Total",
+    deposit: "Security Deposit",
+    tenantCommission: "Tenant Commission",
+    ownerPackage: "Owner's Plan",
+    report: "Owner Report",
+    statistics: "Statistics",
+    statisticsNote: "The agency updates these statistics.",
+    statisticsSource: "Sample source",
+    statisticsUpdated: "Statistics last updated",
+    demoStatistics: "Sample demonstration data",
+    viewings: "Viewings",
+    updates: "Updates",
+    photos: "Property Photos",
+    galleryIntro: "A sample gallery with demonstration images.",
+    installmentSummary: (count, amount) => `${count} instalments of ${amount}`,
+  },
+} satisfies Record<"pl" | "ru" | "en", typeof pl>;
 
 export type DemoCopy = typeof pl;
 
@@ -179,6 +236,68 @@ const russianLabels: Readonly<Partial<Record<string, string>>> = {
     "Подписан договор с агентством и начато сотрудничество по тарифу Split.",
 };
 
-export function translateDemoLabel(label: string, locale: "pl" | "ru") {
-  return locale === "ru" ? russianLabels[label] ?? label : label;
+const englishLabels: Readonly<Partial<Record<string, string>>> = {
+  "Najemcy znalezieni w 7 dni": "Tenants found in 7 days",
+  "Umowa pośrednictwa.pdf": "Brokerage Agreement.pdf",
+  "Umowa najmu.pdf": "Rental Agreement.pdf",
+  "Protokół zdawczo-odbiorczy.pdf": "Handover Report.pdf",
+  "Wyświetlenia ogłoszeń": "Listing Views",
+  "Zapytania": "Enquiries",
+  "Umówione prezentacje": "Scheduled Viewings",
+  "Odbyte prezentacje": "Completed Viewings",
+  "Odbyta": "Completed",
+  "Odwołana": "Cancelled",
+  "Przekazanie mieszkania najemcom.": "The apartment was handed over to the tenants.",
+  "Podpisanie umowy najmu.": "The rental agreement was signed.",
+  "Znaleziono odpowiednich najemców.": "Suitable tenants were found.",
+  "Publikacja ogłoszenia.": "The listing was published.",
+  [demoCopy.pl.rented]: demoCopy.en.rented,
+  [demoCopy.pl.split]: demoCopy.en.split,
+  "Mieszkanie demonstracyjne": "Demonstration Apartment",
+  "Warszawa, Polska": "Warsaw, Poland",
+  "Mieszkanie": "Apartment",
+  [demoCopy.pl.brokerageAgreement]: demoCopy.en.brokerageAgreement,
+  "Umowa najmu": "Rental Agreement",
+  "Protokół zdawczo-odbiorczy": "Handover Report",
+  "Dokumentacja fotograficzna": "Photographic Documentation",
+  "Stany liczników": "Meter Readings",
+  "Pierwsza prezentacja mieszkania.": "First viewing of the apartment.",
+  "Druga prezentacja mieszkania.": "Second viewing of the apartment.",
+  "Trzecia prezentacja mieszkania.": "Third viewing of the apartment.",
+  "Czwarta prezentacja mieszkania.": "Fourth viewing of the apartment.",
+  "Prezentacja odwołana przez zainteresowanego.": "The prospective tenant cancelled the viewing.",
+  "Piąta prezentacja. Znaleziono odpowiednich najemców.": "Fifth viewing. Suitable tenants were found.",
+  "Wprowadzenie się najemców do mieszkania. Rozpoczęcie okresu najmu.":
+    "The tenants moved into the apartment and the tenancy began.",
+  "Przekazanie mieszkania najemcom. Sporządzono protokół zdawczo-odbiorczy oraz przekazano klucze.":
+    "The apartment was handed over to the tenants. The handover report was prepared and the keys were handed over.",
+  "Wykonano dokumentację fotograficzną stanu mieszkania oraz zapisano stany liczników.":
+    "The apartment's condition was documented in photographs and meter readings were recorded.",
+  "Zakończono przygotowanie mieszkania do przekazania najemcom.":
+    "The apartment was ready to hand over to the tenants.",
+  "Podpisano umowę najmu. Ustalono termin przekazania mieszkania.":
+    "The rental agreement was signed and the apartment handover date was agreed.",
+  "Opracowano plan przygotowania mieszkania przed wydaniem najemcom.":
+    "A plan was drawn up to prepare the apartment for handover to the tenants.",
+  "Piąta prezentacja mieszkania. Znaleziono odpowiednich najemców.":
+    "Fifth viewing of the apartment. Suitable tenants were found.",
+  "Zaktualizowano informacje w ogłoszeniu i uporządkowano harmonogram prezentacji.":
+    "The listing was updated and the viewing schedule was organised.",
+  "Odbyła się czwarta prezentacja nieruchomości.": "The fourth property viewing took place.",
+  "Odbyła się trzecia prezentacja mieszkania.": "The third apartment viewing took place.",
+  "Zaktualizowano zdjęcia w ogłoszeniu. Dodano nowe ujęcia salonu i kuchni.":
+    "The listing photos were updated with new images of the living room and kitchen.",
+  "Odbyła się druga prezentacja mieszkania.": "The second apartment viewing took place.",
+  "Odbyła się pierwsza prezentacja mieszkania.": "The first apartment viewing took place.",
+  "Opublikowano ogłoszenie na portalu nieruchomości.": "The listing was published on a property portal.",
+  "Przygotowano opis nieruchomości oraz materiały fotograficzne do ogłoszenia.":
+    "The property description and photographs were prepared for the listing.",
+  "Podpisano umowę pośrednictwa i rozpoczęto współpracę w ramach Najem Split.":
+    "The brokerage agreement was signed and work began under the Split Plan.",
+};
+
+const translatedLabels = { ru: russianLabels, en: englishLabels };
+
+export function translateDemoLabel(label: string, locale: keyof typeof demoCopy) {
+  return locale === "pl" ? label : translatedLabels[locale][label] ?? label;
 }

@@ -362,7 +362,7 @@ export default function NajemSplitPage() {
             </p>
           </section>
 
-          <section className="space-y-6">
+          <section id="rabat" className="space-y-6">
             <div className="max-w-3xl">
               <h2 className={headingClass}>Has Your Tenant Moved Out Early?</h2>
               <p className="mt-4 text-lg font-semibold text-amber-100">You may qualify for a reduced commission when you let the property again.</p>

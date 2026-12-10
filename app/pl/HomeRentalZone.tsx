@@ -22,6 +22,7 @@ const copy = {
     widgetInstruction: "Kliknij wybraną sekcję i sprawdź, jak działa Strefa Najmu.",
     demoTitle: "Strefa właściciela",
     demoNote: "Wersja demonstracyjna · Przykładowe dane",
+    openDemo: null,
   },
   ru: {
     eyebrow: "ЛИЧНЫЙ КАБИНЕТ",
@@ -41,9 +42,27 @@ const copy = {
     demoNote: "Демонстрационная версия · Пример данных",
     openDemo: "DEMO — открыть полную демонстрацию кабинета собственника",
   },
+  en: {
+    eyebrow: "RENTAL PORTAL",
+    heading: "Your Property Under Control.",
+    description: "Documents, payments and rental information in one place.",
+    features: [
+      "Updates on your rental progress",
+      "Commission instalments and tenant payments in one place",
+      "Documents always at hand",
+      "Request additional services directly through your portal",
+    ],
+    terms: "The Rental Portal is free for property owners who let their property through us. Additional services are optional.",
+    cta: "See How the Rental Portal Works",
+    widgetHeading: "Try the Owner Portal",
+    widgetInstruction: "Select a section to see how the Rental Portal works.",
+    demoTitle: "Owner Portal",
+    demoNote: "Demonstration version · Sample data",
+    openDemo: "DEMO — open the full Owner Portal demonstration",
+  },
 };
 
-export function HomeRentalZone({ locale = "pl" }: { locale?: "pl" | "ru" } = {}) {
+export function HomeRentalZone({ locale = "pl" }: { locale?: keyof typeof copy } = {}) {
   const text = copy[locale];
   return (
     <section
@@ -95,8 +114,8 @@ export function HomeRentalZone({ locale = "pl" }: { locale?: "pl" | "ru" } = {})
               <header>
                 <div className={demoStyles.widgetTitle}>
                   <p className="font-serif text-xl sm:text-2xl">{text.demoTitle}</p>
-                  {locale === "ru" ? (
-                    <a className={demoStyles.demoBadge} href="/ru/strefa-najmu/demo" aria-label={copy.ru.openDemo}>DEMO</a>
+                  {text.openDemo ? (
+                    <a className={demoStyles.demoBadge} href={`/${locale}/strefa-najmu/demo`} aria-label={text.openDemo}>DEMO</a>
                   ) : <span className={demoStyles.demoBadge}>DEMO</span>}
                 </div>
                 <p className={demoStyles.demoNote}>{text.demoNote}</p>

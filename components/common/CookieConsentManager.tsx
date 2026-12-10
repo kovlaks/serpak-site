@@ -142,7 +142,7 @@ export function CookieConsentManager() {
   const pathname = usePathname();
   const lang = useMemo(() => detectLanguage(pathname || "/"), [pathname]);
   const t = translations[lang];
-  const homepageOverlay = pathname === "/pl" || pathname === "/ru";
+  const homepageOverlay = pathname === "/pl" || pathname === "/ru" || pathname === "/en";
 
   const [consent, setConsent] = useState<ConsentState>(baseConsent);
   const [showBanner, setShowBanner] = useState(false);

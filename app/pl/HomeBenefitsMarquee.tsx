@@ -4,19 +4,52 @@ import { useState } from "react";
 import styles from "./home.module.css";
 
 const benefits = [
-  { pl: ["12 rat", "BEZ ODSETEK"], ru: ["12 платежей", "БЕЗ ПРОЦЕНТОВ"] },
-  { pl: ["Do 100%", "RABATU PRZY ZMIANIE NAJEMCY"], ru: ["До 100%", "СКИДКИ ПРИ ЗАМЕНЕ АРЕНДАТОРА"] },
-  { pl: ["14 dni", "WSPARCIA PO WYNAJMIE"], ru: ["14 дней", "ПОДДЕРЖКИ ПОСЛЕ СДАЧИ"] },
-  { pl: ["Indywidualna", "UMOWA NAJMU"], ru: ["Индивидуальный", "ДОГОВОР АРЕНДЫ"] },
-  { pl: ["2 modele", "PŁATNOŚCI PROWIZJI"], ru: ["2 способа", "ОПЛАТЫ КОМИССИИ"] },
+  {
+    pl: ["12 rat", "BEZ ODSETEK"],
+    ru: ["12 платежей", "БЕЗ ПРОЦЕНТОВ"],
+    en: ["12 instalments", "INTEREST-FREE"],
+  },
+  {
+    pl: ["Do 100%", "RABATU PRZY ZMIANIE NAJEMCY"],
+    ru: ["До 100%", "СКИДКИ ПРИ ЗАМЕНЕ АРЕНДАТОРА"],
+    en: ["Up to 100%", "DISCOUNT ON TENANT REPLACEMENT"],
+  },
+  {
+    pl: ["14 dni", "WSPARCIA PO WYNAJMIE"],
+    ru: ["14 дней", "ПОДДЕРЖКИ ПОСЛЕ СДАЧИ"],
+    en: ["14 days", "SUPPORT AFTER LETTING"],
+  },
+  {
+    pl: ["Indywidualna", "UMOWA NAJMU"],
+    ru: ["Индивидуальный", "ДОГОВОР АРЕНДЫ"],
+    en: ["Tailored", "RENTAL AGREEMENT"],
+  },
+  {
+    pl: ["2 modele", "PŁATNOŚCI PROWIZJI"],
+    ru: ["2 способа", "ОПЛАТЫ КОМИССИИ"],
+    en: ["2 options", "COMMISSION PAYMENT"],
+  },
   {
     pl: ["5%", "ASYSTENT NAJMU · MIESIĘCZNIE"],
     ru: ["5%", "СОПРОВОЖДЕНИЕ АРЕНДЫ · ЕЖЕМЕСЯЧНО"],
+    en: ["5%", "RENTAL ASSISTANCE · MONTHLY"],
     paidExtra: true,
   },
-  { pl: ["2D", "PLAN MIESZKANIA"], ru: ["2D", "ПЛАНИРОВКА КВАРТИРЫ"] },
-  { pl: ["3D", "WIRTUALNY SPACER"], ru: ["3D", "ВИРТУАЛЬНЫЙ ТУР"] },
-  { pl: ["Panel właściciela", "WSZYSTKO O NAJMIE"], ru: ["Кабинет собственника", "ВСЯ ИНФОРМАЦИЯ ОБ АРЕНДЕ"] },
+  {
+    pl: ["2D", "PLAN MIESZKANIA"],
+    ru: ["2D", "ПЛАНИРОВКА КВАРТИРЫ"],
+    en: ["2D", "FLOOR PLAN"],
+  },
+  {
+    pl: ["3D", "WIRTUALNY SPACER"],
+    ru: ["3D", "ВИРТУАЛЬНЫЙ ТУР"],
+    en: ["3D", "VIRTUAL TOUR"],
+  },
+  {
+    pl: ["Panel właściciela", "WSZYSTKO O NAJMIE"],
+    ru: ["Кабинет собственника", "ВСЯ ИНФОРМАЦИЯ ОБ АРЕНДЕ"],
+    en: ["Owner Portal", "ALL YOUR RENTAL INFORMATION"],
+  },
 ];
 
 const copy = {
@@ -30,9 +63,14 @@ const copy = {
     pause: "Приостановить анимацию преимуществ",
     paidExtra: "Дополнительная платная услуга",
   },
+  en: {
+    label: "Rental benefits and services",
+    pause: "Pause benefits animation",
+    paidExtra: "Additional paid service",
+  },
 };
 
-export default function HomeBenefitsMarquee({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+export default function HomeBenefitsMarquee({ locale = "pl" }: { locale?: keyof typeof copy }) {
   const text = copy[locale];
   const [touchHeld, setTouchHeld] = useState(false);
 

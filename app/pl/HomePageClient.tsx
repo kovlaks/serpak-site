@@ -1,6 +1,7 @@
 import { Container } from "../../components/layout/Container";
 import { SiteFooterPl } from "../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../components/layout/SiteHeaderPl";
+import { englishHomeFaq } from "../en/home-copy";
 import { russianHomeFaq } from "../ru/home-copy";
 import { FaqAccordion } from "./landlord/FaqAccordion";
 import HomeBenefitsMarquee from "./HomeBenefitsMarquee";
@@ -27,6 +28,11 @@ const additionalServices = [
       description: "Интерактивная презентация квартиры или дома.",
       price: "От 500 zł с НДС",
     },
+    en: {
+      title: "3D Virtual Tour",
+      description: "An interactive presentation of an apartment or house.",
+      price: "From 500 zł including VAT",
+    },
   },
   {
     path: "asystent-najmu",
@@ -41,6 +47,12 @@ const additionalServices = [
       description: "Дополнительная поддержка собственника на протяжении срока аренды.",
       price: "5% ежемесячно",
       note: "Абонентская плата рассчитывается от базовой арендной платы. Цена с НДС.",
+    },
+    en: {
+      title: "Rental Assistance",
+      description: "Additional support for property owners throughout the tenancy.",
+      price: "5% per month",
+      note: "Subscription based on the monthly base rent, including VAT.",
     },
   },
 ];
@@ -85,16 +97,46 @@ const faqItems = [
   },
 ];
 
+const copy = {
+  pl: {
+    pageId: "polish-home",
+    services: "Dodatkowe możliwości",
+    servicesIntro: "Strefa Najmu obejmuje bezpłatny dostęp do informacji o najmie, dokumentów i rozliczeń. Asystent Najmu (5% miesięcznie) i sprzątanie to dodatkowe usługi płatne.",
+    faqTitle: "Najczęściej zadawane pytania",
+    faq: faqItems,
+    contactTitle: "Masz mieszkanie do wynajęcia?",
+    contactIntro: "Zostaw numer telefonu. Oddzwonimy i omówimy możliwości współpracy.",
+  },
+  ru: {
+    pageId: "russian-home",
+    services: "Дополнительные возможности",
+    servicesIntro: "Личный кабинет предоставляет бесплатный доступ к информации об аренде, документам и расчётам. Сопровождение аренды (5% ежемесячно) и уборка являются дополнительными платными услугами.",
+    faqTitle: "Часто задаваемые вопросы",
+    faq: russianHomeFaq,
+    contactTitle: "Хотите сдать квартиру?",
+    contactIntro: "Оставьте номер телефона. Мы перезвоним вам и обсудим условия сотрудничества.",
+  },
+  en: {
+    pageId: "english-home",
+    services: "Additional Services",
+    servicesIntro: "The Rental Portal provides free access to rental information, documents and payments. Rental Assistance (5% per month) and cleaning are additional paid services.",
+    faqTitle: "Frequently Asked Questions",
+    faq: englishHomeFaq,
+    contactTitle: "Have a Property to Let?",
+    contactIntro: "Leave your phone number. We will call you back to discuss how we can work together.",
+  },
+};
+
 const headingClass = styles.sectionHeading;
 const serviceHeadingClass = "font-serif text-3xl text-white sm:text-4xl";
 const sectionClass = `scroll-mt-20 ${styles.section}`;
 const ownerSectionClass = `${sectionClass} ${styles.ownerSection}`;
 
-export default function HomePageClient({ locale = "pl" }: { locale?: "pl" | "ru" }) {
-  const isRussian = locale === "ru";
+export default function HomePageClient({ locale = "pl" }: { locale?: keyof typeof copy }) {
+  const text = copy[locale];
 
   return (
-    <div id={isRussian ? "russian-home" : "polish-home"} className={styles.home}>
+    <div id={text.pageId} className={styles.home}>
       <SiteHeaderPl homepage locale={locale} />
 
       <main>
@@ -109,11 +151,9 @@ export default function HomePageClient({ locale = "pl" }: { locale?: "pl" | "ru"
 
         <section id="uslugi-dodatkowe" aria-labelledby="additional-services-title" className={ownerSectionClass}>
           <Container>
-            <h2 id="additional-services-title" className={serviceHeadingClass}>{isRussian ? "Дополнительные возможности" : "Dodatkowe możliwości"}</h2>
+            <h2 id="additional-services-title" className={serviceHeadingClass}>{text.services}</h2>
             <p className={`mt-3 max-w-3xl ${styles.sectionCopy}`}>
-              {isRussian
-                ? "Личный кабинет предоставляет бесплатный доступ к информации об аренде, документам и расчётам. Сопровождение аренды (5% ежемесячно) и уборка являются дополнительными платными услугами."
-                : "Strefa Najmu obejmuje bezpłatny dostęp do informacji o najmie, dokumentów i rozliczeń. Asystent Najmu (5% miesięcznie) i sprzątanie to dodatkowe usługi płatne."}
+              {text.servicesIntro}
             </p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4">
               {additionalServices.map(({ path, [locale]: { title, description, price, note } }) => (
@@ -136,9 +176,9 @@ export default function HomePageClient({ locale = "pl" }: { locale?: "pl" | "ru"
         <section id="faq" aria-labelledby="faq-title" className={`${ownerSectionClass} ${styles.lightSection}`}>
           <Container>
             <div className="mx-auto max-w-4xl">
-              <h2 id="faq-title" className={`mb-5 ${headingClass}`}>{isRussian ? "Часто задаваемые вопросы" : "Najczęściej zadawane pytania"}</h2>
+              <h2 id="faq-title" className={`mb-5 ${headingClass}`}>{text.faqTitle}</h2>
               <div className={detailStyles.faq}>
-                <FaqAccordion items={isRussian ? russianHomeFaq : faqItems} />
+                <FaqAccordion items={text.faq} />
               </div>
             </div>
           </Container>
@@ -148,11 +188,9 @@ export default function HomePageClient({ locale = "pl" }: { locale?: "pl" | "ru"
           <Container>
             <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10">
               <div>
-                <h2 id="contact-title" className={headingClass}>{isRussian ? "Хотите сдать квартиру?" : "Masz mieszkanie do wynajęcia?"}</h2>
+                <h2 id="contact-title" className={headingClass}>{text.contactTitle}</h2>
                 <p className={`mt-4 max-w-md ${styles.sectionCopy}`}>
-                  {isRussian
-                    ? "Оставьте номер телефона. Мы перезвоним вам и обсудим условия сотрудничества."
-                    : "Zostaw numer telefonu. Oddzwonimy i omówimy możliwości współpracy."}
+                  {text.contactIntro}
                 </p>
               </div>
 

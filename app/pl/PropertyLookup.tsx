@@ -29,9 +29,20 @@ const lookupCopy = {
     unknownOffer: "Объект с указанным номером не найден.",
     lookupError: "Не удалось найти объект. Попробуйте ещё раз.",
   },
+  en: {
+    heading: "Have a Property Reference Number?",
+    helpLabel: "Where can I find the property reference number?",
+    help: "You can find the property reference number in our listings on OLX or other property portals. Enter it here to view property details, photographs and available materials.",
+    label: "Property reference number",
+    placeholder: "E.g. 01U-1126",
+    submit: "Find",
+    invalidOffer: "Enter a valid property reference number, e.g. 01U-1126.",
+    unknownOffer: "No property was found with this reference number.",
+    lookupError: "We could not find the property. Please try again.",
+  },
 };
 
-export default function PropertyLookup({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+export default function PropertyLookup({ locale = "pl" }: { locale?: "pl" | "ru" | "en" }) {
   const copy = lookupCopy[locale];
   const [offerNumber, setOfferNumber] = useState("");
   const [error, setError] = useState("");

@@ -4,17 +4,29 @@ import styles from "./home.module.css";
 const timeline = [
   {
     months: [1, 2, 3, 4, 5, 6, 7, 8],
-    label: { pl: "Miesiące 1–8 · Poprzedni najem", ru: "Месяцы 1-8 · Предыдущая аренда" },
+    label: {
+      pl: "Miesiące 1–8 · Poprzedni najem",
+      ru: "Месяцы 1-8 · Предыдущая аренда",
+      en: "Months 1-8 · Previous tenancy",
+    },
     color: "bg-[var(--home-background)] text-white ring-1 ring-inset ring-white/15",
   },
   {
     months: [9],
-    label: { pl: "Miesiąc 9 · Poszukiwanie najemcy", ru: "Месяц 9 · Поиск арендатора" },
+    label: {
+      pl: "Miesiąc 9 · Poszukiwanie najemcy",
+      ru: "Месяц 9 · Поиск арендатора",
+      en: "Month 9 · Tenant search",
+    },
     color: "bg-amber-300/20 text-amber-100 ring-1 ring-inset ring-amber-200/30",
   },
   {
     months: [10, 11, 12],
-    label: { pl: "Miesiące 10–12 · Przyszłe raty", ru: "Месяцы 10-12 · Будущие платежи" },
+    label: {
+      pl: "Miesiące 10–12 · Przyszłe raty",
+      ru: "Месяцы 10-12 · Будущие платежи",
+      en: "Months 10-12 · Future instalments",
+    },
     color: "bg-amber-300 text-[#0C2D3A]",
   },
 ];
@@ -38,9 +50,18 @@ const copy = {
     discount: "Возможная скидка",
     cta: "Узнать, как действует скидка →",
   },
+  en: {
+    eyebrow: "SPLIT PLAN",
+    heading: "Discounts on Tenant Replacement",
+    description: "If your tenant moves out early, the remaining future instalments may reduce the cost of finding your next tenant.",
+    example: "Example",
+    rent: "Rent:",
+    discount: "Potential discount",
+    cta: "See How the Discount Works →",
+  },
 };
 
-export function HomeTenantDiscount({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+export function HomeTenantDiscount({ locale = "pl" }: { locale?: keyof typeof copy }) {
   const text = copy[locale];
   return (
     <section aria-labelledby="tenant-discount-title" className={`${styles.section} ${styles.ownerSection} ${styles.lightSection}`}>

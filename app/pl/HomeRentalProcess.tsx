@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Container } from "../../components/layout/Container";
+import { englishRentalStages } from "../en/home-copy";
 import { russianRentalStages } from "../ru/home-copy";
 import styles from "./home.module.css";
 
@@ -75,29 +76,57 @@ const polishStages = [
   },
 ];
 
-const stagesByLocale = {
-  pl: polishStages,
-  ru: russianRentalStages,
+const copy = {
+  pl: {
+    stages: polishStages,
+    title: "Jak to działa?",
+    subtitle: "7 etapów współpracy",
+    instruction: "Kliknij wybrany etap, aby dowiedzieć się więcej.",
+    cta: "Zobacz pełny zakres współpracy",
+  },
+  ru: {
+    stages: russianRentalStages,
+    title: "Как это работает?",
+    subtitle: "7 этапов сотрудничества",
+    instruction: "Выберите интересующий этап, чтобы узнать подробности.",
+    cta: "Посмотреть полный перечень услуг",
+  },
+  en: {
+    stages: englishRentalStages,
+    title: "How Does It Work?",
+    subtitle: "7 stages of cooperation",
+    instruction: "Select a stage to learn more.",
+    cta: "Explore the Full Scope of Our Services",
+  },
 };
 
-function StageActivities({ activities }: { activities: string[] }) {
+type StageActivity = string | { text: string; href: string };
+
+function StageActivities({ activities }: { activities: StageActivity[] }) {
   return (
     <ul role="list" className="grid gap-1.5 text-sm leading-relaxed text-neutral-200/90 sm:text-base">
-      {activities.map((activity) => (
-        <li key={activity} className="flex items-start gap-2">
-          <span aria-hidden="true" className="shrink-0 text-amber-300">✓</span>
-          <span className="min-w-0 break-words">{activity}</span>
-        </li>
-      ))}
+      {activities.map((activity) => {
+        const text = typeof activity === "string" ? activity : activity.text;
+        return (
+          <li key={text} className="flex items-start gap-2">
+            <span aria-hidden="true" className="shrink-0 text-amber-300">✓</span>
+            <span className="min-w-0 break-words">
+              {typeof activity === "string" ? text : (
+                <a href={activity.href} className="underline decoration-amber-200/50 underline-offset-4 hover:text-white">{text}</a>
+              )}
+            </span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
 const sharedPanelId = "rental-process-details";
 
-export default function HomeRentalProcess({ locale = "pl" }: { locale?: "pl" | "ru" }) {
-  const isRussian = locale === "ru";
-  const stages = stagesByLocale[locale].map((stage, index) => ({
+export default function HomeRentalProcess({ locale = "pl" }: { locale?: keyof typeof copy }) {
+  const text = copy[locale];
+  const stages = text.stages.map((stage, index) => ({
     ...stage,
     number: String(index + 1).padStart(2, "0"),
   }));
@@ -111,9 +140,9 @@ export default function HomeRentalProcess({ locale = "pl" }: { locale?: "pl" | "
       className={`scroll-mt-20 ${styles.section} ${styles.processSection}`}
     >
       <Container>
-        <h2 id="process-title" className={styles.sectionHeading}>{isRussian ? "Как это работает?" : "Jak to działa?"}</h2>
-        <p className="mt-2 text-lg font-semibold">{isRussian ? "7 этапов сотрудничества" : "7 etapów współpracy"}</p>
-        <p className="mt-1 text-sm text-[#0C2D3A]/80">{isRussian ? "Выберите интересующий этап, чтобы узнать подробности." : "Kliknij wybrany etap, aby dowiedzieć się więcej."}</p>
+        <h2 id="process-title" className={styles.sectionHeading}>{text.title}</h2>
+        <p className="mt-2 text-lg font-semibold">{text.subtitle}</p>
+        <p className="mt-1 text-sm text-[#0C2D3A]/80">{text.instruction}</p>
 
         <ol role="list" className="mt-5 grid gap-2 xl:grid-cols-7 xl:gap-3">
           {stages.map(({ title, activities, number }, index) => {
@@ -174,8 +203,8 @@ export default function HomeRentalProcess({ locale = "pl" }: { locale?: "pl" | "
           </div>
         </div>
 
-        <a href={isRussian ? "/ru/landlord#process" : "/pl/landlord#process"} className={`mt-2 ${styles.textLink}`}>
-          {isRussian ? "Посмотреть полный перечень услуг" : "Zobacz pełny zakres współpracy"} <span aria-hidden="true">→</span>
+        <a href={`/${locale}/landlord#process`} className={`mt-2 ${styles.textLink}`}>
+          {text.cta} <span aria-hidden="true">→</span>
         </a>
       </Container>
     </section>

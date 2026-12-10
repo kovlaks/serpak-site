@@ -21,6 +21,7 @@ const updateDateOptions = {
 const updateDateFormats = {
   pl: new Intl.DateTimeFormat("pl-PL", updateDateOptions),
   ru: new Intl.DateTimeFormat("ru-RU", updateDateOptions),
+  en: new Intl.DateTimeFormat("en-GB", updateDateOptions),
 };
 
 function formatZloty(amount: number) {
@@ -209,7 +210,7 @@ function DemoReport({ data, id, headingLevel, locale }: {
                 {" "}{copy.demoStatistics}.<br />
                 {copy.statisticsUpdated}{" "}
                 <time dateTime={data.statisticsUpdatedAt}>{updateDateFormat.format(new Date(data.statisticsUpdatedAt))}</time>
-                {locale === "pl" && "."}
+                {locale !== "ru" && "."}
               </>
             )}
           </p>
@@ -273,36 +274,79 @@ function DemoRentalDetails({ locale }: { locale: DemoLocale }) {
   );
 }
 
-const russianPhotoCards: Readonly<Partial<Record<string, {
-  title: string;
+const photoCards: Readonly<Partial<Record<string, {
   color: string;
-  fullTitle?: string;
   longTitle?: boolean;
+  ru: { title: string; fullTitle?: string };
+  en: { title: string };
 }>>> = {
-  "/owner-demo/salon.webp": { title: "Гостиная", color: "#e9e8e0" },
-  "/owner-demo/kuchnia.webp": { title: "Кухня", color: "#efe8dd" },
-  "/owner-demo/sypialnia.webp": { title: "Спальня", color: "#eae4ed" },
-  "/owner-demo/lazienka.webp": { title: "Ванная", fullTitle: "Ванная комната", color: "#e2e9e9" },
-  "/owner-demo/przedpokoj.webp": { title: "Прихожая", color: "#eee6de" },
-  "/owner-demo/dokumentacja.webp": { title: "Фотофиксация состояния квартиры", color: "#e2e7e3", longTitle: true },
+  "/owner-demo/salon.webp": {
+    color: "#e9e8e0",
+    ru: { title: "Гостиная" },
+    en: { title: "Living Room" },
+  },
+  "/owner-demo/kuchnia.webp": {
+    color: "#efe8dd",
+    ru: { title: "Кухня" },
+    en: { title: "Kitchen" },
+  },
+  "/owner-demo/sypialnia.webp": {
+    color: "#eae4ed",
+    ru: { title: "Спальня" },
+    en: { title: "Bedroom" },
+  },
+  "/owner-demo/lazienka.webp": {
+    color: "#e2e9e9",
+    ru: { title: "Ванная", fullTitle: "Ванная комната" },
+    en: { title: "Bathroom" },
+  },
+  "/owner-demo/przedpokoj.webp": {
+    color: "#eee6de",
+    ru: { title: "Прихожая" },
+    en: { title: "Hallway" },
+  },
+  "/owner-demo/dokumentacja.webp": {
+    color: "#e2e7e3",
+    longTitle: true,
+    ru: { title: "Фотофиксация состояния квартиры" },
+    en: { title: "Property Condition Documentation" },
+  },
 };
-const russianPhotoCaption = "Демонстрационное изображение";
+
+const photoCopy = {
+  ru: {
+    caption: "Демонстрационное изображение",
+    previous: "Предыдущее фото",
+    next: "Следующее фото",
+    thumbnails: "Миниатюры фотографий",
+    show: (position: number, count: number, alt: string) => `Показать фото ${position} из ${count} - ${alt}`,
+  },
+  en: {
+    caption: "Demonstration image",
+    previous: "Previous photo",
+    next: "Next photo",
+    thumbnails: "Photo thumbnails",
+    show: (position: number, count: number, alt: string) => `Show photo ${position} of ${count} · ${alt}`,
+  },
+};
 
 function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData["photos"]; compact: boolean; locale: DemoLocale }) {
-  const localize = locale === "ru";
-  const cards = localize ? photos.map(({ url }) => {
-    const card = russianPhotoCards[url];
-    return card && { ...card, title: compact ? card.title : card.fullTitle ?? card.title };
-  }) : undefined;
-  const localizedPhotos = cards ? photos.map((photo, index) => {
+  const copy = locale === "pl" ? undefined : photoCopy[locale];
+  const cards = locale === "pl" ? undefined : photos.map(({ url }) => {
+    const card = photoCards[url];
+    if (!card) return undefined;
+    const title = locale === "ru" && !compact ? card.ru.fullTitle ?? card.ru.title : card[locale].title;
+    return { title, color: card.color, longTitle: card.longTitle };
+  });
+  const localizedPhotos = cards && copy ? photos.map((photo, index) => {
     const card = cards[index];
-    return card ? { ...photo, alt: `${card.title} · ${russianPhotoCaption}` } : photo;
+    return card ? { ...photo, alt: `${card.title} · ${copy.caption}` } : photo;
   }) : photos;
-  const overlays = cards?.map((card) => card && (
+  const overlays = copy && cards?.map((card) => card && (
     <span className={compact ? styles.photoOverlay : `${styles.photoOverlay} ${styles.fullPhotoOverlay}`} aria-hidden="true">
       <span style={{ backgroundColor: card.color }}>
         <span className={card.longTitle ? styles.longPhotoOverlayTitle : styles.photoOverlayTitle}>{card.title}</span>
-        <span>{russianPhotoCaption}</span>
+        <span>{copy.caption}</span>
       </span>
     </span>
   ));
@@ -313,11 +357,11 @@ function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData["photo
       <PropertyPhotoCarousel
         photos={localizedPhotos}
         sizes={compact ? "(min-width: 48rem) 55vw, 90vw" : "(min-width: 80rem) 68rem, 90vw"}
-        labels={localize ? {
-          previous: "Предыдущее фото",
-          next: "Следующее фото",
-          thumbnails: "Миниатюры фотографий",
-          show: localizedPhotos.map(({ alt }, index) => `Показать фото ${index + 1} из ${localizedPhotos.length} - ${alt}`),
+        labels={copy ? {
+          previous: copy.previous,
+          next: copy.next,
+          thumbnails: copy.thumbnails,
+          show: localizedPhotos.map(({ alt }, index) => copy.show(index + 1, localizedPhotos.length, alt)),
         } : undefined}
         overlays={overlays}
         lazy
