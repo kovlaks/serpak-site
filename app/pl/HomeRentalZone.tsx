@@ -1,5 +1,6 @@
 import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
+import { HomeRentalTablet } from "./HomeRentalTablet";
 import { DemoOwnerSections, DemoRentalStatus } from "./owner-demo/DemoOwnerContent";
 import homeStyles from "./home.module.css";
 import demoStyles from "./home-rental-zone.module.css";
@@ -57,19 +58,21 @@ export function HomeRentalZone() {
           <p className={`mb-4 mt-1 text-sm ${homeStyles.sectionCopy}`}>
             Kliknij wybraną sekcję i sprawdź, jak działa Strefa Najmu.
           </p>
-          <div className={`${demoStyles.widget} ${homeStyles.panel}`}>
-            <header>
-              <div className={demoStyles.widgetTitle}>
-                <p className="font-serif text-xl sm:text-2xl">Strefa właściciela</p>
-                <span className={demoStyles.demoBadge}>DEMO</span>
+          <HomeRentalTablet>
+            <div className={demoStyles.widget}>
+              <header>
+                <div className={demoStyles.widgetTitle}>
+                  <p className="font-serif text-xl sm:text-2xl">Strefa właściciela</p>
+                  <span className={demoStyles.demoBadge}>DEMO</span>
+                </div>
+                <p className={demoStyles.demoNote}>Wersja demonstracyjna · Przykładowe dane</p>
+              </header>
+              <DemoRentalStatus />
+              <div className={demoStyles.widgetSections}>
+                <DemoOwnerSections compact />
               </div>
-              <p className={demoStyles.demoNote}>Wersja demonstracyjna · Przykładowe dane</p>
-            </header>
-            <DemoRentalStatus />
-            <div className={demoStyles.widgetSections}>
-              <DemoOwnerSections compact />
             </div>
-          </div>
+          </HomeRentalTablet>
         </div>
       </Container>
     </section>
