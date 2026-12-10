@@ -5,6 +5,7 @@ import { FaqAccordion } from "./landlord/FaqAccordion";
 import HomeHero from "./HomeHero";
 import HomeInquiry from "./HomeInquiry";
 import { HomeRentalZone } from "./HomeRentalZone";
+import HomeSplitCalculator from "./HomeSplitCalculator";
 import { HomeTenantDiscount } from "./HomeTenantDiscount";
 import PropertyLookup from "./PropertyLookup";
 import detailStyles from "./home-inquiry-faq.module.css";
@@ -109,6 +110,7 @@ export default function HomePageClient() {
 
       <main>
         <HomeHero />
+        <HomeSplitCalculator />
         <PropertyLookup />
 
         <div className={styles.section}>
@@ -169,15 +171,6 @@ export default function HomePageClient() {
             </a>
           </Container>
         </section>
-
-        <div className={`pb-10 sm:pb-14 ${styles.ownerSection}`}>
-          <Container>
-            <a href="/pl/najem-solo" className={`flex items-center justify-between gap-3 px-5 py-3 text-sm ${styles.panel} ${styles.solo}`}>
-              <span>Wolisz zapłacić jednorazowo? <strong className="font-semibold">Poznaj Najem Solo</strong></span>
-              <span aria-hidden="true" className="text-amber-300">→</span>
-            </a>
-          </Container>
-        </div>
 
         <section id="uslugi-dodatkowe" aria-labelledby="additional-services-title" className={ownerSectionClass}>
           <Container>

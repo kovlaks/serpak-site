@@ -50,7 +50,9 @@
     /* Retain the mobile cover and crop as the headline moves within the viewport. */
     --hero-copy-space: 12rem;
     --hero-top: max(5rem, 100dvh - var(--hero-copy-space));
-    height: calc(100% - var(--hero-top) + clamp(34rem, 67svh, 38rem) + 0.75rem);
+    /* Preserve the cover area previously provided by the calculator inside the hero. */
+    --hero-cover-extension: 19.28125rem;
+    height: calc(100% - var(--hero-top) + clamp(34rem, 67svh, 38rem) + 0.75rem + var(--hero-cover-extension));
     transform: translateY(-1.5rem);
   }
 }
@@ -154,12 +156,29 @@
   @apply font-serif text-2xl font-normal leading-tight text-amber-300 sm:text-4xl;
 }
 
-.solo {
-  @apply min-h-12 bg-[#123746] text-neutral-200/90 transition hover:bg-white/10;
+.commissionSection {
+  @apply bg-sky-100;
+  color: var(--home-background);
 }
 
-.solo strong {
-  color: var(--home-heading);
+.commissionSection .sectionHeading {
+  color: inherit;
+}
+
+.installmentGridContainer {
+  container-type: inline-size;
+}
+
+.installmentGrid {
+  @apply grid grid-cols-6 gap-1;
+}
+
+@media (min-width: 1024px) {
+  @container (min-width: 32rem) {
+    .installmentGrid {
+      @apply grid-cols-12;
+    }
+  }
 }
 
 .serviceCard {
