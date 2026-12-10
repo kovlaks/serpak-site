@@ -19,13 +19,35 @@ const defaultNavigation = [
 ];
 
 const homepageNavigation = [
-  { href: "#najem-split", label: "Najem Split" },
-  { href: "#strefa-najmu", label: "Strefa Najmu" },
-  { href: "#jak-to-dziala", label: "Jak to działa" },
-  { href: "#faq", label: "FAQ" },
-  { href: "#contact", label: "Kontakt" },
+  { href: "#najem-split", pl: "Najem Split", ru: "Тариф Split" },
+  { href: "#strefa-najmu", pl: "Strefa Najmu", ru: "Личный кабинет" },
+  { href: "#jak-to-dziala", pl: "Jak to działa", ru: "Как это работает" },
+  { href: "#faq", pl: "FAQ", ru: "Вопросы" },
+  { href: "#contact", pl: "Kontakt", ru: "Контакты" },
 ];
 
+const headerText = {
+  pl: {
+    navigation: "Nawigacja główna",
+    openMenu: "Otwórz menu",
+    closeMenu: "Zamknij menu",
+    languageTitles: { pl: "Aktualny język", ru: "Rosyjski", en: "English" },
+    inquiry: "Zgłoś mieszkanie",
+    rent: "Dla najemców",
+    partnership: "Współpraca",
+  },
+  ru: {
+    navigation: "Основная навигация",
+    openMenu: "Открыть меню",
+    closeMenu: "Закрыть меню",
+    languageTitles: { pl: "Польский", ru: "Текущий язык", en: "Английский" },
+    inquiry: "Сдать квартиру",
+    rent: "Арендаторам",
+    partnership: "Сотрудничество",
+  },
+};
+
+const languages = ["pl", "ru", "en"] as const;
 const mobileLanguageClass = "inline-flex min-h-11 min-w-11 items-center justify-center";
 
 function getLanguageLinks(pathname: string) {
@@ -36,14 +58,45 @@ function getLanguageLinks(pathname: string) {
 }
 
 
-export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
+export function SiteHeaderPl({
+  homepage = false,
+  locale = "pl",
+}: {
+  homepage?: boolean;
+  locale?: "pl" | "ru";
+}) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const languageLinks = getLanguageLinks(pathname);
   const headerRef = useRef<HTMLElement | null>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const links = homepage ? homepageNavigation : defaultNavigation;
+  const activeLocale = homepage ? locale : "pl";
+  const copy = headerText[activeLocale];
+  const links = homepage
+    ? homepageNavigation.map(({ href, ...labels }) => ({ href, label: labels[activeLocale] }))
+    : defaultNavigation;
   const MobileMenu = homepage ? "nav" : "div";
+
+  function renderLanguageLinks(mobile = false) {
+    return languages.map((language, index) => {
+      const current = language === activeLocale;
+      const color = current ? "text-white" : "text-white/80 hover:text-white";
+
+      return (
+        <React.Fragment key={language}>
+          {index > 0 && <span className="text-white/30">/</span>}
+          <a
+            href={languageLinks[language]}
+            className={`text-xs uppercase tracking-widest ${color}${mobile && homepage ? ` ${mobileLanguageClass}` : ""}`}
+            aria-current={current ? "true" : undefined}
+            title={copy.languageTitles[language]}
+          >
+            {language.toUpperCase()}
+          </a>
+        </React.Fragment>
+      );
+    });
+  }
 
   useEffect(() => {
     const onScroll = () => {
@@ -72,7 +125,7 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
     >
       <Container>
         <div className={`flex h-16 items-center justify-between${homepage ? " gap-2" : ""}`}>
-          <a href="/pl" aria-label={homepage ? "SERPAKOWSKI Nieruchomości" : undefined} className={homepage ? "flex min-w-0 items-center gap-2 min-[375px]:gap-3" : "flex items-center gap-3"}>
+          <a href={languageSwitcherMap.home[activeLocale]} aria-label={homepage ? "SERPAKOWSKI Nieruchomości" : undefined} className={homepage ? "flex min-w-0 items-center gap-2 min-[375px]:gap-3" : "flex items-center gap-3"}>
             <img src="/logo.png" alt="SERPAKOWSKI Nieruchomości" className={homepage ? "h-10 w-10 shrink-0 rounded-full object-cover min-[375px]:h-12 min-[375px]:w-12" : "h-12 w-12 rounded-full object-cover"} />
             <span className={homepage ? "font-serif text-base leading-tight tracking-wide text-white sm:text-lg md:text-xl xl:whitespace-nowrap" : "font-serif whitespace-nowrap text-base sm:text-lg md:text-xl tracking-wide text-white"}>
               SERPAKOWSKI Nieruchomości
@@ -80,7 +133,7 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
           </a>
 
           <nav
-            aria-label={homepage ? "Nawigacja główna" : undefined}
+            aria-label={homepage ? copy.navigation : undefined}
             className={homepage ? "hidden xl:flex shrink-0 items-center gap-8 whitespace-nowrap text-sm text-neutral-200/80" : "hidden md:flex items-center gap-8 text-sm text-neutral-200/80"}
           >
             {links.map(({ href, label }) => (
@@ -90,20 +143,16 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
             ))}
 
             <div className="flex items-center gap-3">
-              <a href={languageLinks.pl} className="text-xs uppercase tracking-widest text-white" aria-current="true" title="Aktualny język">PL</a>
-              <span className="text-white/30">/</span>
-              <a href={languageLinks.ru} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Rosyjski">RU</a>
-              <span className="text-white/30">/</span>
-              <a href={languageLinks.en} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="English">EN</a>
+              {renderLanguageLinks()}
             </div>
 
-            {homepage ? <Button href="#contact">Zgłoś mieszkanie</Button> : <Button href="/pl#contact">Zostaw zgłoszenie</Button>}
+            {homepage ? <Button href="#contact">{copy.inquiry}</Button> : <Button href="/pl#contact">Zostaw zgłoszenie</Button>}
           </nav>
 
           <button
             ref={menuButtonRef}
             type={homepage ? "button" : undefined}
-            aria-label={homepage ? (mobileMenuOpen ? "Zamknij menu" : "Otwórz menu") : undefined}
+            aria-label={homepage ? (mobileMenuOpen ? copy.closeMenu : copy.openMenu) : undefined}
             aria-expanded={homepage ? mobileMenuOpen : undefined}
             aria-controls={homepage ? "homepage-mobile-menu" : undefined}
             onClick={() => setMobileMenuOpen((open) => !open)}
@@ -116,7 +165,7 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
       {(homepage || mobileMenuOpen) && (
         <MobileMenu
           id={homepage ? "homepage-mobile-menu" : undefined}
-          aria-label={homepage ? "Nawigacja główna" : undefined}
+          aria-label={homepage ? copy.navigation : undefined}
           hidden={homepage ? !mobileMenuOpen : undefined}
           onClick={homepage ? (event) => {
             if (event.target instanceof Element && event.target.closest("a[href]")) {
@@ -132,18 +181,14 @@ export function SiteHeaderPl({ homepage = false }: { homepage?: boolean }) {
               ))}
 
               <div className={homepage ? "flex items-center gap-2" : "flex items-center gap-3 pt-2"}>
-                <a href={languageLinks.pl} className={`text-xs uppercase tracking-widest text-white${homepage ? ` ${mobileLanguageClass}` : ""}`} aria-current="true" title="Aktualny język">PL</a>
-                <span className="text-white/30">/</span>
-                <a href={languageLinks.ru} className={`text-xs uppercase tracking-widest text-white/80 hover:text-white${homepage ? ` ${mobileLanguageClass}` : ""}`} title="Rosyjski">RU</a>
-                <span className="text-white/30">/</span>
-                <a href={languageLinks.en} className={`text-xs uppercase tracking-widest text-white/80 hover:text-white${homepage ? ` ${mobileLanguageClass}` : ""}`} title="English">EN</a>
+                {renderLanguageLinks(true)}
               </div>
 
               {homepage ? (
                 <>
-                  <Button href="#contact" className="justify-center">Zgłoś mieszkanie</Button>
-                  <a href="/pl/rent" className="flex min-h-11 items-center hover:text-white">Dla najemców</a>
-                  <a href="/pl/wspolpraca" className="flex min-h-11 items-center hover:text-white">Współpraca</a>
+                  <Button href="#contact" className="justify-center">{copy.inquiry}</Button>
+                  <a href={languageSwitcherMap.rent[activeLocale]} className="flex min-h-11 items-center hover:text-white">{copy.rent}</a>
+                  <a href={languageSwitcherMap.partnership[activeLocale]} className="flex min-h-11 items-center hover:text-white">{copy.partnership}</a>
                 </>
               ) : <Button href="/pl#contact" className="justify-center">Zostaw zgłoszenie</Button>}
             </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
 import type { GalleryPhoto } from "../../../../lib/sanity-property-gallery";
 import styles from "./property-photo-carousel.module.css";
 
@@ -8,9 +8,16 @@ type Props = {
   photos: GalleryPhoto[];
   sizes: string;
   lazy?: boolean;
+  labels?: {
+    previous: string;
+    next: string;
+    thumbnails: string;
+    show: string[];
+  };
+  overlays?: readonly ReactNode[];
 };
 
-export default function PropertyPhotoCarousel({ photos, sizes, lazy }: Props) {
+export default function PropertyPhotoCarousel({ photos, sizes, lazy, labels, overlays }: Props) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const strip = useRef<HTMLUListElement>(null);
   const selectedThumbnail = useRef<HTMLButtonElement>(null);
@@ -70,16 +77,17 @@ export default function PropertyPhotoCarousel({ photos, sizes, lazy }: Props) {
           onTouchEnd={hasNavigation ? endSwipe : undefined}
           onTouchCancel={() => { touchStart.current = null; }}
         />
+        {overlays?.[activeIndex]}
         {hasNavigation && (
           <>
-            <button type="button" className={`${styles.arrow} ${styles.previous}`} aria-label="Poprzednie zdjęcie" onClick={() => move(-1)} />
-            <button type="button" className={`${styles.arrow} ${styles.next}`} aria-label="Następne zdjęcie" onClick={() => move(1)} />
+            <button type="button" className={`${styles.arrow} ${styles.previous}`} aria-label={labels?.previous ?? "Poprzednie zdjęcie"} onClick={() => move(-1)} />
+            <button type="button" className={`${styles.arrow} ${styles.next}`} aria-label={labels?.next ?? "Następne zdjęcie"} onClick={() => move(1)} />
             <span className={styles.counter} role="status">{activeIndex + 1} / {count}</span>
           </>
         )}
       </div>
       {hasNavigation && (
-        <ul className={styles.thumbnails} ref={strip} aria-label="Miniatury zdjęć" role="list">
+        <ul className={styles.thumbnails} ref={strip} aria-label={labels?.thumbnails ?? "Miniatury zdjęć"} role="list">
           {photos.map((photo, index) => (
             <li key={`${photo.url}-${index}`}>
               <button
@@ -87,10 +95,11 @@ export default function PropertyPhotoCarousel({ photos, sizes, lazy }: Props) {
                 className={styles.thumbnail}
                 ref={index === activeIndex ? selectedThumbnail : undefined}
                 aria-current={index === activeIndex ? "true" : undefined}
-                aria-label={`Pokaż zdjęcie ${index + 1} z ${count} — ${photo.alt}`}
+                aria-label={labels?.show[index] ?? `Pokaż zdjęcie ${index + 1} z ${count} — ${photo.alt}`}
                 onClick={() => setSelectedIndex(index)}
               >
                 <img src={photo.thumbnailUrl ?? photo.url} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                {overlays?.[index]}
               </button>
             </li>
           ))}

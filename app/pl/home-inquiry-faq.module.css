@@ -40,7 +40,7 @@
 }
 
 /* The homepage accordion uses the borders as its row spacing. */
-:global(#polish-home) .faq article + article {
+:global(:is(#polish-home, #russian-home)) .faq article + article {
   margin-top: 0;
 }
 

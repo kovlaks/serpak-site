@@ -6,11 +6,33 @@ import { Container } from "../../components/layout/Container";
 import { lookupProperty } from "./property-lookup-action";
 import styles from "./home.module.css";
 
-const invalidOffer = "Wpisz poprawny numer oferty, np. 01U-1126.";
-const unknownOffer = "Nie znaleziono oferty o podanym numerze.";
-const lookupError = "Nie udało się wyszukać oferty. Spróbuj ponownie.";
+const lookupCopy = {
+  pl: {
+    heading: "Masz numer oferty?",
+    helpLabel: "Gdzie znajdę numer oferty?",
+    help: "Numer oferty znajdziesz w naszych ogłoszeniach na OLX lub innych portalach. Wpisz go tutaj, aby zobaczyć szczegóły oferty, zdjęcia i dostępne materiały.",
+    label: "Numer oferty",
+    placeholder: "Np. 01U-1126",
+    submit: "Sprawdź",
+    invalidOffer: "Wpisz poprawny numer oferty, np. 01U-1126.",
+    unknownOffer: "Nie znaleziono oferty o podanym numerze.",
+    lookupError: "Nie udało się wyszukać oferty. Spróbuj ponownie.",
+  },
+  ru: {
+    heading: "Есть номер объекта?",
+    helpLabel: "Где найти номер объекта?",
+    help: "Номер объекта указан в наших объявлениях на OLX и других порталах недвижимости. Введите его здесь, чтобы посмотреть подробную информацию об объекте, фотографии и доступные материалы.",
+    label: "Номер объекта",
+    placeholder: "Напр. 01U-1126",
+    submit: "Найти",
+    invalidOffer: "Введите корректный номер объекта, например 01U-1126.",
+    unknownOffer: "Объект с указанным номером не найден.",
+    lookupError: "Не удалось найти объект. Попробуйте ещё раз.",
+  },
+};
 
-export default function PropertyLookup() {
+export default function PropertyLookup({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+  const copy = lookupCopy[locale];
   const [offerNumber, setOfferNumber] = useState("");
   const [error, setError] = useState("");
   const [isReady, setIsReady] = useState(false);
@@ -50,7 +72,7 @@ export default function PropertyLookup() {
     if (isPending) return;
 
     if (!offerNumber.trim()) {
-      setError(invalidOffer);
+      setError(copy.invalidOffer);
       inputRef.current?.focus();
       return;
     }
@@ -61,13 +83,13 @@ export default function PropertyLookup() {
     try {
       const result = await lookupProperty(offerNumber);
       if (result === "invalid") {
-        setError(invalidOffer);
+        setError(copy.invalidOffer);
         inputRef.current?.focus();
       } else if (result === "missing") {
-        setError(unknownOffer);
+        setError(copy.unknownOffer);
       }
     } catch {
-      setError(lookupError);
+      setError(copy.lookupError);
     } finally {
       setIsPending(false);
     }
@@ -81,11 +103,11 @@ export default function PropertyLookup() {
     >
       <Container className="grid gap-1 py-2.5 sm:flex sm:items-start sm:gap-4">
         <div className="relative flex items-center gap-1 sm:min-h-11 sm:shrink-0">
-          <h2 id="property-lookup-heading" className="font-serif text-lg leading-tight">Masz numer oferty?</h2>
+          <h2 id="property-lookup-heading" className="font-serif text-lg leading-tight">{copy.heading}</h2>
           <div ref={helpRef} className="shrink-0">
             <button
               type="button"
-              aria-label="Gdzie znajdę numer oferty?"
+              aria-label={copy.helpLabel}
               aria-controls="property-lookup-help"
               aria-expanded={isHelpOpen}
               aria-describedby={isHelpOpen ? "property-lookup-help" : undefined}
@@ -99,12 +121,12 @@ export default function PropertyLookup() {
               hidden={!isHelpOpen}
               className={`absolute left-0 top-full z-20 mt-1 w-80 max-w-full bg-[#123746] p-3.5 text-sm leading-relaxed text-neutral-100 sm:max-w-none ${styles.panel}`}
             >
-              Numer oferty znajdziesz w naszych ogłoszeniach na OLX lub innych portalach. Wpisz go tutaj, aby zobaczyć szczegóły oferty, zdjęcia i dostępne materiały.
+              {copy.help}
             </p>
           </div>
         </div>
         <form noValidate onSubmit={handleSubmit} className="w-full min-w-0 max-w-sm">
-          <label htmlFor="property-lookup-offer" className="sr-only">Numer oferty</label>
+          <label htmlFor="property-lookup-offer" className="sr-only">{copy.label}</label>
           <div className="flex gap-2">
             <input
               ref={inputRef}
@@ -115,11 +137,11 @@ export default function PropertyLookup() {
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
-              placeholder="Np. 01U-1126"
+              placeholder={copy.placeholder}
               value={offerNumber}
               disabled={!isReady}
               readOnly={isPending}
-              aria-invalid={error === invalidOffer || undefined}
+              aria-invalid={error === copy.invalidOffer || undefined}
               aria-describedby={error ? "property-lookup-status" : undefined}
               onChange={(event) => {
                 setOfferNumber(event.target.value);
@@ -134,7 +156,7 @@ export default function PropertyLookup() {
               aria-busy={isPending}
               className={`min-h-11 shrink-0 aria-disabled:cursor-wait ${buttonStyle(!isReady || isPending)} ${styles.lookupButton}`}
             >
-              Sprawdź
+              {copy.submit}
             </button>
           </div>
           <p id="property-lookup-status" role="status" className={`text-sm ${styles.lookupStatus}`}>

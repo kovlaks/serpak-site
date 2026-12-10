@@ -1,6 +1,7 @@
 import { Container } from "../../components/layout/Container";
 import { SiteFooterPl } from "../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../components/layout/SiteHeaderPl";
+import { russianHomeFaq } from "../ru/home-copy";
 import { FaqAccordion } from "./landlord/FaqAccordion";
 import HomeBenefitsMarquee from "./HomeBenefitsMarquee";
 import HomeHero from "./HomeHero";
@@ -15,17 +16,32 @@ import styles from "./home.module.css";
 
 const additionalServices = [
   {
-    title: "Wirtualny spacer 3D",
-    description: "Interaktywna prezentacja mieszkania lub domu.",
-    price: "Od 500 zł brutto",
     href: "/pl/spacer-3d",
+    pl: {
+      title: "Wirtualny spacer 3D",
+      description: "Interaktywna prezentacja mieszkania lub domu.",
+      price: "Od 500 zł brutto",
+    },
+    ru: {
+      title: "Виртуальный тур 3D",
+      description: "Интерактивная презентация квартиры или дома.",
+      price: "От 500 zł с НДС",
+    },
   },
   {
-    title: "Asystent Najmu",
-    description: "Dodatkowe wsparcie właściciela podczas trwania najmu.",
-    price: "5% miesięcznie",
-    note: "Abonament od bazowego czynszu najmu, brutto.",
     href: "/pl/asystent-najmu",
+    pl: {
+      title: "Asystent Najmu",
+      description: "Dodatkowe wsparcie właściciela podczas trwania najmu.",
+      price: "5% miesięcznie",
+      note: "Abonament od bazowego czynszu najmu, brutto.",
+    },
+    ru: {
+      title: "Сопровождение аренды",
+      description: "Дополнительная поддержка собственника на протяжении срока аренды.",
+      price: "5% ежемесячно",
+      note: "Абонентская плата рассчитывается от базовой арендной платы. Цена с НДС.",
+    },
   },
 ];
 
@@ -74,29 +90,33 @@ const serviceHeadingClass = "font-serif text-3xl text-white sm:text-4xl";
 const sectionClass = `scroll-mt-20 ${styles.section}`;
 const ownerSectionClass = `${sectionClass} ${styles.ownerSection}`;
 
-export default function HomePageClient() {
+export default function HomePageClient({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+  const isRussian = locale === "ru";
+
   return (
-    <div id="polish-home" className={styles.home}>
-      <SiteHeaderPl homepage />
+    <div id={isRussian ? "russian-home" : "polish-home"} className={styles.home}>
+      <SiteHeaderPl homepage locale={locale} />
 
       <main>
-        <HomeHero />
-        <HomeSplitCalculator />
-        <HomeBenefitsMarquee />
+        <HomeHero locale={locale} />
+        <HomeSplitCalculator locale={locale} />
+        <HomeBenefitsMarquee locale={locale} />
 
-        <HomeTenantDiscount />
-        <HomeRentalZone />
+        <HomeTenantDiscount locale={locale} />
+        <HomeRentalZone locale={locale} />
 
-        <HomeRentalProcess />
+        <HomeRentalProcess locale={locale} />
 
         <section id="uslugi-dodatkowe" aria-labelledby="additional-services-title" className={ownerSectionClass}>
           <Container>
-            <h2 id="additional-services-title" className={serviceHeadingClass}>Dodatkowe możliwości</h2>
+            <h2 id="additional-services-title" className={serviceHeadingClass}>{isRussian ? "Дополнительные возможности" : "Dodatkowe możliwości"}</h2>
             <p className={`mt-3 max-w-3xl ${styles.sectionCopy}`}>
-              Strefa Najmu obejmuje bezpłatny dostęp do informacji o najmie, dokumentów i rozliczeń. Asystent Najmu (5% miesięcznie) i sprzątanie to dodatkowe usługi płatne.
+              {isRussian
+                ? "Личный кабинет предоставляет бесплатный доступ к информации об аренде, документам и расчётам. Сопровождение аренды (5% ежемесячно) и уборка являются дополнительными платными услугами."
+                : "Strefa Najmu obejmuje bezpłatny dostęp do informacji o najmie, dokumentów i rozliczeń. Asystent Najmu (5% miesięcznie) i sprzątanie to dodatkowe usługi płatne."}
             </p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4">
-              {additionalServices.map(({ title, description, price, note, href }) => (
+              {additionalServices.map(({ href, [locale]: { title, description, price, note } }) => (
                 <li key={title} className="min-w-0">
                   <a href={href} className={`flex h-full flex-col p-5 ${styles.panel} ${styles.serviceCard}`}>
                     <div className="flex items-start justify-between gap-3">
@@ -116,9 +136,9 @@ export default function HomePageClient() {
         <section id="faq" aria-labelledby="faq-title" className={`${ownerSectionClass} ${styles.lightSection}`}>
           <Container>
             <div className="mx-auto max-w-4xl">
-              <h2 id="faq-title" className={`mb-5 ${headingClass}`}>Najczęściej zadawane pytania</h2>
+              <h2 id="faq-title" className={`mb-5 ${headingClass}`}>{isRussian ? "Часто задаваемые вопросы" : "Najczęściej zadawane pytania"}</h2>
               <div className={detailStyles.faq}>
-                <FaqAccordion items={faqItems} />
+                <FaqAccordion items={isRussian ? russianHomeFaq : faqItems} />
               </div>
             </div>
           </Container>
@@ -128,22 +148,24 @@ export default function HomePageClient() {
           <Container>
             <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10">
               <div>
-                <h2 id="contact-title" className={headingClass}>Masz mieszkanie do wynajęcia?</h2>
+                <h2 id="contact-title" className={headingClass}>{isRussian ? "Хотите сдать квартиру?" : "Masz mieszkanie do wynajęcia?"}</h2>
                 <p className={`mt-4 max-w-md ${styles.sectionCopy}`}>
-                  Zostaw numer telefonu. Oddzwonimy i omówimy możliwości współpracy.
+                  {isRussian
+                    ? "Оставьте номер телефона. Мы перезвоним вам и обсудим условия сотрудничества."
+                    : "Zostaw numer telefonu. Oddzwonimy i omówimy możliwości współpracy."}
                 </p>
               </div>
 
               <div className="min-w-0">
-                <HomeInquiry />
+                <HomeInquiry locale={locale} />
               </div>
             </div>
           </Container>
         </section>
-        <PropertyLookup />
+        <PropertyLookup locale={locale} />
       </main>
 
-      <SiteFooterPl homepage />
+      <SiteFooterPl homepage locale={locale} />
     </div>
   );
 }

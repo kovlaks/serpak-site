@@ -11,6 +11,37 @@ const defaultRent = 4_800;
 const sliderStep = 100;
 const paymentHeadingClass = "text-xs font-semibold tracking-wider";
 
+const copy = {
+  pl: {
+    eyebrow: "JEDNA USŁUGA · DWA SPOSOBY PŁATNOŚCI",
+    heading: "Ta sama prowizja. Mniejszy ciężar dla budżetu.",
+    soloHeading: "NAJEM SOLO · JEDNORAZOWO",
+    splitHeading: "NAJEM SPLIT · 12 RAT",
+    interest: "0 zł odsetek",
+    grossPrice: "Cena brutto",
+    installments: "Raty miesięczne:",
+    soloCta: "Poznaj Najem Solo",
+    splitCta: "Poznaj Najem Split",
+    validation: "Wpisz kwotę od 1 000 do 15 000 zł w pełnych złotych.",
+    soloLabel: "Prowizja Najem Solo w złotych",
+    sliderLabel: "Prowizja – suwak",
+  },
+  ru: {
+    eyebrow: "ОДНА УСЛУГА · ДВА СПОСОБА ОПЛАТЫ",
+    heading: "Та же комиссия. Меньше нагрузка на бюджет.",
+    soloHeading: "ТАРИФ SOLO · ЕДИНОВРЕМЕННО",
+    splitHeading: "ТАРИФ SPLIT · 12 ПЛАТЕЖЕЙ",
+    interest: "0 zł процентов",
+    grossPrice: "Цена с НДС",
+    installments: "Ежемесячные платежи:",
+    soloCta: "Подробнее о тарифе Solo",
+    splitCta: "Подробнее о тарифе Split",
+    validation: "Введите сумму от 1 000 до 15 000 zł без дробной части.",
+    soloLabel: "Комиссия по тарифу Solo в злотых",
+    sliderLabel: "Размер комиссии",
+  },
+};
+
 function parseRent(value: string) {
   const trimmed = value.trim();
   if (!/^(\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)$/.test(trimmed)) return null;
@@ -27,7 +58,8 @@ function formatCurrency(zlotys: number) {
   return `${formatAmount(zlotys)}\u00a0zł`;
 }
 
-export default function HomeSplitCalculator() {
+export default function HomeSplitCalculator({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+  const text = copy[locale];
   const [commission, setCommission] = useState(defaultRent);
   const [draft, setDraft] = useState<string | null>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
@@ -64,17 +96,17 @@ export default function HomeSplitCalculator() {
     >
       <Container>
         <p className="text-xs font-semibold tracking-[0.14em]">
-          JEDNA USŁUGA · DWA SPOSOBY PŁATNOŚCI
+          {text.eyebrow}
         </p>
         <h2 id="home-split-title" className={`mt-3 ${homeStyles.sectionHeading}`}>
-          Ta sama prowizja. Mniejszy ciężar dla budżetu.
+          {text.heading}
         </h2>
 
         <div className={`mt-5 min-w-0 bg-[var(--home-panel)] p-4 text-white sm:mt-6 sm:p-6 ${homeStyles.panel}`}>
-          <h3 className={paymentHeadingClass}>NAJEM SOLO · JEDNORAZOWO</h3>
+          <h3 className={paymentHeadingClass}>{text.soloHeading}</h3>
 
           <label className={`relative mt-3 flex min-h-12 cursor-text items-center justify-center gap-1 rounded-xl bg-sky-200 px-10 py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
-            <span className="sr-only">Prowizja Najem Solo w złotych</span>
+            <span className="sr-only">{text.soloLabel}</span>
             <span className="relative min-h-[1lh] min-w-[1ch] overflow-hidden">
               <span aria-hidden="true" className="invisible block whitespace-pre">
                 {amount}
@@ -110,11 +142,11 @@ export default function HomeSplitCalculator() {
           </label>
           {invalid && (
             <p id="home-split-rent-error" className="mt-2 text-sm text-rose-300">
-              Wpisz kwotę od 1 000 do 15 000 zł w pełnych złotych.
+              {text.validation}
             </p>
           )}
 
-          <h3 className={`mt-4 ${paymentHeadingClass}`}>NAJEM SPLIT · 12 RAT</h3>
+          <h3 className={`mt-4 ${paymentHeadingClass}`}>{text.splitHeading}</h3>
           <div aria-hidden="true" className={`mt-3 grid grid-cols-12 gap-1 sm:grid-cols-6 sm:gap-2 lg:grid-cols-12 ${homeStyles.installmentGrid}`}>
             {Array.from({ length: installmentCount }, (_, index) => (
               <div key={index} className="grid content-center gap-0.5 rounded-md bg-amber-300 py-2 text-center text-xs tabular-nums text-[var(--home-background)] sm:text-sm">
@@ -126,11 +158,11 @@ export default function HomeSplitCalculator() {
 
           <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <p aria-live="polite" aria-atomic="true" className="font-serif text-3xl leading-tight tabular-nums text-amber-300 sm:text-4xl">
-              <span className="sr-only">Raty miesięczne: </span>
+              <span className="sr-only">{text.installments} </span>
               {installmentCount} × {formatCurrency(installment)}
             </p>
             <p className="text-sm text-neutral-200/90">
-              <strong className="font-semibold text-amber-200">0 zł odsetek</strong> · Cena brutto
+              <strong className="font-semibold text-amber-200">{text.interest}</strong> · {text.grossPrice}
             </p>
           </div>
 
@@ -147,7 +179,7 @@ export default function HomeSplitCalculator() {
                 max={maximumSliderRent}
                 step={sliderStep}
                 value={sliderRent}
-                aria-label="Prowizja – suwak"
+                aria-label={text.sliderLabel}
                 aria-valuetext={formatCurrency(sliderRent)}
                 onChange={(event) => {
                   setCommission(event.currentTarget.valueAsNumber);
@@ -164,9 +196,9 @@ export default function HomeSplitCalculator() {
           </div>
 
           <div className="mt-4 flex flex-col items-center gap-1 lg:flex-row-reverse lg:justify-between">
-            <a href="/pl/najem-split" className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>Poznaj Najem Split</a>
+            <a href="/pl/najem-split" className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>{text.splitCta}</a>
             <a href="/pl/najem-solo" className={homeStyles.textLink}>
-              Poznaj Najem Solo <span aria-hidden="true">→</span>
+              {text.soloCta} <span aria-hidden="true">→</span>
             </a>
           </div>
         </div>

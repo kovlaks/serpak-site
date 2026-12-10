@@ -4,6 +4,7 @@ import settlementStyles from "../oferta/[offerId]/agency-settlements.module.css"
 import reportStyles from "../oferta/[offerId]/owner-area.module.css";
 import propertyStyles from "../oferta/[offerId]/property.module.css";
 import portalStyles from "../oferta/[offerId]/rental-portal.module.css";
+import { demoCopy, translateDemoLabel, type DemoCopy } from "./demo-copy";
 import { demoOwnerData } from "./demo-data";
 import styles from "./demo-owner-content.module.css";
 import { fullDemoOwnerData } from "./full-demo-data";
@@ -25,25 +26,27 @@ function DemoDate({ value }: { value: string }) {
   return <time dateTime={value}>{value.split("-").reverse().join(".")}</time>;
 }
 
-export function DemoRentalStatus({ rental = demoOwnerData.rental }: {
+export function DemoRentalStatus({ rental = demoOwnerData.rental, locale = "pl" }: {
   rental?: typeof demoOwnerData.rental & { status?: string };
+  locale?: "pl" | "ru";
 }) {
-  const { brokerageAgreementSignedOn, tenantsFoundOn, durationLabel, status = "Wynajęte" } = rental;
+  const copy = demoCopy[locale];
+  const { brokerageAgreementSignedOn, tenantsFoundOn, durationLabel, status = copy.rented } = rental;
 
   return (
     <div className={`${styles.rentalStatus} ${propertyStyles.rentalStatus}`}>
       <div className={propertyStyles.rentalStatusHeader}>
         <span className={propertyStyles.availabilityBadge} data-status="rented">{status}</span>
-        <p>{durationLabel}</p>
+        <p>{translateDemoLabel(durationLabel, locale)}</p>
       </div>
       <div className={propertyStyles.rentalDates}>
         <dl>
-          <dt>Umowa pośrednictwa</dt>
+          <dt>{copy.brokerageAgreement}</dt>
           <dd><DemoDate value={brokerageAgreementSignedOn} /></dd>
         </dl>
         <span className={propertyStyles.rentalDateArrow} aria-hidden="true">→</span>
         <dl>
-          <dt>Znalezienie najemców</dt>
+          <dt>{copy.tenantsFound}</dt>
           <dd><DemoDate value={tenantsFoundOn} /></dd>
         </dl>
       </div>
@@ -51,33 +54,36 @@ export function DemoRentalStatus({ rental = demoOwnerData.rental }: {
   );
 }
 
-function installmentStatus(paid: boolean) {
-  return paid ? "Opłacono" : "Oczekuje na płatność";
+function installmentStatus(paid: boolean, copy: DemoCopy) {
+  return paid ? copy.paid : copy.pending;
 }
 
-function DemoInstallmentSchedule({ installments }: { installments: DemoData["settlement"]["installments"] }) {
+function DemoInstallmentSchedule({ installments, copy }: {
+  installments: DemoData["settlement"]["installments"];
+  copy: DemoCopy;
+}) {
   return (
-    <table className={settlementStyles.schedule} role="table" aria-label="Harmonogram rat">
+    <table className={settlementStyles.schedule} role="table" aria-label={copy.schedule}>
       <thead role="rowgroup">
         <tr role="row">
-          <th role="columnheader" scope="col">Rata</th>
-          <th role="columnheader" scope="col">Termin płatności</th>
-          <th role="columnheader" scope="col">Kwota</th>
-          <th role="columnheader" scope="col">Status</th>
+          <th role="columnheader" scope="col">{copy.installment}</th>
+          <th role="columnheader" scope="col">{copy.dueDate}</th>
+          <th role="columnheader" scope="col">{copy.amount}</th>
+          <th role="columnheader" scope="col">{copy.status}</th>
         </tr>
       </thead>
       <tbody role="rowgroup">
         {installments.map(({ number, dueOn, amount, paid }) => (
           <tr role="row" key={number}>
-            <td role="cell"><span className={settlementStyles.mobileLabel} aria-hidden="true">Rata</span>{number}</td>
+            <td role="cell"><span className={settlementStyles.mobileLabel} aria-hidden="true">{copy.installment}</span>{number}</td>
             <td role="cell">
-              <span className={settlementStyles.mobileLabel} aria-hidden="true">Termin płatności</span>
+              <span className={settlementStyles.mobileLabel} aria-hidden="true">{copy.dueDate}</span>
               <DemoDate value={dueOn} />
             </td>
-            <td role="cell"><span className={settlementStyles.mobileLabel} aria-hidden="true">Kwota</span>{formatZloty(amount)}</td>
+            <td role="cell"><span className={settlementStyles.mobileLabel} aria-hidden="true">{copy.amount}</span>{formatZloty(amount)}</td>
             <td role="cell">
-              <span className={settlementStyles.mobileLabel} aria-hidden="true">Status</span>
-              <span className={portalStyles.badge} data-tone={paid ? "positive" : undefined}>{installmentStatus(paid)}</span>
+              <span className={settlementStyles.mobileLabel} aria-hidden="true">{copy.status}</span>
+              <span className={portalStyles.badge} data-tone={paid ? "positive" : undefined}>{installmentStatus(paid, copy)}</span>
             </td>
           </tr>
         ))}
@@ -86,7 +92,7 @@ function DemoInstallmentSchedule({ installments }: { installments: DemoData["set
   );
 }
 
-function DemoSettlements({ data, headingLevel }: { data: DemoData; headingLevel: 3 | 5 }) {
+function DemoSettlements({ data, headingLevel, copy }: { data: DemoData; headingLevel: 3 | 5; copy: DemoCopy }) {
   const { installments, monthlyInstallment, total, paid, remaining, next } = data.settlement;
   const Heading = `h${headingLevel}` as const;
 
@@ -94,26 +100,26 @@ function DemoSettlements({ data, headingLevel }: { data: DemoData; headingLevel:
     <>
       <dl className={settlementStyles.nextPayment}>
         <div>
-          <dt>Następna płatność</dt>
+          <dt>{copy.nextPayment}</dt>
           <dd><DemoDate value={next.dueOn} /><span>{formatZloty(next.amount)}</span></dd>
         </div>
       </dl>
       <div className={styles.settlement}>
         <div className={styles.settlementHeading}>
           <div>
-            <Heading className={styles.commissionTitle}>Prowizja za pośrednictwo</Heading>
-            <p className={portalStyles.muted}>{installments.length} rat po {formatZloty(monthlyInstallment)}</p>
+            <Heading className={styles.commissionTitle}>{copy.commission}</Heading>
+            <p className={portalStyles.muted}>{copy.installmentSummary(installments.length, formatZloty(monthlyInstallment))}</p>
           </div>
-          <span className={portalStyles.badge}>{"property" in data ? data.property.packageName : "Najem Split"}</span>
+          <span className={portalStyles.badge}>{"property" in data ? data.property.packageName : copy.split}</span>
         </div>
         <dl className={settlementStyles.totals}>
-          <div><dt>Łączna kwota</dt><dd>{formatZloty(total)}</dd></div>
-          <div><dt>Opłacono</dt><dd>{formatZloty(paid)}</dd></div>
-          <div><dt>Pozostało do zapłaty</dt><dd>{formatZloty(remaining)}</dd></div>
+          <div><dt>{copy.total}</dt><dd>{formatZloty(total)}</dd></div>
+          <div><dt>{copy.paid}</dt><dd>{formatZloty(paid)}</dd></div>
+          <div><dt>{copy.remaining}</dt><dd>{formatZloty(remaining)}</dd></div>
         </dl>
-        <ol className={`${settlementStyles.progress} ${styles.progress}`} role="list" aria-label="Postęp spłaty rat">
+        <ol className={`${settlementStyles.progress} ${styles.progress}`} role="list" aria-label={copy.progress}>
           {installments.map(({ number, paid: isPaid }) => {
-            const label = `Rata ${number}: ${installmentStatus(isPaid)}`;
+            const label = `${copy.installment} ${number}: ${installmentStatus(isPaid, copy)}`;
             return (
               <li key={number} className={settlementStyles.step} data-state={isPaid ? "paid" : "pending"} title={label}>
                 <span className={settlementStyles.marker} aria-hidden="true">{isPaid && "✓"}</span>
@@ -124,33 +130,34 @@ function DemoSettlements({ data, headingLevel }: { data: DemoData; headingLevel:
         </ol>
         <details>
           <summary className={settlementStyles.toggle}>
-            <span className={settlementStyles.showLabel}>Zobacz szczegóły</span>
-            <span className={settlementStyles.hideLabel}>Ukryj szczegóły</span>
+            <span className={settlementStyles.showLabel}>{copy.showDetails}</span>
+            <span className={settlementStyles.hideLabel}>{copy.hideDetails}</span>
           </summary>
           {"interest" in data.settlement && (
             <dl className={settlementStyles.instructions}>
-              <div><dt>Odsetki</dt><dd>{formatZloty(data.settlement.interest)}</dd></div>
+              <div><dt>{copy.interest}</dt><dd>{formatZloty(data.settlement.interest)}</dd></div>
             </dl>
           )}
-          <DemoInstallmentSchedule installments={installments} />
+          <DemoInstallmentSchedule installments={installments} copy={copy} />
         </details>
       </div>
     </>
   );
 }
 
-function DemoDocuments({ documents }: { documents: DemoData["documents"] }) {
+function DemoDocuments({ documents, locale }: { documents: DemoData["documents"]; locale: "pl" | "ru" }) {
+  const copy = demoCopy[locale];
   return (
     <>
-      <p className={portalStyles.intro}>Przykładowa lista dokumentów dostępnych dla właściciela.</p>
-      <ul className={styles.documents} role="list" aria-label="Dokumenty demonstracyjne">
+      <p className={portalStyles.intro}>{copy.documentsIntro}</p>
+      <ul className={styles.documents} role="list" aria-label={copy.demoDocuments}>
         {documents.map((document) => {
           const title = typeof document === "string" ? document : document.title;
           return (
             <li key={title}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"
                 strokeLinejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6" /></svg>
-              {typeof document === "string" ? title : (
+              {typeof document === "string" ? translateDemoLabel(title, locale) : (
                 <div className={styles.documentDetails}>
                   <span>{title}</span>
                   <span className={portalStyles.muted}><DemoDate value={document.date} /></span>
@@ -164,15 +171,21 @@ function DemoDocuments({ documents }: { documents: DemoData["documents"] }) {
   );
 }
 
-function DemoReport({ data, id, headingLevel }: { data: DemoData; id: string; headingLevel: 3 | 5 }) {
+function DemoReport({ data, id, headingLevel, locale }: {
+  data: DemoData;
+  id: string;
+  headingLevel: 3 | 5;
+  locale: "pl" | "ru";
+}) {
+  const copy = demoCopy[locale];
   return (
     <>
-      <PortalSection id={`${id}-statistics`} title="Statystyki" icon="statistics" headingLevel={headingLevel}>
+      <PortalSection id={`${id}-statistics`} title={copy.statistics} icon="statistics" headingLevel={headingLevel}>
         <div>
           <dl className={reportStyles.statistics}>
             {data.statistics.map(({ label, value }, index) => (
               <div key={label}>
-                <dt>{label}</dt>
+                <dt>{translateDemoLabel(label, locale)}</dt>
                 <dd>
                   {value}
                   {index === 0 && "statisticsSource" in data && (
@@ -183,7 +196,7 @@ function DemoReport({ data, id, headingLevel }: { data: DemoData; id: string; he
             ))}
           </dl>
           <p className={reportStyles.statisticsNote}>
-            Statystyki uzupełniane przez agencję.
+            {copy.statisticsNote}
             {"statisticsUpdatedAt" in data && (
               <>
                 {" "}Przykładowe dane demonstracyjne.<br />
@@ -194,20 +207,20 @@ function DemoReport({ data, id, headingLevel }: { data: DemoData; id: string; he
           </p>
         </div>
       </PortalSection>
-      <PortalSection id={`${id}-viewings`} title="Prezentacje" icon="viewings" headingLevel={headingLevel}>
+      <PortalSection id={`${id}-viewings`} title={copy.viewings} icon="viewings" headingLevel={headingLevel}>
         <ul className={reportStyles.entries} role="list">
           {data.viewings.map((viewing) => (
             <li key={`${viewing.date}T${viewing.time}`}>
               <div className={reportStyles.viewingHeader}>
                 <span><DemoDate value={viewing.date} /> · <time dateTime={viewing.time}>{viewing.time}</time></span>
-                <span className={reportStyles.status}>{viewing.status}</span>
+                <span className={reportStyles.status}>{translateDemoLabel(viewing.status, locale)}</span>
               </div>
               {"feedback" in viewing && <p className={reportStyles.entryText}>{viewing.feedback}</p>}
             </li>
           ))}
         </ul>
       </PortalSection>
-      <PortalSection id={`${id}-updates`} title="Aktualizacje" icon="updates" headingLevel={headingLevel}>
+      <PortalSection id={`${id}-updates`} title={copy.updates} icon="updates" headingLevel={headingLevel}>
         <ul className={reportStyles.entries} role="list">
           {data.updates.map((update) => (
             <li key={"time" in update ? `${update.date}T${update.time}` : update.date}>
@@ -216,7 +229,7 @@ function DemoReport({ data, id, headingLevel }: { data: DemoData; id: string; he
                   {updateDateFormat.format(new Date(update.date))}, {update.time}
                 </time>
               ) : <DemoDate value={update.date} />}
-              <p className={reportStyles.entryText}>{update.message}</p>
+              <p className={reportStyles.entryText}>{translateDemoLabel(update.message, locale)}</p>
             </li>
           ))}
         </ul>
@@ -251,7 +264,53 @@ function DemoRentalDetails() {
   );
 }
 
-export function DemoOwnerSections({ compact = false }: { compact?: boolean }) {
+const russianPhotoCards: Readonly<Partial<Record<string, { title: string; color: string }>>> = {
+  "/owner-demo/salon.webp": { title: "Гостиная", color: "#e9e8e0" },
+  "/owner-demo/kuchnia.webp": { title: "Кухня", color: "#efe8dd" },
+  "/owner-demo/lazienka.webp": { title: "Ванная", color: "#e2e9e9" },
+};
+const russianPhotoCaption = "Демонстрационное изображение";
+
+function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData["photos"]; compact: boolean; locale: "pl" | "ru" }) {
+  const localize = locale === "ru";
+  const localizedPhotos = localize ? photos.map((photo) => {
+    const card = russianPhotoCards[photo.url];
+    return card ? { ...photo, alt: `${card.title} · ${russianPhotoCaption}` } : photo;
+  }) : photos;
+  const overlays = localize ? photos.map(({ url }) => {
+    const card = russianPhotoCards[url];
+    return card && (
+      <span className={styles.photoOverlay} aria-hidden="true">
+        <span style={{ backgroundColor: card.color }}>
+          <span className={styles.photoOverlayTitle}>{card.title}</span>
+          <span>{russianPhotoCaption}</span>
+        </span>
+      </span>
+    );
+  }) : undefined;
+
+  return (
+    <div className={styles.gallery}>
+      <p className={portalStyles.intro}>{demoCopy[locale].galleryIntro}</p>
+      <PropertyPhotoCarousel
+        photos={localizedPhotos}
+        sizes={compact ? "(min-width: 48rem) 55vw, 90vw" : "(min-width: 80rem) 68rem, 90vw"}
+        labels={localize ? {
+          previous: "Предыдущее фото",
+          next: "Следующее фото",
+          thumbnails: "Миниатюры фотографий",
+          show: localizedPhotos.map(({ alt }, index) => `Показать фото ${index + 1} из ${localizedPhotos.length} - ${alt}`),
+        } : undefined}
+        overlays={overlays}
+        lazy
+      />
+    </div>
+  );
+}
+
+export function DemoOwnerSections({ compact = false, locale = "pl" }: { compact?: boolean; locale?: "pl" | "ru" }) {
+  const demoLocale = compact ? locale : "pl";
+  const copy = demoCopy[demoLocale];
   const data = compact ? demoOwnerData : fullDemoOwnerData;
   const id = compact ? "owner-demo-widget" : "owner-demo";
   const name = compact ? `${id}-sections` : undefined;
@@ -260,22 +319,19 @@ export function DemoOwnerSections({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className={`${portalStyles.portal} ${styles.sections}`}>
-      <PortalSection id={`${id}-settlements`} title="Rozliczenia z agencją" icon="settlement" headingLevel={headingLevel}
+      <PortalSection id={`${id}-settlements`} title={copy.settlements} icon="settlement" headingLevel={headingLevel}
         name={name} open={compact || undefined}>
-        <DemoSettlements data={data} headingLevel={subheadingLevel} />
+        <DemoSettlements data={data} headingLevel={subheadingLevel} copy={copy} />
       </PortalSection>
-      <PortalSection id={`${id}-documents`} title="Dokumenty" icon="documents" name={name} headingLevel={headingLevel}>
-        <DemoDocuments documents={data.documents} />
+      <PortalSection id={`${id}-documents`} title={copy.documents} icon="documents" name={name} headingLevel={headingLevel}>
+        <DemoDocuments documents={data.documents} locale={demoLocale} />
       </PortalSection>
       {!compact && <DemoRentalDetails />}
-      <PortalSection id={`${id}-report`} title="Raport właściciela" icon="report" name={name} headingLevel={headingLevel}>
-        <DemoReport data={data} id={id} headingLevel={subheadingLevel} />
+      <PortalSection id={`${id}-report`} title={copy.report} icon="report" name={name} headingLevel={headingLevel}>
+        <DemoReport data={data} id={id} headingLevel={subheadingLevel} locale={demoLocale} />
       </PortalSection>
-      <PortalSection id={`${id}-photos`} title="Zdjęcia dla właściciela" icon="photos" name={name} headingLevel={headingLevel}>
-        <div className={styles.gallery}>
-          <p className={portalStyles.intro}>Przykładowa galeria z planszami demonstracyjnymi.</p>
-          <PropertyPhotoCarousel photos={data.photos} sizes={compact ? "(min-width: 48rem) 55vw, 90vw" : "(min-width: 80rem) 68rem, 90vw"} lazy />
-        </div>
+      <PortalSection id={`${id}-photos`} title={copy.photos} icon="photos" name={name} headingLevel={headingLevel}>
+        <DemoPhotoGallery photos={data.photos} compact={compact} locale={demoLocale} />
       </PortalSection>
     </div>
   );
