@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Container } from "../../components/layout/Container";
-import HomeSplitCalculator from "./HomeSplitCalculator";
 import styles from "./home.module.css";
 
 const slogans = [
@@ -81,10 +80,6 @@ export default function HomeHero() {
             Zgłoś mieszkanie <span aria-hidden="true">→</span>
           </a>
         </div>
-      </Container>
-
-      <Container className="pt-0.5">
-        <HomeSplitCalculator />
       </Container>
     </section>
   );
