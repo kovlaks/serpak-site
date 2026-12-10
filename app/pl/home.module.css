@@ -55,6 +55,14 @@
     height: calc(100% - var(--hero-top) + clamp(34rem, 67svh, 38rem) + 0.75rem + var(--hero-cover-extension));
     transform: translateY(-1.5rem);
   }
+
+  .polishHeroImage {
+    /* Anchor the taller crop at the bottom to lift the skyline while keeping the hero covered. */
+    position: absolute;
+    inset: auto 0 0;
+    height: 114%;
+    object-position: min(0px, 50% + 22vw) center;
+  }
 }
 
 @media not all and (min-width: 365px) {
