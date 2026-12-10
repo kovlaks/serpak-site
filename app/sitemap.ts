@@ -70,6 +70,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/ru/najem-solo`,
+    },
+    {
+      url: `${baseUrl}/ru/najem-split`,
+    },
+    {
+      url: `${baseUrl}/ru/asystent-najmu`,
+    },
+    {
+      url: `${baseUrl}/ru/spacer-3d`,
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/ru/rzut-mieszkania`,
+    },
+    {
+      url: `${baseUrl}/ru/umowa-najmu`,
+    },
+    {
       url: `${baseUrl}/ru/wspolpraca`,
       changeFrequency: "weekly",
       priority: 0.8,

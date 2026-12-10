@@ -16,7 +16,7 @@ import styles from "./home.module.css";
 
 const additionalServices = [
   {
-    href: "/pl/spacer-3d",
+    path: "spacer-3d",
     pl: {
       title: "Wirtualny spacer 3D",
       description: "Interaktywna prezentacja mieszkania lub domu.",
@@ -29,7 +29,7 @@ const additionalServices = [
     },
   },
   {
-    href: "/pl/asystent-najmu",
+    path: "asystent-najmu",
     pl: {
       title: "Asystent Najmu",
       description: "Dodatkowe wsparcie właściciela podczas trwania najmu.",
@@ -116,9 +116,9 @@ export default function HomePageClient({ locale = "pl" }: { locale?: "pl" | "ru"
                 : "Strefa Najmu obejmuje bezpłatny dostęp do informacji o najmie, dokumentów i rozliczeń. Asystent Najmu (5% miesięcznie) i sprzątanie to dodatkowe usługi płatne."}
             </p>
             <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4">
-              {additionalServices.map(({ href, [locale]: { title, description, price, note } }) => (
+              {additionalServices.map(({ path, [locale]: { title, description, price, note } }) => (
                 <li key={title} className="min-w-0">
-                  <a href={href} className={`flex h-full flex-col p-5 ${styles.panel} ${styles.serviceCard}`}>
+                  <a href={`/${locale}/${path}`} className={`flex h-full flex-col p-5 ${styles.panel} ${styles.serviceCard}`}>
                     <div className="flex items-start justify-between gap-3">
                       <h3 className={`font-serif text-xl text-white underline decoration-amber-200/50 underline-offset-4 sm:text-2xl ${styles.serviceTitle}`}>{title}</h3>
                       <span aria-hidden="true" className="text-amber-300">→</span>

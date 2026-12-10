@@ -6,6 +6,35 @@ const sliderMin = 1000;
 const sliderMax = 15000;
 const installmentCount = 12;
 
+const calculatorCopy = {
+  pl: {
+    rentLabel: "Miesięczny bazowy czynsz najmu",
+    rentSliderLabel: "Miesięczny bazowy czynsz najmu (suwak)",
+    rentError: "Podaj poprawną kwotę od 0 zł. Możesz użyć przecinka lub kropki jako separatora dziesiętnego, maksymalnie dwa miejsca po separatorze.",
+    sliderHint: "Możesz wpisać kwotę spoza zakresu suwaka.",
+    monthlyInstallment: "Miesięczna rata",
+    totalCommission: "Łączna prowizja brutto",
+    interest: "Odsetki za rozłożenie na raty",
+    firstInstallments: "Pierwsze 11 rat",
+    lastInstallment: "Ostatnia rata",
+    emptyValue: "—",
+    calculationNote: "Kalkulacja orientacyjna dla stałego bazowego czynszu najmu, bez rabatu za ponowne pośrednictwo. Opłaty administracyjne i media nie są uwzględniane.",
+  },
+  ru: {
+    rentLabel: "Базовая месячная арендная плата",
+    rentSliderLabel: "Базовая месячная арендная плата (ползунок)",
+    rentError: "Введите корректную сумму от 0 zł. Используйте запятую или точку в качестве десятичного разделителя и вводите не более двух знаков после него.",
+    sliderHint: "Вы можете ввести сумму за пределами диапазона ползунка.",
+    monthlyInstallment: "Ежемесячный платёж",
+    totalCommission: "Общая комиссия с НДС",
+    interest: "Проценты за оплату частями",
+    firstInstallments: "Первые 11 платежей",
+    lastInstallment: "Последний платёж",
+    emptyValue: "-",
+    calculationNote: "Предварительный расчёт для фиксированной базовой арендной платы без скидки при повторной сдаче квартиры через агентство. Административные платежи и коммунальные услуги не учитываются.",
+  },
+};
+
 function parseGrosze(value: string) {
   const parts = value.match(/^(\d*)(?:[.,](\d{1,2}))?$/);
   if (!parts || value === "") return null;
@@ -30,7 +59,8 @@ function calculateInstallments(totalGrosze: number) {
   return { installment, lastInstallment: totalGrosze - firstInstallmentCount * installment };
 }
 
-export default function CommissionCalculator() {
+export default function CommissionCalculator({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+  const copy = calculatorCopy[locale];
   const [rent, setRent] = useState("3600");
   const totalGrosze = parseGrosze(rent);
   const installments = totalGrosze === null ? null : calculateInstallments(totalGrosze);
@@ -42,13 +72,13 @@ export default function CommissionCalculator() {
         <div className="min-w-0 space-y-6 rounded-2xl bg-[#0A2530] p-5 ring-1 ring-white/10 sm:p-6">
           <div>
             <label htmlFor="najem-split-rent" className="block text-sm font-semibold text-white">
-              Miesięczny bazowy czynsz najmu
+              {copy.rentLabel}
             </label>
             <div className="mt-2 flex items-center gap-3">
               <input
                 id="najem-split-rent"
                 type="text"
-                lang="pl"
+                lang={locale}
                 inputMode="decimal"
                 value={rent}
                 onChange={(event) => setRent(event.currentTarget.value)}
@@ -60,14 +90,14 @@ export default function CommissionCalculator() {
             </div>
             {totalGrosze === null && (
               <p id="najem-split-rent-error" className="mt-2 text-sm text-amber-200">
-                Podaj poprawną kwotę od 0 zł. Możesz użyć przecinka lub kropki jako separatora dziesiętnego, maksymalnie dwa miejsca po separatorze.
+                {copy.rentError}
               </p>
             )}
           </div>
 
           <div>
             <label htmlFor="najem-split-rent-slider" className="sr-only">
-              Miesięczny bazowy czynsz najmu (suwak)
+              {copy.rentSliderLabel}
             </label>
             <input
               id="najem-split-rent-slider"
@@ -84,45 +114,44 @@ export default function CommissionCalculator() {
               <span>{formatCurrency(sliderMax * 100)}</span>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-neutral-200/90">
-              Możesz wpisać kwotę spoza zakresu suwaka.
+              {copy.sliderHint}
             </p>
           </div>
         </div>
 
         <dl className="grid min-w-0 gap-4 rounded-2xl bg-white/5 p-5 ring-1 ring-white/10 sm:grid-cols-2 sm:p-6" aria-live="polite">
           <div className="min-w-0 rounded-xl bg-[#0A2530] p-4 ring-1 ring-amber-200/30 sm:col-span-2">
-            <dt className="text-sm text-neutral-200">Miesięczna rata</dt>
+            <dt className="text-sm text-neutral-200">{copy.monthlyInstallment}</dt>
             <dd className="mt-1 break-words font-serif text-3xl text-amber-300">
-              {installments ? formatCurrency(installments.installment) : "—"}
+              {installments ? formatCurrency(installments.installment) : copy.emptyValue}
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-sm text-neutral-200">Łączna prowizja brutto</dt>
+            <dt className="text-sm text-neutral-200">{copy.totalCommission}</dt>
             <dd className="mt-1 break-words font-semibold text-white">
-              {totalGrosze === null ? "—" : formatCurrency(totalGrosze)}
+              {totalGrosze === null ? copy.emptyValue : formatCurrency(totalGrosze)}
             </dd>
           </div>
           <div>
-            <dt className="text-sm text-neutral-200">Odsetki za rozłożenie na raty</dt>
+            <dt className="text-sm text-neutral-200">{copy.interest}</dt>
             <dd className="mt-1 font-semibold text-amber-200">{formatCurrency(0)}</dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-sm text-neutral-200">Pierwsze 11 rat</dt>
+            <dt className="text-sm text-neutral-200">{copy.firstInstallments}</dt>
             <dd className="mt-1 break-words font-semibold text-white">
-              {installments ? `11 × ${formatCurrency(installments.installment)}` : "—"}
+              {installments ? `11 × ${formatCurrency(installments.installment)}` : copy.emptyValue}
             </dd>
           </div>
           <div className="min-w-0">
-            <dt className="text-sm text-neutral-200">Ostatnia rata</dt>
+            <dt className="text-sm text-neutral-200">{copy.lastInstallment}</dt>
             <dd className="mt-1 break-words font-semibold text-white">
-              {installments ? formatCurrency(installments.lastInstallment) : "—"}
+              {installments ? formatCurrency(installments.lastInstallment) : copy.emptyValue}
             </dd>
           </div>
         </dl>
       </div>
       <p className="text-sm leading-relaxed text-neutral-200/90">
-        Kalkulacja orientacyjna dla stałego bazowego czynszu najmu, bez rabatu za ponowne pośrednictwo.
-        Opłaty administracyjne i media nie są uwzględniane.
+        {copy.calculationNote}
       </p>
     </div>
   );
