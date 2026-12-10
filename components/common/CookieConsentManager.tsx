@@ -142,6 +142,7 @@ export function CookieConsentManager() {
   const pathname = usePathname();
   const lang = useMemo(() => detectLanguage(pathname || "/"), [pathname]);
   const t = translations[lang];
+  const homepageOverlay = pathname === "/pl" || pathname === "/ru";
 
   const [consent, setConsent] = useState<ConsentState>(baseConsent);
   const [showBanner, setShowBanner] = useState(false);
@@ -186,7 +187,7 @@ export function CookieConsentManager() {
   return (
     <>
       {showBanner && (
-        <div data-home-cookie-overlay={pathname === "/pl" ? "" : undefined} className="fixed inset-x-0 bottom-4 z-50 px-4">
+        <div data-home-cookie-overlay={homepageOverlay ? "" : undefined} className="fixed inset-x-0 bottom-4 z-50 px-4">
           <div className="mx-auto max-w-4xl rounded-2xl border border-white/20 bg-[#0E3442]/95 p-5 shadow-2xl backdrop-blur">
             <h2 className="text-lg font-semibold text-white">{t.bannerTitle}</h2>
             <p className="mt-2 text-sm text-neutral-200/90">{t.bannerText}</p>
@@ -204,8 +205,8 @@ export function CookieConsentManager() {
       )}
 
       {showSettings && (
-        <div data-home-cookie-overlay={pathname === "/pl" ? "" : undefined} className="fixed inset-0 z-[60] flex items-center justify-center bg-[#04171f]/70 p-4">
-          <div className={`w-full max-w-2xl rounded-2xl border border-white/20 bg-[#0E3442] p-5 shadow-2xl${pathname === "/pl" ? " max-h-[calc(100dvh-2rem)] overflow-y-auto" : ""}`}>
+        <div data-home-cookie-overlay={homepageOverlay ? "" : undefined} className="fixed inset-0 z-[60] flex items-center justify-center bg-[#04171f]/70 p-4">
+          <div className={`w-full max-w-2xl rounded-2xl border border-white/20 bg-[#0E3442] p-5 shadow-2xl${homepageOverlay ? " max-h-[calc(100dvh-2rem)] overflow-y-auto" : ""}`}>
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-xl font-semibold text-white">{t.modalTitle}</h3>
               <button onClick={() => setShowSettings(false)} className="rounded-lg border border-white/20 px-3 py-1.5 text-sm text-neutral-200 hover:bg-white/10">{t.close}</button>

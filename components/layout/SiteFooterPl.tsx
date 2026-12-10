@@ -2,7 +2,51 @@ import React from "react";
 import { Container } from "./Container";
 import { FooterCookieSettingsTrigger } from "../common/FooterCookieSettingsTrigger";
 
-export function SiteFooterPl({ homepage = false }: { homepage?: boolean }) {
+const footerText = {
+  pl: {
+    navigation: "Nawigacja dodatkowa",
+    rent: "Dla najemców",
+    partnership: "Współpraca",
+    propertyNumber: "Numer oferty",
+    contact: "Kontakt",
+    location: "Warszawa, Polska",
+    legal: "Informacje prawne",
+    privacy: "Polityka prywatności",
+    privacyHref: "/pl/polityka-prywatnosci",
+    cookies: "Polityka cookies",
+    cookiesHref: "/pl/polityka-cookies",
+    cookieSettings: "Ustawienia cookies",
+    address: "Adres korespondencyjny:",
+    copyright: "Wszelkie prawa zastrzeżone.",
+  },
+  ru: {
+    navigation: "Дополнительная навигация",
+    rent: "Арендаторам",
+    partnership: "Сотрудничество",
+    propertyNumber: "Номер объекта",
+    contact: "Контакты",
+    location: "Варшава, Польша",
+    legal: "Правовая информация",
+    privacy: "Политика конфиденциальности",
+    privacyHref: "/ru/privacy",
+    cookies: "Политика использования cookie",
+    cookiesHref: "/ru/cookies",
+    cookieSettings: "Настройки cookie",
+    address: "Адрес для корреспонденции:",
+    copyright: "Все права защищены.",
+  },
+};
+
+export function SiteFooterPl({
+  homepage = false,
+  locale = "pl",
+}: {
+  homepage?: boolean;
+  locale?: "pl" | "ru";
+}) {
+  const activeLocale = homepage ? locale : "pl";
+  const copy = footerText[activeLocale];
+
   return (
     <footer className="py-12 bg-gradient-to-b from-transparent to-[#0A2530]">
       <Container>
@@ -24,12 +68,12 @@ export function SiteFooterPl({ homepage = false }: { homepage?: boolean }) {
             </div>
           </div>
           {homepage ? (
-            <nav aria-label="Nawigacja dodatkowa">
+            <nav aria-label={copy.navigation}>
               <ul className="space-y-2">
-                <li><a id="dla-najemcow" href="/pl/rent" className="scroll-mt-20 hover:text-white">Dla najemców</a></li>
-                <li><a id="wspolpraca" href="/pl/wspolpraca" className="scroll-mt-20 hover:text-white">Współpraca</a></li>
-                <li><a href="#numer-oferty" className="hover:text-white">Numer oferty</a></li>
-                <li><a href="#contact" className="hover:text-white">Kontakt</a></li>
+                <li><a id="dla-najemcow" href={`/${activeLocale}/rent`} className="scroll-mt-20 hover:text-white">{copy.rent}</a></li>
+                <li><a id="wspolpraca" href={`/${activeLocale}/wspolpraca`} className="scroll-mt-20 hover:text-white">{copy.partnership}</a></li>
+                <li><a href="#numer-oferty" className="hover:text-white">{copy.propertyNumber}</a></li>
+                <li><a href="#contact" className="hover:text-white">{copy.contact}</a></li>
               </ul>
             </nav>
           ) : (
@@ -43,27 +87,27 @@ export function SiteFooterPl({ homepage = false }: { homepage?: boolean }) {
             </div>
           )}
           <div>
-            <div className="text-white">Kontakt</div>
+            <div className="text-white">{copy.contact}</div>
             <ul className="mt-2 space-y-2">
-              <li>Warszawa, Polska</li>
+              <li>{copy.location}</li>
               <li><a href="mailto:kontakt@serpakowski.pl" className={homepage ? "[overflow-wrap:anywhere] hover:text-white" : "hover:text-white"}>kontakt@serpakowski.pl</a></li>
               <li><a href="tel:+48453053969" className="hover:text-white">+48 453 053 969</a></li>
             </ul>
           </div>
           <div className={homepage ? "col-span-2 lg:col-span-1" : undefined}>
-            <div className="text-white">Informacje prawne</div>
+            <div className="text-white">{copy.legal}</div>
             <ul className={homepage ? "mt-2 flex flex-wrap gap-x-4 gap-y-2 lg:block lg:space-y-2" : "mt-2 space-y-2"}>
-              <li><a href="/pl/polityka-prywatnosci" className="hover:text-white">Polityka prywatności</a></li>
-              <li><a href="/pl/polityka-cookies" className="hover:text-white">Polityka cookies</a></li>
-              <li><FooterCookieSettingsTrigger label="Ustawienia cookies" /></li>
+              <li><a href={copy.privacyHref} className="hover:text-white">{copy.privacy}</a></li>
+              <li><a href={copy.cookiesHref} className="hover:text-white">{copy.cookies}</a></li>
+              <li><FooterCookieSettingsTrigger label={copy.cookieSettings} /></li>
             </ul>
           </div>
         </div>
         <div className="mt-8 text-[13px] leading-relaxed text-neutral-200/75">
           <div>NIP: 1133184502 • REGON: 543202915</div>
-          <div>Adres korespondencyjny: ul. Nowy Świat 33/13, 00-029 Warszawa</div>
+          <div>{copy.address} ul. Nowy Świat 33/13, 00-029 Warszawa</div>
         </div>
-        <div className="mt-10 text-xs text-neutral-200/60">© {new Date().getFullYear()} SERPAKOWSKI Nieruchomości. Wszelkie prawa zastrzeżone.</div>
+        <div className="mt-10 text-xs text-neutral-200/60">© {new Date().getFullYear()} SERPAKOWSKI Nieruchomości. {copy.copyright}</div>
       </Container>
     </footer>
   );

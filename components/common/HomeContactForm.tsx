@@ -18,15 +18,21 @@ type HomeContactFormProps = {
     }
   | {
       variant: "owner-inquiry";
-      language: "pl";
-      sourcePage: "/pl";
+      language: "pl" | "ru";
+      sourcePage: "/pl" | "/ru";
       nameLabel: string;
       phoneLabel: string;
     }
 );
 
 const FORM_ENDPOINT = "https://formspree.io/f/xwvyennd";
-const ownerInquiryServices = ["Najem Split", "Najem Solo", "Asystent Najmu", "Wirtualny spacer 3D", "Inna sprawa"];
+const ownerInquiryServices = [
+  { value: "Najem Split", ruLabel: "Тариф Split" },
+  { value: "Najem Solo", ruLabel: "Тариф Solo" },
+  { value: "Asystent Najmu", ruLabel: "Сопровождение аренды" },
+  { value: "Wirtualny spacer 3D", ruLabel: "Виртуальный тур 3D" },
+  { value: "Inna sprawa", ruLabel: "Другой вопрос" },
+];
 const ownerMessageMaxLength = 2000;
 
 const statusMessages: Record<Language, { success: string; error: string; validation: string }> = {
@@ -47,6 +53,33 @@ const statusMessages: Record<Language, { success: string; error: string; validat
   },
 };
 
+const ownerInquiryCopy = {
+  pl: {
+    optional: "(opcjonalnie)",
+    details: "Dodatkowe informacje (opcjonalnie)",
+    service: "Interesuje mnie",
+    selectService: "Wybierz usługę",
+    message: "Wiadomość",
+    messagePlaceholder: "Napisz, w czym możemy Ci pomóc...",
+    phoneValidation: "Podaj prawidłowy numer telefonu.",
+    messageValidation: `Wiadomość może zawierać maksymalnie ${ownerMessageMaxLength} znaków.`,
+    success: statusMessages.pl.success,
+    submitting: null,
+  },
+  ru: {
+    optional: "(необязательно)",
+    details: "Дополнительная информация",
+    service: "Меня интересует",
+    selectService: "Выберите услугу",
+    message: "Сообщение",
+    messagePlaceholder: "Напишите, чем мы можем вам помочь...",
+    phoneValidation: "Введите корректный номер телефона.",
+    messageValidation: `Сообщение может содержать не более ${ownerMessageMaxLength} символов.`,
+    success: "Спасибо. Мы получили вашу заявку и свяжемся с вами в ближайшее время.",
+    submitting: "Отправляем...",
+  },
+};
+
 function isValidPhone(phone: string) {
   const digitCount = phone.replace(/\D/g, "").length;
   return /^\+?[\d\s().-]+$/.test(phone) && digitCount >= 7 && digitCount <= 15;
@@ -55,6 +88,7 @@ function isValidPhone(phone: string) {
 export default function HomeContactForm(props: HomeContactFormProps) {
   const { language, sourcePage, submitLabel } = props;
   const isOwnerInquiry = props.variant === "owner-inquiry";
+  const ownerCopy = ownerInquiryCopy[language === "ru" ? "ru" : "pl"];
   const nameId = useId();
   const phoneId = useId();
   const detailsId = useId();
@@ -76,7 +110,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
     if (isOwnerInquiry ? !isValidPhone(trimmedPhone) : !name.trim() || !trimmedPhone) {
       setStatus({
         type: "validation",
-        text: isOwnerInquiry ? "Podaj prawidłowy numer telefonu." : statusMessages[language].validation,
+        text: isOwnerInquiry ? ownerCopy.phoneValidation : statusMessages[language].validation,
       });
       return;
     }
@@ -84,7 +118,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
     const trimmedMessage = message.trim();
     if (isOwnerInquiry && trimmedMessage.length > ownerMessageMaxLength) {
       setDetailsOpen(true);
-      setStatus({ type: "error", text: `Wiadomość może zawierać maksymalnie ${ownerMessageMaxLength} znaków.` });
+      setStatus({ type: "error", text: ownerCopy.messageValidation });
       return;
     }
 
@@ -103,7 +137,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
           name: name.trim(),
           phone: trimmedPhone,
           message: trimmedMessage,
-          ...(isOwnerInquiry && ownerInquiryServices.includes(service) ? { service } : {}),
+          ...(isOwnerInquiry && ownerInquiryServices.some(({ value }) => value === service) ? { service } : {}),
           page_language: language,
           source_page: sourcePage,
           source: "SERPAKOWSKI website",
@@ -115,7 +149,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
         throw new Error("Form submission failed");
       }
 
-      setStatus({ type: "success", text: statusMessages[language].success });
+      setStatus({ type: "success", text: isOwnerInquiry ? ownerCopy.success : statusMessages[language].success });
       setName("");
       setPhone("");
       setMessage("");
@@ -167,7 +201,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
         <>
           <div className="grid gap-2">
             <label htmlFor={nameId} className="text-sm font-semibold text-white">
-              {props.nameLabel} <span className="font-normal text-neutral-300">(opcjonalnie)</span>
+              {props.nameLabel} <span className="font-normal text-neutral-300">{ownerCopy.optional}</span>
             </label>
             {nameField}
           </div>
@@ -183,7 +217,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
               onClick={() => setDetailsOpen(!detailsOpen)}
               className="flex min-h-11 w-full items-center justify-between gap-2 rounded-xl px-4 text-left text-sm font-semibold text-neutral-200/90 motion-safe:transition-colors hover:bg-white/10 hover:text-white"
             >
-              Dodatkowe informacje (opcjonalnie)
+              {ownerCopy.details}
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -200,7 +234,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
             <div id={detailsId} hidden={!detailsOpen}>
               <div className="mt-2 grid min-w-0 gap-4">
                 <div className="grid min-w-0 gap-2">
-                  <label htmlFor={`${detailsId}-service`} className="text-sm font-semibold">Interesuje mnie</label>
+                  <label htmlFor={`${detailsId}-service`} className="text-sm font-semibold">{ownerCopy.service}</label>
                   <select
                     id={`${detailsId}-service`}
                     name="service"
@@ -208,18 +242,20 @@ export default function HomeContactForm(props: HomeContactFormProps) {
                     onChange={(event) => setService(event.target.value)}
                     className={controlClass}
                   >
-                    <option value="">Wybierz usługę</option>
-                    {ownerInquiryServices.map((option) => <option key={option}>{option}</option>)}
+                    <option value="">{ownerCopy.selectService}</option>
+                    {ownerInquiryServices.map(({ value, ruLabel }) => (
+                      <option key={value} value={value}>{language === "ru" ? ruLabel : value}</option>
+                    ))}
                   </select>
                 </div>
                 <div className="grid min-w-0 gap-2">
                   <label htmlFor={`${detailsId}-message`} className="text-sm font-semibold">
-                    Wiadomość <span className="font-normal">(opcjonalnie)</span>
+                    {ownerCopy.message}{" "}<span className="font-normal">{ownerCopy.optional}</span>
                   </label>
                   <textarea
                     id={`${detailsId}-message`}
                     name="message"
-                    placeholder="Napisz, w czym możemy Ci pomóc..."
+                    placeholder={ownerCopy.messagePlaceholder}
                     rows={3}
                     maxLength={ownerMessageMaxLength}
                     value={message}
@@ -256,7 +292,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
       ) : null}
       {isOwnerInquiry ? (
         <button type="submit" disabled={isSubmitting} className={buttonStyle(isSubmitting)}>
-          {submitLabel}
+          {isSubmitting && ownerCopy.submitting ? ownerCopy.submitting : submitLabel}
         </button>
       ) : <Button disabled={isSubmitting}>{submitLabel}</Button>}
     </form>

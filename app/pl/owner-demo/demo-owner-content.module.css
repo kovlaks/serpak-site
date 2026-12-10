@@ -75,3 +75,38 @@
   outline-color: #fffdfa;
   outline-offset: -4px;
 }
+
+/* The compact demo cards have their Polish labels embedded in the image. */
+.gallery button:has(> .photoOverlay) {
+  position: relative;
+  overflow: hidden;
+}
+
+.photoOverlay {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  aspect-ratio: 16 / 9;
+  translate: 0 -50%;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.photoOverlay > span {
+  position: absolute;
+  inset: 42% 23% 32%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  color: #234a56;
+  font-size: 2.6cqw;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.photoOverlayTitle {
+  font-family: Georgia, ui-serif, serif;
+  font-size: 7cqw;
+  line-height: 1.2;
+}

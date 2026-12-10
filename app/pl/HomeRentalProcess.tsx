@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { Container } from "../../components/layout/Container";
+import { russianRentalStages } from "../ru/home-copy";
 import styles from "./home.module.css";
 
-const stages = [
+const polishStages = [
   {
     title: "Umowa z agencją",
     activities: [
@@ -72,7 +73,12 @@ const stages = [
       "Asystent Najmu: 5% bazowego czynszu najmu miesięcznie",
     ],
   },
-].map((stage, index) => ({ ...stage, number: String(index + 1).padStart(2, "0") }));
+];
+
+const stagesByLocale = {
+  pl: polishStages,
+  ru: russianRentalStages,
+};
 
 function StageActivities({ activities }: { activities: string[] }) {
   return (
@@ -89,7 +95,12 @@ function StageActivities({ activities }: { activities: string[] }) {
 
 const sharedPanelId = "rental-process-details";
 
-export default function HomeRentalProcess() {
+export default function HomeRentalProcess({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+  const isRussian = locale === "ru";
+  const stages = stagesByLocale[locale].map((stage, index) => ({
+    ...stage,
+    number: String(index + 1).padStart(2, "0"),
+  }));
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const activeStage = activeIndex === null ? null : stages[activeIndex];
 
@@ -100,9 +111,9 @@ export default function HomeRentalProcess() {
       className={`scroll-mt-20 ${styles.section} ${styles.processSection}`}
     >
       <Container>
-        <h2 id="process-title" className={styles.sectionHeading}>Jak to działa?</h2>
-        <p className="mt-2 text-lg font-semibold">7 etapów współpracy</p>
-        <p className="mt-1 text-sm text-[#0C2D3A]/80">Kliknij wybrany etap, aby dowiedzieć się więcej.</p>
+        <h2 id="process-title" className={styles.sectionHeading}>{isRussian ? "Как это работает?" : "Jak to działa?"}</h2>
+        <p className="mt-2 text-lg font-semibold">{isRussian ? "7 этапов сотрудничества" : "7 etapów współpracy"}</p>
+        <p className="mt-1 text-sm text-[#0C2D3A]/80">{isRussian ? "Выберите интересующий этап, чтобы узнать подробности." : "Kliknij wybrany etap, aby dowiedzieć się więcej."}</p>
 
         <ol role="list" className="mt-5 grid gap-2 xl:grid-cols-7 xl:gap-3">
           {stages.map(({ title, activities, number }, index) => {
@@ -163,8 +174,8 @@ export default function HomeRentalProcess() {
           </div>
         </div>
 
-        <a href="/pl/landlord#process" className={`mt-2 ${styles.textLink}`}>
-          Zobacz pełny zakres współpracy <span aria-hidden="true">→</span>
+        <a href={isRussian ? "/ru/landlord#process" : "/pl/landlord#process"} className={`mt-2 ${styles.textLink}`}>
+          {isRussian ? "Посмотреть полный перечень услуг" : "Zobacz pełny zakres współpracy"} <span aria-hidden="true">→</span>
         </a>
       </Container>
     </section>

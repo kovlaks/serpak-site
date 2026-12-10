@@ -4,18 +4,38 @@ import { useEffect, useRef, useState } from "react";
 import { Container } from "../../components/layout/Container";
 import styles from "./home.module.css";
 
-const slogans = [
-  "Prowizja w 12 ratach",
-  "Zmiana najemcy z rabatem",
-  "Twój najem pod kontrolą",
-  "Wsparcie po wynajmie",
-];
+const copy = {
+  pl: {
+    headline: "Unikalne warunki dla właścicieli",
+    slogans: [
+      "Prowizja w 12 ratach",
+      "Zmiana najemcy z rabatem",
+      "Twój najem pod kontrolą",
+      "Wsparcie po wynajmie",
+    ],
+    cta: "Zgłoś mieszkanie",
+    imageAlt: "Panorama Warszawy",
+  },
+  ru: {
+    headline: "Уникальные условия для собственников",
+    slogans: [
+      "Комиссия в 12 платежей",
+      "Замена арендатора со скидкой",
+      "Ваша аренда под контролем",
+      "Поддержка после сдачи квартиры",
+    ],
+    cta: "Сдать квартиру",
+    imageAlt: "Панорама Варшавы",
+  },
+};
 
 const headlineClass = "font-serif text-4xl leading-tight tracking-tight [overflow-wrap:anywhere] max-[340px]:text-[2.125rem]/[2.8125rem] sm:text-5xl md:text-6xl lg:text-7xl";
 const sloganSlotClass = "col-start-1 row-start-1 self-center";
 const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300";
 
-export default function HomeHero() {
+export default function HomeHero({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+  const { headline, slogans, cta, imageAlt } = copy[locale];
+  const sloganCount = slogans.length;
   const [sloganIndex, setSloganIndex] = useState(0);
   const [isFading, setIsFading] = useState(false);
   const fadeTimeoutRef = useRef<number | null>(null);
@@ -24,7 +44,7 @@ export default function HomeHero() {
     const intervalId = window.setInterval(() => {
       setIsFading(true);
       fadeTimeoutRef.current = window.setTimeout(() => {
-        setSloganIndex((previous) => (previous + 1) % slogans.length);
+        setSloganIndex((previous) => (previous + 1) % sloganCount);
         setIsFading(false);
       }, 350);
     }, 2500);
@@ -35,7 +55,7 @@ export default function HomeHero() {
         window.clearTimeout(fadeTimeoutRef.current);
       }
     };
-  }, []);
+  }, [sloganCount]);
 
   return (
     <section id="homepage-hero" className="relative isolate pb-6 sm:pb-8">
@@ -43,7 +63,7 @@ export default function HomeHero() {
         <div className={`${styles.heroBackdrop} absolute inset-0`}>
           <img
             src="/Depositphotos_455695662_XL.jpg"
-            alt="Panorama Warszawy"
+            alt={imageAlt}
             className={styles.heroImage}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0C2D3A]/25 to-[#0C2D3A]" />
@@ -54,7 +74,7 @@ export default function HomeHero() {
       <Container className={styles.heroFirstScreen}>
         <div className="lg:-ml-4 xl:[margin-left:max(-3rem,calc(39rem_-_50vw))]">
           <h1 className={`${headlineClass} text-white`}>
-            Unikalne warunki dla właścicieli
+            {headline}
           </h1>
           <div className={`${headlineClass} grid`}>
             <strong
@@ -77,7 +97,7 @@ export default function HomeHero() {
           </div>
 
           <a href="#contact" className={`${styles.heroLink} ${styles.textLink} ${focusClass}`}>
-            Zgłoś mieszkanie <span aria-hidden="true">→</span>
+            {cta} <span aria-hidden="true">→</span>
           </a>
         </div>
       </Container>

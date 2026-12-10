@@ -8,23 +8,48 @@ const messengerOptions = [
   { label: "WhatsApp", href: homeContactLinks.whatsapp.href, Icon: WhatsAppIcon, gradient: "from-[#25D366] via-[#1fb95a] to-[#199f4f]" },
 ];
 
-export default function HomeInquiry() {
+const inquiryCopy = {
+  pl: {
+    name: "Imię",
+    phone: "Numer telefonu",
+    submit: "Oddzwonimy do Ciebie",
+    notice: "Wysłanie zgłoszenia nie zobowiązuje do zawarcia umowy.",
+    privacyNotice: "Wysyłając formularz, potwierdzasz zapoznanie się z",
+    privacyLink: "polityką prywatności",
+    privacyPath: "/pl/polityka-prywatnosci",
+    call: "Zadzwoń",
+  },
+  ru: {
+    name: "Имя",
+    phone: "Номер телефона",
+    submit: "Мы вам перезвоним",
+    notice: "Отправка заявки не обязывает вас заключать договор.",
+    privacyNotice: "Отправляя форму, вы подтверждаете, что ознакомились с",
+    privacyLink: "политикой конфиденциальности",
+    privacyPath: "/ru/privacy",
+    call: "Позвонить",
+  },
+};
+
+export default function HomeInquiry({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+  const copy = inquiryCopy[locale];
+
   return (
     <>
       <div className={`bg-[#123746] p-5 sm:p-7 ${homeStyles.panel} ${detailStyles.inquiry}`}>
         <HomeContactForm
           variant="owner-inquiry"
-          language="pl"
-          sourcePage="/pl"
-          nameLabel="Imię"
-          phoneLabel="Numer telefonu"
-          submitLabel="Oddzwonimy do Ciebie"
+          language={locale}
+          sourcePage={`/${locale}`}
+          nameLabel={copy.name}
+          phoneLabel={copy.phone}
+          submitLabel={copy.submit}
         />
-        <p className="mt-3 text-sm text-neutral-200/75">Wysłanie zgłoszenia nie zobowiązuje do zawarcia umowy.</p>
+        <p className="mt-3 text-sm text-neutral-200/75">{copy.notice}</p>
         <p className="mt-2 text-sm text-neutral-200/75">
-          Wysyłając formularz, potwierdzasz zapoznanie się z{" "}
-          <a href="/pl/polityka-prywatnosci" className="underline underline-offset-2 hover:text-white">
-            polityką prywatności
+          {copy.privacyNotice}{" "}
+          <a href={copy.privacyPath} className="underline underline-offset-2 hover:text-white">
+            {copy.privacyLink}
           </a>.
         </p>
       </div>
@@ -56,7 +81,7 @@ export default function HomeInquiry() {
               <PhoneIcon className="size-5" />
             </span>
             <span className="text-left">
-              <span className="block text-xs uppercase tracking-[0.1em] text-neutral-100/70">Zadzwoń</span>
+              <span className="block text-xs uppercase tracking-[0.1em] text-neutral-100/70">{copy.call}</span>
               <span className="block text-base font-semibold">+48 453 053 969</span>
             </span>
           </a>
