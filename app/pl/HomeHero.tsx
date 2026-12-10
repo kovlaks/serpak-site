@@ -27,13 +27,24 @@ const copy = {
     cta: "Сдать квартиру",
     imageAlt: "Панорама Варшавы",
   },
+  en: {
+    headline: "Exclusive Terms for Property Owners",
+    slogans: [
+      "Commission in 12 Instalments",
+      "Discounts on Tenant Replacement",
+      "Your Rental Under Control",
+      "Support After Letting",
+    ],
+    cta: "List Your Property",
+    imageAlt: "Warsaw skyline",
+  },
 };
 
 const headlineClass = "font-serif text-4xl leading-tight tracking-tight [overflow-wrap:anywhere] max-[340px]:text-[2.125rem]/[2.8125rem] sm:text-5xl md:text-6xl lg:text-7xl";
 const sloganSlotClass = "col-start-1 row-start-1 self-center";
 const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300";
 
-export default function HomeHero({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+export default function HomeHero({ locale = "pl" }: { locale?: keyof typeof copy }) {
   const { headline, slogans, cta, imageAlt } = copy[locale];
   const sloganCount = slogans.length;
   const [sloganIndex, setSloganIndex] = useState(0);

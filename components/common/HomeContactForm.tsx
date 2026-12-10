@@ -18,8 +18,8 @@ type HomeContactFormProps = {
     }
   | {
       variant: "owner-inquiry";
-      language: "pl" | "ru";
-      sourcePage: "/pl" | "/ru";
+      language: Language;
+      sourcePage: "/pl" | "/ru" | "/en";
       nameLabel: string;
       phoneLabel: string;
     }
@@ -27,11 +27,11 @@ type HomeContactFormProps = {
 
 const FORM_ENDPOINT = "https://formspree.io/f/xwvyennd";
 const ownerInquiryServices = [
-  { value: "Najem Split", ruLabel: "Тариф Split" },
-  { value: "Najem Solo", ruLabel: "Тариф Solo" },
-  { value: "Asystent Najmu", ruLabel: "Сопровождение аренды" },
-  { value: "Wirtualny spacer 3D", ruLabel: "Виртуальный тур 3D" },
-  { value: "Inna sprawa", ruLabel: "Другой вопрос" },
+  { value: "Najem Split", label: { ru: "Тариф Split", en: "Split Plan" } },
+  { value: "Najem Solo", label: { ru: "Тариф Solo", en: "Solo Plan" } },
+  { value: "Asystent Najmu", label: { ru: "Сопровождение аренды", en: "Rental Assistance" } },
+  { value: "Wirtualny spacer 3D", label: { ru: "Виртуальный тур 3D", en: "3D Virtual Tour" } },
+  { value: "Inna sprawa", label: { ru: "Другой вопрос", en: "Other enquiry" } },
 ];
 const ownerMessageMaxLength = 2000;
 
@@ -64,6 +64,7 @@ const ownerInquiryCopy = {
     phoneValidation: "Podaj prawidłowy numer telefonu.",
     messageValidation: `Wiadomość może zawierać maksymalnie ${ownerMessageMaxLength} znaków.`,
     success: statusMessages.pl.success,
+    error: statusMessages.pl.error,
     submitting: null,
   },
   ru: {
@@ -76,7 +77,21 @@ const ownerInquiryCopy = {
     phoneValidation: "Введите корректный номер телефона.",
     messageValidation: `Сообщение может содержать не более ${ownerMessageMaxLength} символов.`,
     success: "Спасибо. Мы получили вашу заявку и свяжемся с вами в ближайшее время.",
+    error: statusMessages.ru.error,
     submitting: "Отправляем...",
+  },
+  en: {
+    optional: "(optional)",
+    details: "Additional information",
+    service: "I am interested in",
+    selectService: "Select a service",
+    message: "Message",
+    messagePlaceholder: "Tell us how we can help...",
+    phoneValidation: "Please enter a valid phone number.",
+    messageValidation: `Your message may contain a maximum of ${ownerMessageMaxLength.toLocaleString("en-GB")} characters.`,
+    success: "Thank you. We have received your enquiry and will contact you as soon as possible.",
+    error: "We could not submit your enquiry. Please try again or contact us directly.",
+    submitting: "Sending...",
   },
 };
 
@@ -88,7 +103,7 @@ function isValidPhone(phone: string) {
 export default function HomeContactForm(props: HomeContactFormProps) {
   const { language, sourcePage, submitLabel } = props;
   const isOwnerInquiry = props.variant === "owner-inquiry";
-  const ownerCopy = ownerInquiryCopy[language === "ru" ? "ru" : "pl"];
+  const ownerCopy = ownerInquiryCopy[language];
   const nameId = useId();
   const phoneId = useId();
   const detailsId = useId();
@@ -155,7 +170,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
       setMessage("");
       setService("");
     } catch {
-      setStatus({ type: "error", text: statusMessages[language].error });
+      setStatus({ type: "error", text: isOwnerInquiry ? ownerCopy.error : statusMessages[language].error });
     } finally {
       pendingRef.current = false;
       setIsSubmitting(false);
@@ -243,8 +258,8 @@ export default function HomeContactForm(props: HomeContactFormProps) {
                     className={controlClass}
                   >
                     <option value="">{ownerCopy.selectService}</option>
-                    {ownerInquiryServices.map(({ value, ruLabel }) => (
-                      <option key={value} value={value}>{language === "ru" ? ruLabel : value}</option>
+                    {ownerInquiryServices.map(({ value, label }) => (
+                      <option key={value} value={value}>{language === "pl" ? value : label[language]}</option>
                     ))}
                   </select>
                 </div>

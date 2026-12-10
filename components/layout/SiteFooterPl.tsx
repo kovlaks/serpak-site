@@ -35,15 +35,28 @@ const footerText = {
     address: "Адрес для корреспонденции:",
     copyright: "Все права защищены.",
   },
+  en: {
+    navigation: "Footer navigation",
+    rent: "For Tenants",
+    partnership: "Partnership",
+    propertyNumber: "Property Reference Number",
+    contact: "Contact",
+    location: "Warsaw, Poland",
+    legal: "Legal Information",
+    privacy: "Privacy Policy",
+    privacyHref: "/en/privacy",
+    cookies: "Cookie Policy",
+    cookiesHref: "/en/cookies",
+    cookieSettings: "Cookie Settings",
+    address: "Correspondence address:",
+    copyright: "All rights reserved.",
+  },
 };
 
 export function SiteFooterPl({
   homepage = false,
   locale = "pl",
-}: {
-  homepage?: boolean;
-  locale?: "pl" | "ru";
-}) {
+}: { homepage: true; locale?: keyof typeof footerText } | { homepage?: false; locale?: "pl" | "ru" }) {
   const copy = footerText[locale];
   const isRussian = locale === "ru";
 
@@ -71,7 +84,7 @@ export function SiteFooterPl({
             <nav aria-label={copy.navigation}>
               <ul className="space-y-2">
                 <li><a id="dla-najemcow" href={`/${locale}/rent`} className="scroll-mt-20 hover:text-white">{copy.rent}</a></li>
-                <li><a id="wspolpraca" href={`/${locale}/wspolpraca`} className="scroll-mt-20 hover:text-white">{copy.partnership}</a></li>
+                <li><a id="wspolpraca" href={locale === "en" ? "/en/partnership" : `/${locale}/wspolpraca`} className="scroll-mt-20 hover:text-white">{copy.partnership}</a></li>
                 <li><a href="#numer-oferty" className="hover:text-white">{copy.propertyNumber}</a></li>
                 <li><a href="#contact" className="hover:text-white">{copy.contact}</a></li>
               </ul>

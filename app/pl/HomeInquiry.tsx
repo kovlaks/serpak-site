@@ -29,9 +29,19 @@ const inquiryCopy = {
     privacyPath: "/ru/privacy",
     call: "Позвонить",
   },
+  en: {
+    name: "Name",
+    phone: "Phone number",
+    submit: "We Will Call You Back",
+    notice: "Submitting an enquiry does not commit you to signing an agreement.",
+    privacyNotice: "By submitting this form, you confirm that you have read our",
+    privacyLink: "Privacy Policy",
+    privacyPath: "/en/privacy",
+    call: "Call Us",
+  },
 };
 
-export default function HomeInquiry({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+export default function HomeInquiry({ locale = "pl" }: { locale?: "pl" | "ru" | "en" }) {
   const copy = inquiryCopy[locale];
 
   return (

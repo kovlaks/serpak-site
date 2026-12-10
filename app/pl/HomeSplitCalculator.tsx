@@ -40,6 +40,20 @@ const copy = {
     soloLabel: "Комиссия по тарифу Solo в злотых",
     sliderLabel: "Размер комиссии",
   },
+  en: {
+    eyebrow: "ONE SERVICE · TWO PAYMENT OPTIONS",
+    heading: "Same Commission. Less Pressure on Your Budget.",
+    soloHeading: "SOLO PLAN · ONE-OFF PAYMENT",
+    splitHeading: "SPLIT PLAN · 12 INSTALMENTS",
+    interest: "0 zł interest",
+    grossPrice: "Price including VAT",
+    installments: "Monthly instalments",
+    soloCta: "Explore the Solo Plan",
+    splitCta: "Explore the Split Plan",
+    validation: "Enter a whole amount between 1,000 and 15,000 zł.",
+    soloLabel: "Solo Plan commission in Polish zlotys",
+    sliderLabel: "Commission amount",
+  },
 };
 
 function parseRent(value: string) {
@@ -58,7 +72,7 @@ function formatCurrency(zlotys: number) {
   return `${formatAmount(zlotys)}\u00a0zł`;
 }
 
-export default function HomeSplitCalculator({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+export default function HomeSplitCalculator({ locale = "pl" }: { locale?: keyof typeof copy }) {
   const text = copy[locale];
   const [commission, setCommission] = useState(defaultRent);
   const [draft, setDraft] = useState<string | null>(null);

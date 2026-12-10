@@ -34,11 +34,11 @@ const russianServicePaths = [
 ];
 
 const homepageNavigation = [
-  { href: "#najem-split", pl: "Najem Split", ru: "Тариф Split" },
-  { href: "#strefa-najmu", pl: "Strefa Najmu", ru: "Личный кабинет" },
-  { href: "#jak-to-dziala", pl: "Jak to działa", ru: "Как это работает" },
-  { href: "#faq", pl: "FAQ", ru: "Вопросы" },
-  { href: "#contact", pl: "Kontakt", ru: "Контакты" },
+  { href: "#najem-split", pl: "Najem Split", ru: "Тариф Split", en: "Split Plan" },
+  { href: "#strefa-najmu", pl: "Strefa Najmu", ru: "Личный кабинет", en: "Rental Portal" },
+  { href: "#jak-to-dziala", pl: "Jak to działa", ru: "Как это работает", en: "How It Works" },
+  { href: "#faq", pl: "FAQ", ru: "Вопросы", en: "FAQ" },
+  { href: "#contact", pl: "Kontakt", ru: "Контакты", en: "Contact" },
 ];
 
 const headerText = {
@@ -60,6 +60,15 @@ const headerText = {
     rent: "Арендаторам",
     partnership: "Сотрудничество",
   },
+  en: {
+    navigation: "Primary navigation",
+    openMenu: "Open navigation menu",
+    closeMenu: "Close navigation menu",
+    languageTitles: { pl: "Polish", ru: "Russian", en: "Current language" },
+    inquiry: "List Your Property",
+    rent: "For Tenants",
+    partnership: "Partnership",
+  },
 };
 
 const languages = ["pl", "ru", "en"] as const;
@@ -76,10 +85,7 @@ function getLanguageLinks(pathname: string) {
 export function SiteHeaderPl({
   homepage = false,
   locale = "pl",
-}: {
-  homepage?: boolean;
-  locale?: "pl" | "ru";
-}) {
+}: { homepage: true; locale?: keyof typeof headerText } | { homepage?: false; locale?: "pl" | "ru" }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const russianService = !homepage && locale === "ru";
