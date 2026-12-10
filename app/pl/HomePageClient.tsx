@@ -5,6 +5,7 @@ import { FaqAccordion } from "./landlord/FaqAccordion";
 import HomeHero from "./HomeHero";
 import HomeInquiry from "./HomeInquiry";
 import { HomeRentalZone } from "./HomeRentalZone";
+import { HomeTenantDiscount } from "./HomeTenantDiscount";
 import PropertyLookup from "./PropertyLookup";
 import detailStyles from "./home-inquiry-faq.module.css";
 import styles from "./home.module.css";
@@ -146,6 +147,7 @@ export default function HomePageClient() {
           </Container>
         </section>
 
+        <HomeTenantDiscount />
         <HomeRentalZone />
 
         <section id="jak-to-dziala" aria-labelledby="process-title" className={ownerSectionClass}>

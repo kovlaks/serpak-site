@@ -351,7 +351,7 @@ export default function NajemSplitPage() {
             </p>
           </section>
 
-          <section className="space-y-6">
+          <section id="rabat" className="scroll-mt-28 space-y-6">
             <div className="max-w-3xl">
               <h2 className={headingClass}>Najemca wyprowadził się wcześniej?</h2>
               <p className="mt-4 text-lg font-semibold text-amber-100">Kolejny wynajem nie musi oznaczać kolejnej pełnej prowizji.</p>
