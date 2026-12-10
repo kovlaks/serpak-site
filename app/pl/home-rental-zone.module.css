@@ -1,3 +1,22 @@
+.tabletPreview {
+  isolation: isolate;
+}
+
+.tabletFrame {
+  --bezel: 5px;
+  --corner: 1.375rem;
+
+  padding: var(--bezel);
+  border: 1px solid #53656c;
+  border-radius: var(--corner);
+  background: #14262e;
+  box-shadow: 0 12px 26px -12px rgb(0 0 0 / 65%);
+}
+
+.tabletIndicator {
+  display: none;
+}
+
 .widget {
   --paper: #f7f5ef;
   --ink: #0c2d3a;
@@ -10,6 +29,7 @@
   gap: 0.75rem;
   min-width: 0;
   padding: clamp(0.75rem, 2vw, 1.25rem);
+  border-radius: calc(var(--corner) - var(--bezel) - 1px);
   color: var(--ink);
   background: var(--paper);
 }
@@ -42,6 +62,11 @@
 }
 
 @media (min-width: 768px) {
+  .tabletFrame {
+    --bezel: 7px;
+    --corner: 1.625rem;
+  }
+
   .widget {
     height: 45.5rem;
     padding-block: 1rem;
@@ -61,6 +86,35 @@
   .widgetSections [data-portal-section] > summary + div {
     gap: 0.6rem;
     padding-block: 0.7rem;
+  }
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .tabletPreview {
+    padding: 0.625rem 1.125rem 0.875rem;
+  }
+
+  .tabletFrame {
+    transform: perspective(1400px) rotateZ(2deg) rotateX(3deg);
+    transition: transform 250ms ease, box-shadow 250ms ease;
+  }
+
+  .tabletPreview[data-mouse-hover] .tabletFrame {
+    transform: perspective(1400px) rotateZ(0.65deg) rotateX(1deg);
+    box-shadow: 0 18px 34px -12px rgb(0 0 0 / 72%);
+  }
+
+  .tabletIndicator:not([hidden]) {
+    position: fixed;
+    z-index: 1;
+    inset: 0 auto auto 0;
+    display: block;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid rgb(188 137 44 / 64%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
   }
 }
 
