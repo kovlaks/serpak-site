@@ -110,24 +110,82 @@
   }
 }
 
-.benefits {
-  @apply mt-6;
+.marquee {
+  position: relative;
+  overflow: clip;
+  border-block: 1px solid var(--home-border);
+  background: var(--home-deep);
+  touch-action: pan-y pinch-zoom;
 }
 
-.benefit + .benefit {
-  border-top: 1px solid var(--home-border);
+.marqueeViewport {
+  /* The viewport only needs its own box and tab stop in the scrollable mode. */
+  display: contents;
 }
 
-.benefit a:hover {
-  @apply text-amber-200;
+.marqueeTrack {
+  display: flex;
+  width: max-content;
+  animation: scrollBenefits 47s linear infinite;
 }
 
-.benefitMark {
-  @apply text-amber-300;
+.marqueeSequence {
+  display: flex;
+  flex: none;
+  min-width: 100vw;
 }
 
-.benefitNote {
-  @apply mt-1 block text-sm font-normal text-neutral-200/75;
+.marqueeItem {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-rows: auto auto 1rem;
+  align-content: center;
+  gap: 0.125rem;
+  min-height: 6.5rem;
+  padding-inline: 1.5rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.marqueePause {
+  @apply absolute bottom-1 right-2 z-10 inline-flex items-center gap-2 rounded-md px-2 py-1 text-xs text-white;
+  background: var(--home-panel);
+  clip-path: inset(50%);
+}
+
+.marqueePause:focus-within,
+.marqueePause:has(:checked) {
+  clip-path: none;
+}
+
+.marquee[data-touch-held] .marqueeTrack,
+.marquee:has(.marqueePause :is(:checked, :focus-visible)) .marqueeTrack {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .marquee:hover .marqueeTrack {
+    animation-play-state: paused;
+  }
+}
+
+@media (min-width: 640px) {
+  .marqueeTrack {
+    animation-duration: 55s;
+    animation-duration: max(55s, calc(100vw / 35px * 1s));
+  }
+
+  .marqueeItem {
+    min-height: 7.5rem;
+    padding-inline: 2rem;
+  }
+}
+
+@keyframes scrollBenefits {
+  to {
+    /* Each matching sequence occupies exactly half of the track. */
+    transform: translateX(-50%);
+  }
 }
 
 .section {
@@ -225,16 +283,31 @@
   color: var(--home-error);
 }
 
-@media (min-width: 640px) {
-  .benefit + .benefit {
-    border-top: 0;
-    border-left: 1px solid var(--home-border);
-    padding-left: 1rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .home :where(a, button, input):not(:where(:global(#header) *, :global(#homepage-hero) *)) {
     transition-duration: 0s;
+  }
+
+  .marquee {
+    touch-action: auto;
+  }
+
+  .marqueeViewport {
+    display: block;
+    overflow-x: auto;
+  }
+
+  .marqueeViewport:focus-visible {
+    outline: 2px solid var(--home-focus);
+    outline-offset: -2px;
+  }
+
+  .marqueeTrack {
+    animation: none;
+  }
+
+  .marqueePause,
+  .marqueeSequence[aria-hidden="true"] {
+    display: none;
   }
 }
