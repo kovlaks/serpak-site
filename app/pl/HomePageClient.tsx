@@ -2,6 +2,7 @@ import { Container } from "../../components/layout/Container";
 import { SiteFooterPl } from "../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../components/layout/SiteHeaderPl";
 import { FaqAccordion } from "./landlord/FaqAccordion";
+import HomeBenefitsMarquee from "./HomeBenefitsMarquee";
 import HomeHero from "./HomeHero";
 import HomeInquiry from "./HomeInquiry";
 import { HomeRentalZone } from "./HomeRentalZone";
@@ -10,29 +11,6 @@ import { HomeTenantDiscount } from "./HomeTenantDiscount";
 import PropertyLookup from "./PropertyLookup";
 import detailStyles from "./home-inquiry-faq.module.css";
 import styles from "./home.module.css";
-
-const advantages = [
-  {
-    accent: "12 rat",
-    title: "Bez odsetek",
-    description: "Rozłóż prowizję na 12 miesięcznych płatności bez dodatkowych odsetek.",
-  },
-  {
-    accent: "Do 100%",
-    title: "Rabatu przy ponownym najmie",
-    description: "Pozostała część wcześniejszej prowizji może obniżyć koszt znalezienia kolejnego najemcy. Zgodnie z warunkami umowy.",
-  },
-  {
-    accent: "0 zł",
-    title: "Prowizji dla najemcy",
-    description: "Prowizję pokrywa wyłącznie właściciel, dzięki czemu Twoja oferta jest atrakcyjniejsza.",
-  },
-  {
-    accent: "14 dni",
-    title: "Dodatkowego wsparcia",
-    description: "Pomoc w pilnych sprawach po przekazaniu mieszkania najemcy.",
-  },
-];
 
 const additionalServices = [
   {
@@ -92,12 +70,6 @@ const faqItems = [
   },
 ];
 
-const benefits = [
-  { title: "0 zł prowizji dla najemcy", note: "W modelu pośrednictwa dla właściciela.", href: "/pl/landlord#pricing" },
-  { title: "Do 100% rabatu przy ponownym najmie", note: "Zgodnie z warunkami umowy.", href: "/pl/najem-split" },
-  { title: "14 dni wsparcia", href: "/pl/najem-split" },
-];
-
 const headingClass = styles.sectionHeading;
 const serviceHeadingClass = "font-serif text-3xl text-white sm:text-4xl";
 const sectionClass = `scroll-mt-20 ${styles.section}`;
@@ -111,43 +83,8 @@ export default function HomePageClient() {
       <main>
         <HomeHero />
         <HomeSplitCalculator />
+        <HomeBenefitsMarquee />
         <PropertyLookup />
-
-        <div className={styles.section}>
-          <div className={styles.benefits}>
-            <Container>
-              <ul className="grid py-1 sm:grid-cols-3 sm:gap-x-4 sm:py-3">
-                {benefits.map(({ title, note, href }) => (
-                  <li key={title} className={styles.benefit}>
-                    <a href={href} className="flex min-h-11 items-start gap-2 py-2.5 text-sm font-semibold">
-                      <span aria-hidden="true" className={styles.benefitMark}>✓</span>
-                      <span>{title}{note && <span className={styles.benefitNote}>{note}</span>}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </Container>
-          </div>
-        </div>
-
-        <section id="services" aria-labelledby="co-nas-wyroznia" className={ownerSectionClass}>
-          <Container>
-            <div id="dla-wlascicieli" className="scroll-mt-20">
-              <h2 id="co-nas-wyroznia" className={`scroll-mt-20 ${serviceHeadingClass}`}>Dlaczego warto wynająć mieszkanie z nami?</h2>
-            </div>
-            <ul className="mt-5 grid gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-              {advantages.map(({ title, accent, description }) => (
-                <li key={title} className={`min-w-0 bg-[#0A2530] p-4 sm:p-5 ${styles.panel}`}>
-                  <h3 className="font-semibold leading-snug">
-                    <span className={`mb-2 block ${styles.advantageValue}`}>{accent}</span>{" "}
-                    {title}
-                  </h3>
-                  <p className={`mt-2 ${styles.sectionCopy}`}>{description}</p>
-                </li>
-              ))}
-            </ul>
-          </Container>
-        </section>
 
         <HomeTenantDiscount />
         <HomeRentalZone />
