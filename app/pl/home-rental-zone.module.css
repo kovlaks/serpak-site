@@ -51,6 +51,10 @@
   letter-spacing: 0.05em;
 }
 
+.demoBadge:any-link:focus-visible {
+  outline-color: var(--ink);
+}
+
 .demoNote {
   margin-top: 0.15rem;
   color: var(--muted);

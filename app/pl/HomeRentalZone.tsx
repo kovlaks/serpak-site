@@ -39,6 +39,7 @@ const copy = {
     widgetInstruction: "Выберите интересующий раздел и посмотрите, как работает личный кабинет.",
     demoTitle: "Кабинет собственника",
     demoNote: "Демонстрационная версия · Пример данных",
+    openDemo: "DEMO — открыть полную демонстрацию кабинета собственника",
   },
 };
 
@@ -94,7 +95,9 @@ export function HomeRentalZone({ locale = "pl" }: { locale?: "pl" | "ru" } = {})
               <header>
                 <div className={demoStyles.widgetTitle}>
                   <p className="font-serif text-xl sm:text-2xl">{text.demoTitle}</p>
-                  <span className={demoStyles.demoBadge}>DEMO</span>
+                  {locale === "ru" ? (
+                    <a className={demoStyles.demoBadge} href="/ru/strefa-najmu/demo" aria-label={copy.ru.openDemo}>DEMO</a>
+                  ) : <span className={demoStyles.demoBadge}>DEMO</span>}
                 </div>
                 <p className={demoStyles.demoNote}>{text.demoNote}</p>
               </header>
