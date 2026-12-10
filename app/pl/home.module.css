@@ -214,13 +214,19 @@
   @apply font-serif text-2xl font-normal leading-tight text-amber-300 sm:text-4xl;
 }
 
-.commissionSection {
+.commissionSection,
+.lightSection {
   @apply bg-sky-100;
   color: var(--home-background);
 }
 
-.commissionSection .sectionHeading {
+.commissionSection .sectionHeading,
+.lightSection .sectionHeading {
   color: inherit;
+}
+
+.lightSection :where(a, button, input):focus-visible {
+  outline-color: var(--home-background);
 }
 
 .processSection {
@@ -299,22 +305,24 @@
   @apply text-amber-200;
 }
 
-.lookup {
-  border-bottom: 1px solid var(--home-border);
-  background: var(--home-deep);
-  color: var(--home-heading);
-}
-
 .lookupInput {
-  @apply rounded-xl bg-white/5 text-white placeholder-neutral-300/70 ring-1 ring-white/10 focus:ring-2 focus:ring-amber-300;
+  @apply rounded-xl bg-white text-[var(--home-background)] placeholder-neutral-600 ring-1 ring-inset ring-[#0C2D3A]/50 focus:ring-2 focus:ring-[var(--home-background)];
 }
 
-.lookupInput[aria-invalid="true"]:not(:focus) {
-  --tw-ring-color: var(--home-error);
+.lookupInput[aria-invalid="true"] {
+  @apply ring-rose-800;
 }
 
 .lookupStatus {
-  color: var(--home-error);
+  @apply text-rose-800;
+}
+
+.lookupButton {
+  @apply bg-[var(--home-background)] text-white;
+}
+
+.lookupButton:is(:hover, :active, :disabled, [aria-disabled="true"]) {
+  @apply bg-[var(--home-panel)];
 }
 
 @media (prefers-reduced-motion: reduce) {

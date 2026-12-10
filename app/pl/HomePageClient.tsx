@@ -83,7 +83,6 @@ export default function HomePageClient() {
         <HomeHero />
         <HomeSplitCalculator />
         <HomeBenefitsMarquee />
-        <PropertyLookup />
 
         <HomeTenantDiscount />
         <HomeRentalZone />
@@ -114,7 +113,7 @@ export default function HomePageClient() {
           </Container>
         </section>
 
-        <section id="faq" aria-labelledby="faq-title" className={ownerSectionClass}>
+        <section id="faq" aria-labelledby="faq-title" className={`${ownerSectionClass} ${styles.lightSection}`}>
           <Container>
             <div className="mx-auto max-w-4xl">
               <h2 id="faq-title" className={`mb-5 ${headingClass}`}>Najczęściej zadawane pytania</h2>
@@ -141,6 +140,7 @@ export default function HomePageClient() {
             </div>
           </Container>
         </section>
+        <PropertyLookup />
       </main>
 
       <SiteFooterPl homepage />
