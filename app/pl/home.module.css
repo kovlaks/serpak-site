@@ -223,6 +223,40 @@
   color: inherit;
 }
 
+.processSection {
+  @apply bg-sky-100;
+  color: var(--home-background);
+}
+
+.processSection .sectionHeading,
+.processSection .textLink {
+  color: inherit;
+}
+
+.processSection .textLink {
+  @apply decoration-current hover:decoration-2;
+}
+
+.processSection button:focus-visible {
+  outline-offset: -3px;
+}
+
+.processSection .textLink:focus-visible {
+  outline-color: var(--home-background);
+}
+
+@media not all and (min-width: 640px) {
+  .installmentGrid {
+    container-type: inline-size;
+  }
+
+  @container (max-width: 15rem) {
+    .installmentNumber {
+      visibility: hidden;
+    }
+  }
+}
+
 .commissionAmount:focus-within {
   outline: 2px solid var(--home-focus);
   outline-offset: 3px;

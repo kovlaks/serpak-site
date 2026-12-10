@@ -115,11 +115,11 @@ export default function HomeSplitCalculator() {
           )}
 
           <h3 className={`mt-4 ${paymentHeadingClass}`}>NAJEM SPLIT · 12 RAT</h3>
-          <div aria-hidden="true" className="mt-3 grid grid-cols-6 gap-1 sm:gap-2 lg:grid-cols-12">
+          <div aria-hidden="true" className={`mt-3 grid grid-cols-12 gap-1 sm:grid-cols-6 sm:gap-2 lg:grid-cols-12 ${homeStyles.installmentGrid}`}>
             {Array.from({ length: installmentCount }, (_, index) => (
               <div key={index} className="grid content-center gap-0.5 rounded-md bg-amber-300 py-2 text-center text-xs tabular-nums text-[var(--home-background)] sm:text-sm">
-                <span className="opacity-75">{index + 1}</span>
-                <strong>{formatAmount(installment)}</strong>
+                <span className={`opacity-75 ${homeStyles.installmentNumber}`}>{index + 1}</span>
+                <strong className="max-sm:hidden">{formatAmount(installment)}</strong>
               </div>
             ))}
           </div>
