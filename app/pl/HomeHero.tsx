@@ -6,15 +6,14 @@ import HomeSplitCalculator from "./HomeSplitCalculator";
 import styles from "./home.module.css";
 
 const slogans = [
-  "Prowizja w 12 ratach.",
-  "Do 100% rabatu przy ponownym najmie.",
-  "0 zł prowizji dla najemcy.",
-  "Panel zarządzania najmem.",
-  "Wsparcie po przekazaniu mieszkania.",
+  "Prowizja w 12 ratach",
+  "Zmiana najemcy z rabatem",
+  "Twój najem pod kontrolą",
+  "Wsparcie po wynajmie",
 ];
 
-const headlineClass = "col-start-1 row-start-1 font-serif text-[2rem] leading-tight tracking-tight max-[340px]:text-[1.875rem] sm:text-4xl lg:text-5xl xl:text-[3.5rem]";
-const sloganClass = "inline-block max-sm:font-medium max-sm:text-balance";
+const headlineClass = "font-serif text-4xl leading-tight tracking-tight [overflow-wrap:anywhere] max-[340px]:text-[2.125rem]/[2.8125rem] sm:text-5xl md:text-6xl lg:text-7xl";
+const sloganSlotClass = "col-start-1 row-start-1 self-center";
 const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300";
 
 export default function HomeHero() {
@@ -40,54 +39,52 @@ export default function HomeHero() {
   }, []);
 
   return (
-    <section id="homepage-hero" className={`${styles.hero} relative isolate pb-6 pt-[clamp(34rem,67svh,38rem)] sm:pb-8 lg:pt-[clamp(26rem,54svh,38rem)]`}>
-      <div className="absolute inset-0 -z-10 max-sm:overflow-hidden">
+    <section id="homepage-hero" className="relative isolate pb-6 sm:pb-8">
+      <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className={`${styles.heroBackdrop} absolute inset-0`}>
           <img
             src="/Depositphotos_455695662_XL.jpg"
             alt="Panorama Warszawy"
-            className="h-full w-full object-cover object-center lg:object-[center_32%]"
+            className={styles.heroImage}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0C2D3A]/25 to-[#0C2D3A]" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0C2D3A]/90 via-[#0C2D3A]/50 to-transparent" />
         </div>
       </div>
 
-      <Container>
-        <div className="max-w-xl lg:w-[54%] xl:max-w-[38rem]">
-          <p className="text-sm font-semibold tracking-[0.14em] text-white">
-            UNIKALNE WARUNKI DLA WŁAŚCICIELI
-          </p>
-          <div className="mt-3 grid">
-            <h1 className={`${headlineClass} max-sm:self-center`}>
-              <strong
-                className={`${sloganClass} text-amber-300 transition-opacity duration-500 ${
-                  isFading ? "opacity-0" : "opacity-100"
-                }`}
-              >
-                {slogans[sloganIndex]}
-              </strong>
-            </h1>
+      <Container className={styles.heroFirstScreen}>
+        <div className="lg:-ml-4 xl:[margin-left:max(-3rem,calc(39rem_-_50vw))]">
+          <h1 className={`${headlineClass} text-white`}>
+            Unikalne warunki dla właścicieli
+          </h1>
+          <div className={`${headlineClass} grid`}>
+            <strong
+              className={`${sloganSlotClass} text-amber-300 transition-opacity duration-500 ${
+                isFading ? "opacity-0" : "opacity-100"
+              }`}
+            >
+              {slogans[sloganIndex]}
+            </strong>
             {/* Reserve space for every slogan using the visible headline typography. */}
             {slogans.map((slogan) => (
-              <div
+              <strong
                 key={slogan}
                 aria-hidden="true"
-                className={`invisible ${headlineClass}`}
+                className={`invisible ${sloganSlotClass}`}
               >
-                <strong className={sloganClass}>{slogan}</strong>
-              </div>
+                {slogan}
+              </strong>
             ))}
           </div>
 
-          <a href="/pl/najem-split" className={`mt-5 max-sm:mt-3 ${styles.textLink} ${focusClass}`}>
+          <a href="/pl/najem-split" className={`${styles.heroLink} ${styles.textLink} ${focusClass}`}>
             Poznaj Najem Split <span aria-hidden="true">→</span>
           </a>
         </div>
+      </Container>
 
-        <div className="mt-8 max-sm:mt-7 lg:mt-14">
-          <HomeSplitCalculator />
-        </div>
+      <Container className="pt-0.5">
+        <HomeSplitCalculator />
       </Container>
     </section>
   );

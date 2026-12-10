@@ -32,42 +32,79 @@
   @apply inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-white underline decoration-amber-200/50 underline-offset-4 hover:text-amber-200;
 }
 
+.heroFirstScreen {
+  @apply flex min-h-screen flex-col justify-end pb-6 pt-20;
+  min-height: 100dvh;
+}
+
+.heroLink.textLink {
+  @apply mt-4 text-lg sm:mt-6;
+}
+
+.heroImage {
+  @apply h-full w-full object-cover object-center;
+}
+
 @media not all and (min-width: 640px) {
-  .hero {
-    /* Allow for the wrapping label, reserved headline and link above the calculator. */
+  .heroBackdrop {
+    /* Retain the mobile cover and crop as the headline moves within the viewport. */
     --hero-copy-space: 12rem;
     --hero-top: max(5rem, 100dvh - var(--hero-copy-space));
-    padding-top: var(--hero-top);
-  }
-
-  .heroBackdrop {
-    /* Keep the original cover scale as the padding and gaps change. */
     height: calc(100% - var(--hero-top) + clamp(34rem, 67svh, 38rem) + 0.75rem);
     transform: translateY(-1.5rem);
   }
 }
 
 @media not all and (min-width: 365px) {
-  .hero {
+  .heroBackdrop {
     --hero-copy-space: 13.25rem;
   }
 }
 
 @media (max-width: 340px) {
-  .hero {
+  .heroBackdrop {
     --hero-copy-space: 13rem;
   }
 }
 
 @media not all and (min-width: 310px) {
-  .hero {
+  .heroBackdrop {
     --hero-copy-space: 15.375rem;
   }
 }
 
 @media (min-width: 533px) and (max-width: 639.98px) {
-  .hero {
+  .heroBackdrop {
     --hero-copy-space: 9.5rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .heroBackdrop {
+    /* Keep the established cover height independent of the viewport-sized first screen. */
+    height: calc(clamp(34rem, 67svh, 38rem) + 34.3125rem);
+  }
+}
+
+@media (min-width: 1024px) {
+  .heroFirstScreen {
+    padding-bottom: clamp(2rem, 7dvh, 6rem);
+  }
+
+  .heroBackdrop {
+    height: calc(clamp(26rem, 54svh, 38rem) + 25.5rem);
+    transform: translateY(-4dvh);
+  }
+
+  .heroImage {
+    /* Use the available horizontal crop so a shift never exposes an empty edge. */
+    object-position: min(0px, 50% + 5vw) 32%;
+  }
+}
+
+@media (min-width: 1280px) {
+  .heroBackdrop {
+    height: calc(clamp(26rem, 54svh, 38rem) + 26.5rem);
   }
 }
 
