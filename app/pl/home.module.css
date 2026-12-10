@@ -52,8 +52,13 @@
     --hero-top: max(5rem, 100dvh - var(--hero-copy-space));
     /* Preserve the cover area previously provided by the calculator inside the hero. */
     --hero-cover-extension: 19.28125rem;
-    height: calc(100% - var(--hero-top) + clamp(34rem, 67svh, 38rem) + 0.75rem + var(--hero-cover-extension));
+    height: calc(var(--hero-cover-height, 100%) - var(--hero-top) + clamp(34rem, 67svh, 38rem) + 0.75rem + var(--hero-cover-extension));
     transform: translateY(-1.5rem);
+  }
+
+  .localizedHero .heroBackdrop {
+    /* Keep the Polish backdrop size without adding its outer padding to the first screen. */
+    --hero-cover-height: calc(100% + theme(spacing.6));
   }
 
   .polishHeroImage {

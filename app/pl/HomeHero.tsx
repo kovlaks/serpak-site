@@ -69,13 +69,13 @@ export default function HomeHero({ locale = "pl" }: { locale?: keyof typeof copy
   }, [sloganCount]);
 
   return (
-    <section id="homepage-hero" className="relative isolate pb-6 sm:pb-8">
+    <section id="homepage-hero" className={`relative isolate ${locale === "pl" ? "pb-6" : styles.localizedHero} sm:pb-8`}>
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className={`${styles.heroBackdrop} absolute inset-0`}>
           <img
             src="/Depositphotos_455695662_XL.jpg"
             alt={imageAlt}
-            className={locale === "pl" ? `${styles.heroImage} ${styles.polishHeroImage}` : styles.heroImage}
+            className={`${styles.heroImage} ${styles.polishHeroImage}`}
           />
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0C2D3A]/25 to-[#0C2D3A]" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0C2D3A]/90 via-[#0C2D3A]/50 to-transparent" />
