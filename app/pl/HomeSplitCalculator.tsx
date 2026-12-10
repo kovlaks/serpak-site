@@ -135,7 +135,7 @@ export default function HomeSplitCalculator() {
       </div>
 
       <div>
-        <a href="#contact" className={`${homeStyles.primaryButton} motion-reduce:transition-none ${focusClass}`}>Zgłoś mieszkanie</a>
+        <a href="/pl/najem-split" className={`${homeStyles.primaryButton} motion-reduce:transition-none ${focusClass}`}>Poznaj Najem Split</a>
       </div>
     </div>
   );

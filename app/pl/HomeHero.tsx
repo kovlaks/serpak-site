@@ -77,8 +77,8 @@ export default function HomeHero() {
             ))}
           </div>
 
-          <a href="/pl/najem-split" className={`${styles.heroLink} ${styles.textLink} ${focusClass}`}>
-            Poznaj Najem Split <span aria-hidden="true">→</span>
+          <a href="#contact" className={`${styles.heroLink} ${styles.textLink} ${focusClass}`}>
+            Zgłoś mieszkanie <span aria-hidden="true">→</span>
           </a>
         </div>
       </Container>
