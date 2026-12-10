@@ -165,19 +165,37 @@
   color: inherit;
 }
 
-.installmentGridContainer {
-  container-type: inline-size;
+.commissionAmount:focus-within {
+  outline: 2px solid var(--home-focus);
+  outline-offset: 3px;
 }
 
-.installmentGrid {
-  @apply grid grid-cols-6 gap-1;
+.commissionAmount .commissionInput:focus-visible {
+  outline: none;
 }
 
-@media (min-width: 1024px) {
-  @container (min-width: 32rem) {
-    .installmentGrid {
-      @apply grid-cols-12;
-    }
+.commissionSliderIndicator {
+  display: none;
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .commissionSliderIndicator {
+    position: fixed;
+    z-index: 1;
+    inset: 0 auto auto 0;
+    display: block;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid rgb(188 137 44 / 64%);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 150ms ease;
+    pointer-events: none;
+  }
+
+  .commissionSliderIndicator[data-visible] {
+    opacity: 1;
   }
 }
 
