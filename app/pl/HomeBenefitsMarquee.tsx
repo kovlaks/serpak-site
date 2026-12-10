@@ -10,8 +10,8 @@ const benefits = [
   { headline: "Indywidualna", subtitle: "UMOWA NAJMU" },
   { headline: "2 modele", subtitle: "PŁATNOŚCI PROWIZJI" },
   { headline: "5%", subtitle: "ASYSTENT NAJMU · MIESIĘCZNIE", paidExtra: true },
-  { headline: "2D", subtitle: "PLAN MIESZKANIA", paidExtra: true },
-  { headline: "3D", subtitle: "WIRTUALNY SPACER", paidExtra: true },
+  { headline: "2D", subtitle: "PLAN MIESZKANIA" },
+  { headline: "3D", subtitle: "WIRTUALNY SPACER" },
   { headline: "Panel właściciela", subtitle: "WSZYSTKO O NAJMIE" },
 ];
 

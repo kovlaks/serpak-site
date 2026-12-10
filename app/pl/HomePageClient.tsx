@@ -5,6 +5,7 @@ import { FaqAccordion } from "./landlord/FaqAccordion";
 import HomeBenefitsMarquee from "./HomeBenefitsMarquee";
 import HomeHero from "./HomeHero";
 import HomeInquiry from "./HomeInquiry";
+import HomeRentalProcess from "./HomeRentalProcess";
 import { HomeRentalZone } from "./HomeRentalZone";
 import HomeSplitCalculator from "./HomeSplitCalculator";
 import { HomeTenantDiscount } from "./HomeTenantDiscount";
@@ -27,8 +28,6 @@ const additionalServices = [
     href: "/pl/asystent-najmu",
   },
 ];
-
-const processSteps = ["Zgłoszenie", "Szukamy najemcy", "Umowa", "Przekazanie kluczy", "Strefa Najmu"];
 
 // Service answers come from the approved Polish Najem Split and owner pages.
 const faqItems = [
@@ -89,25 +88,7 @@ export default function HomePageClient() {
         <HomeTenantDiscount />
         <HomeRentalZone />
 
-        <section id="jak-to-dziala" aria-labelledby="process-title" className={ownerSectionClass}>
-          <Container>
-            <h2 id="process-title" className={headingClass}>Jak to działa?</h2>
-            <ol role="list" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
-              {processSteps.map((step, index) => (
-                <li key={step} className={`flex min-w-0 flex-col items-start gap-2 bg-[#0A2530] p-4 sm:p-5 ${styles.panel}`}>
-                  <span aria-hidden="true" className={`tabular-nums ${styles.stepNumber}`}>
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="font-semibold leading-snug">{step}</h3>
-                </li>
-              ))}
-            </ol>
-            <p className={`mt-5 ${styles.sectionCopy}`}>Raty i cały najem pod kontrolą.</p>
-            <a href="/pl/landlord#process" className={styles.textLink}>
-              Zobacz pełny zakres współpracy <span aria-hidden="true">→</span>
-            </a>
-          </Container>
-        </section>
+        <HomeRentalProcess />
 
         <section id="uslugi-dodatkowe" aria-labelledby="additional-services-title" className={ownerSectionClass}>
           <Container>
