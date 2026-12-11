@@ -1,0 +1,133 @@
+.ribbon {
+  --gold: #e4c78d;
+  --tip-height: 0.875rem;
+  --ribbon-shape: polygon(0 0, 100% 0, 100% calc(100% - var(--tip-height)), 50% 100%, 0 calc(100% - var(--tip-height)));
+
+  position: fixed;
+  /* Center on the hamburger before the header switches to desktop navigation. */
+  inset: 0 0.125rem auto auto;
+  z-index: 40;
+  display: flex;
+  width: 4.5rem;
+  height: 9rem;
+  /* The 4rem header row sits above the decorative part of the ribbon. */
+  padding: 4rem 1px var(--tip-height);
+  filter: drop-shadow(0 4px 8px rgb(3 14 17 / 25%));
+  pointer-events: none;
+}
+
+.ribbon::before,
+.ribbon::after {
+  position: absolute;
+  clip-path: var(--ribbon-shape);
+  content: "";
+}
+
+.ribbon::before {
+  inset: 0;
+  background: #ad8956;
+}
+
+.ribbon::after {
+  inset: 0 1px 1px;
+  background: linear-gradient(110deg, #481522, #702337 51%, #4f1728);
+}
+
+.gift {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  padding-inline: 0.125rem;
+  color: var(--gold);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  pointer-events: auto;
+}
+
+.gift:hover {
+  background: rgb(228 199 141 / 9%);
+}
+
+.ribbon .gift:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+
+.icon {
+  position: relative;
+  flex: none;
+  width: 1.125rem;
+  height: 0.8125rem;
+  margin-top: 0.25rem;
+  border: 1px solid currentColor;
+  border-radius: 1px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat,
+    linear-gradient(currentColor, currentColor) center 3px / 100% 1px no-repeat;
+}
+
+.icon::before,
+.icon::after {
+  position: absolute;
+  bottom: 100%;
+  width: 0.4375rem;
+  height: 0.3125rem;
+  border: 1px solid currentColor;
+  content: "";
+}
+
+.icon::before {
+  right: 50%;
+  border-radius: 65% 65% 0 65%;
+}
+
+.icon::after {
+  left: 50%;
+  border-radius: 65% 65% 65% 0;
+}
+
+@media (width < 1280px) {
+  /* Do not leave a keyboard focus target beneath the open menu. */
+  :global(#header:has(#homepage-mobile-menu:not([hidden]))) + .ribbon .gift {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 640px) {
+  .ribbon {
+    inset-inline-end: 0.4375rem;
+    width: 4.875rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ribbon {
+    inset-inline-end: 0.625rem;
+    width: 5.5rem;
+    height: 10.5rem;
+  }
+
+  .gift {
+    font-size: 0.75rem;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ribbon {
+    inset-inline-end: 1rem;
+  }
+}
+
+@media (max-height: 420px) {
+  .ribbon {
+    height: 8rem;
+  }
+}
