@@ -37,6 +37,13 @@ export const christmasGiftPl = {
   description: "Z okazji Bożego Narodzenia chcemy podarować Ci bezpłatny plan 2D Twojego mieszkania.",
   assurance: "Bez opłat. Bez zobowiązań.",
   deadline: "Do 31 grudnia 2026 r. włącznie.",
+  floorPlan: {
+    caption: "Przykładowy plan 2D mieszkania",
+    enlarge: "Zobacz w pełnym rozmiarze",
+    openOriginal: "Otwórz oryginał w nowej karcie",
+    close: "Zamknij",
+    alt: "Przykładowy plan 2D mieszkania z wymiarami, powierzchniami pomieszczeń i rozmieszczeniem wyposażenia",
+  },
   form: {
     name: "Imię",
     phone: "Numer telefonu",
