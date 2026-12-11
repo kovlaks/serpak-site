@@ -2,6 +2,7 @@ import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
 import { HomeRentalTablet } from "./HomeRentalTablet";
 import { DemoOwnerSections, DemoRentalStatus } from "./owner-demo/DemoOwnerContent";
+import { demoOwnerData } from "./owner-demo/demo-data";
 import homeStyles from "./home.module.css";
 import demoStyles from "./home-rental-zone.module.css";
 
@@ -62,8 +63,31 @@ const copy = {
   },
 };
 
-export function HomeRentalZone({ locale = "pl" }: { locale?: keyof typeof copy } = {}) {
+function createDemoSettlement(commission: number): typeof demoOwnerData.settlement {
+  const { installments, next } = demoOwnerData.settlement;
+  const totalGrosz = commission * 100;
+  const monthlyGrosz = Math.round(totalGrosz / installments.length);
+  const lastIndex = installments.length - 1;
+  const scheduleInGrosz = installments.map((installment, index) => ({
+    ...installment,
+    amount: index === lastIndex ? totalGrosz - monthlyGrosz * lastIndex : monthlyGrosz,
+  }));
+  const paidGrosz = scheduleInGrosz.reduce((sum, { amount, paid }) => paid ? sum + amount : sum, 0);
+  const schedule = scheduleInGrosz.map((installment) => ({ ...installment, amount: installment.amount / 100 }));
+
+  return {
+    installments: schedule,
+    monthlyInstallment: monthlyGrosz / 100,
+    total: commission,
+    paid: paidGrosz / 100,
+    remaining: (totalGrosz - paidGrosz) / 100,
+    next: schedule[next.number - 1],
+  };
+}
+
+export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof typeof copy; commission?: number } = {}) {
   const text = copy[locale];
+  const settlementOverride = locale === "pl" && commission !== undefined ? createDemoSettlement(commission) : undefined;
   const inlinePointerOnNarrowScreens = locale === "ru";
   return (
     <section
@@ -94,7 +118,7 @@ export function HomeRentalZone({ locale = "pl" }: { locale?: keyof typeof copy }
           <p className="mt-4 max-w-md text-sm leading-relaxed text-neutral-200/75">
             {text.terms}
           </p>
-          <Button href="#podglad-strefy-najmu" className="mt-5 gap-2 text-center">
+          <Button href={locale === "pl" ? "/pl/oferta/01U-1126" : "#podglad-strefy-najmu"} className="mt-5 gap-2 text-center">
             {text.cta} <span aria-hidden="true">→</span>
           </Button>
         </div>
@@ -123,7 +147,7 @@ export function HomeRentalZone({ locale = "pl" }: { locale?: keyof typeof copy }
               </header>
               <DemoRentalStatus locale={locale} />
               <div className={demoStyles.widgetSections}>
-                <DemoOwnerSections compact locale={locale} />
+                <DemoOwnerSections compact locale={locale} settlementOverride={settlementOverride} />
               </div>
             </div>
           </HomeRentalTablet>
