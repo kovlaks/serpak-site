@@ -50,11 +50,18 @@ export default function ChristmasMarquee({ content }: { content: ChristmasMarque
       <a
         href={content.href}
         aria-label={content.cta}
+        aria-description={`${paused ? content.resume : content.pause} (Spacja)`}
         className={styles.link}
         onClick={(event) => {
           if (isChristmasGiftExpired()) {
             event.preventDefault();
             setVisible(false);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === " " && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            event.preventDefault();
+            if (!event.repeat) setPaused((previous) => !previous);
           }
         }}
         onPointerDown={(event) => {
@@ -76,7 +83,10 @@ export default function ChristmasMarquee({ content }: { content: ChristmasMarque
                 {content.items.map((item, index) => (
                   <li key={index} className={styles.item} aria-hidden={item === "cta" || undefined}>
                     {item === "cta" ? (
-                      <span className={styles.cta}>{content.cta} →</span>
+                      <span className={styles.cta}>
+                        <span className={styles.ctaText}>{content.cta}</span>
+                        <span className={styles.mouseIcon} />
+                      </span>
                     ) : (
                       <span className={styles.phrase}>
                         <span className={`font-serif ${styles.title}`}>{item.title}</span>
@@ -90,13 +100,6 @@ export default function ChristmasMarquee({ content }: { content: ChristmasMarque
           </div>
         </div>
       </a>
-      <button
-        type="button"
-        className={styles.pause}
-        aria-label={paused ? content.resume : content.pause}
-        data-stopped={paused || undefined}
-        onClick={() => setPaused((previous) => !previous)}
-      />
     </section>
   );
 }
