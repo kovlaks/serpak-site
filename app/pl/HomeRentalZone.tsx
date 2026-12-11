@@ -99,14 +99,14 @@ export function HomeRentalZone({ locale = "pl" }: { locale?: keyof typeof copy }
         </div>
 
         <div id="podglad-strefy-najmu" className="w-full min-w-0 scroll-mt-20">
-          <h3 className="flex items-center gap-2 font-serif text-2xl text-white">
+          <h3 className={`flex items-center gap-2 font-serif text-2xl text-white${locale === "pl" ? " justify-center text-center" : ""}`}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"
               strokeLinejoin="round" aria-hidden="true" className="size-5 shrink-0 text-amber-300">
               <path d="M5 3v15l4-4 3 6 3-1.5-3-6h6L5 3Z" />
             </svg>
             {text.widgetHeading}
           </h3>
-          <p className={`mb-4 mt-1 text-sm ${homeStyles.sectionCopy}`}>
+          <p className={`mb-4 mt-1 text-sm ${homeStyles.sectionCopy}${locale === "pl" ? " text-center" : ""}`}>
             {text.widgetInstruction}
           </p>
           <HomeRentalTablet>

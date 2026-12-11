@@ -56,7 +56,6 @@ const copy = {
   pl: {
     label: "Korzyści i usługi wynajmu",
     pause: "Wstrzymaj animację korzyści",
-    paidExtra: "Dodatkowa usługa płatna",
   },
   ru: {
     label: "Преимущества и услуги",
@@ -109,7 +108,7 @@ export default function HomeBenefitsMarquee({ locale = "pl" }: { locale?: keyof 
                   <li key={headline} className={styles.marqueeItem}>
                     <span className="font-serif text-[1.75rem] leading-tight text-amber-300 sm:text-4xl">{headline}</span>
                     <span className="text-xs font-semibold tracking-wider text-neutral-100">{subtitle}</span>
-                    {benefit.paidExtra && <span className="text-[0.6875rem] leading-4 text-neutral-200">{text.paidExtra}</span>}
+                    {locale !== "pl" && benefit.paidExtra && <span className="text-[0.6875rem] leading-4 text-neutral-200">{copy[locale].paidExtra}</span>}
                   </li>
                 );
               })}
