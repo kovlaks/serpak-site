@@ -45,6 +45,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/pl/boze-narodzenie`,
+    },
+    {
       url: `${baseUrl}/pl/polityka-prywatnosci`,
       changeFrequency: "yearly",
       priority: 0.3,
