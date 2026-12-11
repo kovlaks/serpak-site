@@ -98,6 +98,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/ru/rozhdestvo`,
+    },
+    {
       url: `${baseUrl}/ru/privacy`,
       changeFrequency: "yearly",
       priority: 0.3,
