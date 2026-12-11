@@ -34,7 +34,6 @@ const copy = {
     interest: "0 zł процентов",
     grossPrice: "Цена с НДС",
     installments: "Ежемесячные платежи:",
-    soloCta: "Подробнее о тарифе Solo",
     splitCta: "Подробнее о тарифе Split",
     validation: "Введите сумму от 1 000 до 15 000 zł без дробной части.",
     soloLabel: "Комиссия по тарифу Solo в злотых",
@@ -80,7 +79,7 @@ export function HomeCommissionSections({ locale, children }: { locale: keyof typ
     <>
       <HomeSplitCalculator locale={locale} commission={commission} installment={installment} setCommission={setCommission} />
       {children}
-      {locale === "pl" && (
+      {locale !== "en" && (
         <HomeTenantDiscount
           locale={locale}
           example={{
@@ -241,7 +240,7 @@ function HomeSplitCalculator({
 
           <div className="mt-4 flex flex-col items-center gap-1 lg:flex-row-reverse lg:justify-between">
             <a href={`/${locale}/najem-split`} className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>{text.splitCta}</a>
-            {locale !== "pl" && (
+            {locale === "en" && (
               <a href={`/${locale}/najem-solo`} className={homeStyles.textLink}>
                 {copy[locale].soloCta} <span aria-hidden="true">→</span>
               </a>
