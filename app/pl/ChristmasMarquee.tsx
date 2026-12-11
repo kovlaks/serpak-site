@@ -47,9 +47,12 @@ export default function ChristmasMarquee({ content }: { content: ChristmasMarque
       className={styles.marquee}
       data-paused={paused || touchHeld || undefined}
     >
+      <div className={styles.ornaments} aria-hidden="true">
+        {Array.from({ length: 12 }, (_, index) => <span key={index} className={styles.ornament} />)}
+      </div>
       <a
         href={content.href}
-        aria-label={content.cta}
+        aria-label={content.cta.join(" ")}
         aria-description={`${paused ? content.resume : content.pause} (Spacja)`}
         className={styles.link}
         onClick={(event) => {
@@ -83,10 +86,7 @@ export default function ChristmasMarquee({ content }: { content: ChristmasMarque
                 {content.items.map((item, index) => (
                   <li key={index} className={styles.item} aria-hidden={item === "cta" || undefined}>
                     {item === "cta" ? (
-                      <span className={styles.cta}>
-                        <span className={styles.ctaText}>{content.cta}</span>
-                        <span className={styles.mouseIcon} />
-                      </span>
+                      <span className={styles.cta}>{content.cta.join("\n")}</span>
                     ) : (
                       <span className={styles.phrase}>
                         <span className={`font-serif ${styles.title}`}>{item.title}</span>

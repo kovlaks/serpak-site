@@ -1,7 +1,7 @@
 export type ChristmasMarqueeContent = {
   label: string;
   href: string;
-  cta: string;
+  cta: readonly [firstLine: string, secondLine: string];
   pause: string;
   resume: string;
   items: readonly ({ title: string; subtitle: string } | "cta")[];
@@ -10,7 +10,7 @@ export type ChristmasMarqueeContent = {
 export const polishChristmasMarquee: ChristmasMarqueeContent = {
   label: "Boże Narodzenie",
   href: "/pl/boze-narodzenie",
-  cta: "Poznaj więcej i odbierz świąteczny prezent",
+  cta: ["Kliknij, aby dowiedzieć się więcej", "i odebrać świąteczny prezent"],
   pause: "Wstrzymaj animację świąteczną",
   resume: "Wznów animację świąteczną",
   items: [
