@@ -30,3 +30,35 @@ export const christmasMetadataPl = {
     "Poznaj prawdziwe znaczenie Bożego Narodzenia. Historia oczekiwania na Zbawiciela i nadziei, którą przyniósł Jezus Chrystus.",
   canonical: "https://www.serpakowski.pl/pl/boze-narodzenie",
 };
+
+export const christmasGiftPl = {
+  eyebrow: "ŚWIĄTECZNY PREZENT OD NAS",
+  heading: "Bezpłatny plan 2D mieszkania",
+  description: "Z okazji Bożego Narodzenia chcemy podarować Ci bezpłatny plan 2D Twojego mieszkania.",
+  assurance: "Bez opłat. Bez zobowiązań.",
+  deadline: "Do 31 grudnia 2026 r. włącznie.",
+  floorPlan: {
+    caption: "Przykładowy plan 2D mieszkania",
+    enlarge: "Zobacz w pełnym rozmiarze",
+    openOriginal: "Otwórz oryginał w nowej karcie",
+    close: "Zamknij",
+    alt: "Przykładowy plan 2D mieszkania z wymiarami, powierzchniami pomieszczeń i rozmieszczeniem wyposażenia",
+  },
+  form: {
+    name: "Imię",
+    phone: "Numer telefonu",
+    address: "Adres mieszkania",
+    optional: "(opcjonalnie)",
+    submit: "Odbierz świąteczny prezent →",
+    submitting: "Wysyłamy zgłoszenie…",
+    followUp: "Skontaktujemy się z Tobą, aby ustalić szczegóły.",
+    privacyNotice: "Wysyłając formularz, potwierdzasz zapoznanie się z",
+    privacyLink: "polityką prywatności",
+    privacyPath: "/pl/polityka-prywatnosci",
+    invalidPhone: "Podaj prawidłowy numer telefonu.",
+    success:
+      "Dziękujemy! Twoje zgłoszenie zostało przyjęte. Skontaktujemy się z Tobą, aby ustalić szczegóły przygotowania bezpłatnego planu 2D mieszkania.",
+    failure: "Nie udało się wysłać zgłoszenia. Spróbuj ponownie.",
+    expired: "Świąteczna akcja zakończyła się 31 grudnia 2026 r. Dziękujemy za zainteresowanie!",
+  },
+};

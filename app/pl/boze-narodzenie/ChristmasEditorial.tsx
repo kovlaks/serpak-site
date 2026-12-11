@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import styles from "./christmas-editorial.module.css";
 
 type ChristmasEditorialContent = {
@@ -16,7 +17,13 @@ type ChristmasEditorialContent = {
   };
 };
 
-export function ChristmasEditorial({ content }: { content: ChristmasEditorialContent }) {
+export function ChristmasEditorial({
+  content,
+  children,
+}: {
+  content: ChristmasEditorialContent;
+  children?: ReactNode;
+}) {
   const { seriesTitle, heading, paragraphs, church } = content;
 
   return (
@@ -72,6 +79,7 @@ export function ChristmasEditorial({ content }: { content: ChristmasEditorialCon
           </ul>
           <a className={styles.churchLink} href={church.linkHref}>{church.linkLabel}</a>
         </section>
+        {children}
       </div>
     </div>
   );

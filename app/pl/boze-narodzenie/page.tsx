@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../../components/layout/SiteHeaderPl";
+import { isChristmasGiftExpired } from "../../../lib/christmas-gift-campaign";
 import { ChristmasEditorial } from "./ChristmasEditorial";
-import { christmasEditorialPl, christmasMetadataPl } from "./content";
+import { ChristmasGift } from "./ChristmasGift";
+import { ChristmasGiftForm } from "./ChristmasGiftForm";
+import { christmasEditorialPl, christmasGiftPl, christmasMetadataPl } from "./content";
 
 const { title, description, canonical } = christmasMetadataPl;
 
@@ -21,12 +25,22 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title, description },
 };
 
-export default function ChristmasPage() {
+export default async function ChristmasPage() {
+  await connection();
+
   return (
     <>
       <SiteHeaderPl />
       <main>
-        <ChristmasEditorial content={christmasEditorialPl} />
+        <ChristmasEditorial content={christmasEditorialPl}>
+          <ChristmasGift content={christmasGiftPl}>
+            <ChristmasGiftForm
+              content={christmasGiftPl.form}
+              sourcePage="/pl/boze-narodzenie"
+              expiredOnServer={isChristmasGiftExpired()}
+            />
+          </ChristmasGift>
+        </ChristmasEditorial>
       </main>
       <SiteFooterPl />
     </>
