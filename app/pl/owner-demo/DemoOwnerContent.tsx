@@ -24,6 +24,11 @@ const updateDateFormats = {
   ru: new Intl.DateTimeFormat("ru-RU", updateDateOptions),
   en: new Intl.DateTimeFormat("en-GB", updateDateOptions),
 };
+const finalInstallmentLabels = {
+  pl: "ostatnia rata",
+  ru: "последний платёж",
+  en: "final instalment",
+};
 
 function formatZloty(amount: number) {
   const [whole, grosz] = amount.toFixed(Number.isInteger(amount) ? 0 : 2).split(".");
@@ -112,9 +117,8 @@ function DemoSettlements({ data, headingLevel, locale, settlementOverride }: {
   const { installments, monthlyInstallment, total, paid, remaining, next } = settlement;
   const finalInstallment = installments[installments.length - 1];
   const monthlyAmount = formatZloty(monthlyInstallment);
-  const finalInstallmentLabel = locale === "ru" ? "последний платёж" : "ostatnia rata";
   const installmentSummary = settlementOverride && finalInstallment.amount !== monthlyInstallment
-    ? `${copy.installmentSummary(installments.length - 1, monthlyAmount)} + ${finalInstallmentLabel} ${formatZloty(finalInstallment.amount)}`
+    ? `${copy.installmentSummary(installments.length - 1, monthlyAmount)} + ${finalInstallmentLabels[locale]} ${formatZloty(finalInstallment.amount)}`
     : copy.installmentSummary(installments.length, monthlyAmount);
   const Heading = `h${headingLevel}` as const;
 
@@ -402,7 +406,7 @@ export function DemoOwnerSections({ compact = false, locale = "pl", settlementOv
       <PortalSection id={`${id}-settlements`} title={copy.settlements} icon="settlement" headingLevel={headingLevel}
         name={name} open={compact || undefined}>
         <DemoSettlements data={data} headingLevel={subheadingLevel} locale={locale}
-          settlementOverride={compact && (locale === "pl" || locale === "ru") ? settlementOverride : undefined} />
+          settlementOverride={compact ? settlementOverride : undefined} />
       </PortalSection>
       <PortalSection id={`${id}-documents`} title={copy.documents} icon="documents" name={name} headingLevel={headingLevel}>
         <DemoDocuments documents={data.documents} locale={locale} />

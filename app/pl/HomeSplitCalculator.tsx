@@ -87,7 +87,7 @@ export function HomeCommissionSections({ locale, children }: { locale: keyof typ
           discount: formatCurrency(Math.round(commission * 3 / installmentCount)),
         }}
       />
-      {(locale === "pl" || locale === "ru") && <HomeRentalZone locale={locale} commission={commission} />}
+      <HomeRentalZone locale={locale} commission={commission} />
     </>
   );
 }
