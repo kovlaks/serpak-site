@@ -143,7 +143,7 @@ export default function HomePageClient({ locale = "pl" }: { locale?: keyof typeo
         <HomeCommissionSections locale={locale}>
           <HomeBenefitsMarquee locale={locale} />
         </HomeCommissionSections>
-        <HomeRentalZone locale={locale} />
+        {locale !== "pl" && <HomeRentalZone locale={locale} />}
 
         <HomeRentalProcess locale={locale} />
 

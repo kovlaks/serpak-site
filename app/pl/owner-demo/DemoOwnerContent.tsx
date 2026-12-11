@@ -11,6 +11,7 @@ import { fullDemoOwnerData } from "./full-demo-data";
 
 type DemoData = typeof demoOwnerData | typeof fullDemoOwnerData;
 type DemoLocale = keyof typeof demoCopy;
+type CompactSettlement = typeof demoOwnerData.settlement;
 
 const updateDateOptions = {
   day: "2-digit",
@@ -25,7 +26,9 @@ const updateDateFormats = {
 };
 
 function formatZloty(amount: number) {
-  return `${String(amount).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0")}\u00a0zł`;
+  const [whole, grosz] = amount.toFixed(Number.isInteger(amount) ? 0 : 2).split(".");
+  const zlotys = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  return `${zlotys}${grosz ? `,${grosz}` : ""}\u00a0zł`;
 }
 
 function DemoDate({ value }: { value: string }) {
@@ -98,9 +101,20 @@ function DemoInstallmentSchedule({ installments, copy }: {
   );
 }
 
-function DemoSettlements({ data, headingLevel, locale }: { data: DemoData; headingLevel: 3 | 5; locale: DemoLocale }) {
+function DemoSettlements({ data, headingLevel, locale, settlementOverride }: {
+  data: DemoData;
+  headingLevel: 3 | 5;
+  locale: DemoLocale;
+  settlementOverride?: CompactSettlement;
+}) {
   const copy = demoCopy[locale];
-  const { installments, monthlyInstallment, total, paid, remaining, next } = data.settlement;
+  const settlement = settlementOverride ?? data.settlement;
+  const { installments, monthlyInstallment, total, paid, remaining, next } = settlement;
+  const finalInstallment = installments[installments.length - 1];
+  const monthlyAmount = formatZloty(monthlyInstallment);
+  const installmentSummary = settlementOverride && finalInstallment.amount !== monthlyInstallment
+    ? `${copy.installmentSummary(installments.length - 1, monthlyAmount)} + ostatnia rata ${formatZloty(finalInstallment.amount)}`
+    : copy.installmentSummary(installments.length, monthlyAmount);
   const Heading = `h${headingLevel}` as const;
 
   return (
@@ -115,7 +129,7 @@ function DemoSettlements({ data, headingLevel, locale }: { data: DemoData; headi
         <div className={styles.settlementHeading}>
           <div>
             <Heading className={styles.commissionTitle}>{copy.commission}</Heading>
-            <p className={portalStyles.muted}>{copy.installmentSummary(installments.length, formatZloty(monthlyInstallment))}</p>
+            <p className={portalStyles.muted}>{installmentSummary}</p>
           </div>
           <span className={portalStyles.badge}>{"property" in data ? translateDemoLabel(data.property.packageName, locale) : copy.split}</span>
         </div>
@@ -370,7 +384,11 @@ function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData["photo
   );
 }
 
-export function DemoOwnerSections({ compact = false, locale = "pl" }: { compact?: boolean; locale?: DemoLocale }) {
+export function DemoOwnerSections({ compact = false, locale = "pl", settlementOverride }: {
+  compact?: boolean;
+  locale?: DemoLocale;
+  settlementOverride?: CompactSettlement;
+}) {
   const copy = demoCopy[locale];
   const data = compact ? demoOwnerData : fullDemoOwnerData;
   const id = compact ? "owner-demo-widget" : "owner-demo";
@@ -382,7 +400,8 @@ export function DemoOwnerSections({ compact = false, locale = "pl" }: { compact?
     <div className={`${portalStyles.portal} ${styles.sections}`}>
       <PortalSection id={`${id}-settlements`} title={copy.settlements} icon="settlement" headingLevel={headingLevel}
         name={name} open={compact || undefined}>
-        <DemoSettlements data={data} headingLevel={subheadingLevel} locale={locale} />
+        <DemoSettlements data={data} headingLevel={subheadingLevel} locale={locale}
+          settlementOverride={compact && locale === "pl" ? settlementOverride : undefined} />
       </PortalSection>
       <PortalSection id={`${id}-documents`} title={copy.documents} icon="documents" name={name} headingLevel={headingLevel}>
         <DemoDocuments documents={data.documents} locale={locale} />

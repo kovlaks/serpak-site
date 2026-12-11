@@ -2,6 +2,7 @@
 
 import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Container } from "../../components/layout/Container";
+import { HomeRentalZone } from "./HomeRentalZone";
 import { HomeTenantDiscount } from "./HomeTenantDiscount";
 import homeStyles from "./home.module.css";
 
@@ -86,6 +87,7 @@ export function HomeCommissionSections({ locale, children }: { locale: keyof typ
           discount: formatCurrency(Math.round(commission * 3 / installmentCount)),
         }}
       />
+      {locale === "pl" && <HomeRentalZone locale={locale} commission={commission} />}
     </>
   );
 }
