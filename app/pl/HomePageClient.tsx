@@ -8,7 +8,6 @@ import HomeBenefitsMarquee from "./HomeBenefitsMarquee";
 import HomeHero from "./HomeHero";
 import HomeInquiry from "./HomeInquiry";
 import HomeRentalProcess from "./HomeRentalProcess";
-import { HomeRentalZone } from "./HomeRentalZone";
 import { HomeCommissionSections } from "./HomeSplitCalculator";
 import PropertyLookup from "./PropertyLookup";
 import detailStyles from "./home-inquiry-faq.module.css";
@@ -143,7 +142,6 @@ export default function HomePageClient({ locale = "pl" }: { locale?: keyof typeo
         <HomeCommissionSections locale={locale}>
           <HomeBenefitsMarquee locale={locale} />
         </HomeCommissionSections>
-        {locale === "en" && <HomeRentalZone locale={locale} />}
 
         <HomeRentalProcess locale={locale} />
 

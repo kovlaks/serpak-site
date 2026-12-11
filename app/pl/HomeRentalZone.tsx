@@ -87,8 +87,7 @@ function createDemoSettlement(commission: number): typeof demoOwnerData.settleme
 
 export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof typeof copy; commission?: number } = {}) {
   const text = copy[locale];
-  const usesPropertyDemo = locale === "pl" || locale === "ru";
-  const settlementOverride = usesPropertyDemo && commission !== undefined ? createDemoSettlement(commission) : undefined;
+  const settlementOverride = commission !== undefined ? createDemoSettlement(commission) : undefined;
   const inlinePointerOnNarrowScreens = locale === "ru";
   return (
     <section
@@ -119,7 +118,7 @@ export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof t
           <p className="mt-4 max-w-md text-sm leading-relaxed text-neutral-200/75">
             {text.terms}
           </p>
-          <Button href={usesPropertyDemo ? "/pl/oferta/01U-1126" : "#podglad-strefy-najmu"} className="mt-5 gap-2 text-center">
+          <Button href="/pl/oferta/01U-1126" className="mt-5 gap-2 text-center">
             {text.cta} <span aria-hidden="true">→</span>
           </Button>
         </div>
