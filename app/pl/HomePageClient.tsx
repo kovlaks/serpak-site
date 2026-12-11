@@ -3,6 +3,7 @@ import { SiteFooterPl } from "../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../components/layout/SiteHeaderPl";
 import { englishHomeFaq } from "../en/home-copy";
 import { russianHomeFaq } from "../ru/home-copy";
+import ChristmasMarquee from "./ChristmasMarquee";
 import { FaqAccordion } from "./landlord/FaqAccordion";
 import HomeBenefitsMarquee from "./HomeBenefitsMarquee";
 import HomeHero from "./HomeHero";
@@ -10,6 +11,7 @@ import HomeInquiry from "./HomeInquiry";
 import HomeRentalProcess from "./HomeRentalProcess";
 import { HomeCommissionSections } from "./HomeSplitCalculator";
 import PropertyLookup from "./PropertyLookup";
+import { polishChristmasMarquee } from "./christmas-marquee-copy";
 import detailStyles from "./home-inquiry-faq.module.css";
 import styles from "./home.module.css";
 
@@ -139,6 +141,7 @@ export default function HomePageClient({ locale = "pl" }: { locale?: keyof typeo
 
       <main>
         <HomeHero locale={locale} />
+        {locale === "pl" && <ChristmasMarquee content={polishChristmasMarquee} />}
         <HomeCommissionSections locale={locale}>
           <HomeBenefitsMarquee locale={locale} />
         </HomeCommissionSections>
