@@ -47,7 +47,6 @@ const copy = {
     interest: "0 zł interest",
     grossPrice: "Price including VAT",
     installments: "Monthly instalments",
-    soloCta: "Explore the Solo Plan",
     splitCta: "Explore the Split Plan",
     validation: "Enter a whole amount between 1,000 and 15,000 zł.",
     soloLabel: "Solo Plan commission in Polish zlotys",
@@ -79,16 +78,14 @@ export function HomeCommissionSections({ locale, children }: { locale: keyof typ
     <>
       <HomeSplitCalculator locale={locale} commission={commission} installment={installment} setCommission={setCommission} />
       {children}
-      {locale !== "en" && (
-        <HomeTenantDiscount
-          locale={locale}
-          example={{
-            rent: formatCurrency(commission),
-            installments: `${installmentCount} × ${formatCurrency(installment)}`,
-            discount: formatCurrency(Math.round(commission * 3 / installmentCount)),
-          }}
-        />
-      )}
+      <HomeTenantDiscount
+        locale={locale}
+        example={{
+          rent: formatCurrency(commission),
+          installments: `${installmentCount} × ${formatCurrency(installment)}`,
+          discount: formatCurrency(Math.round(commission * 3 / installmentCount)),
+        }}
+      />
     </>
   );
 }
@@ -240,11 +237,6 @@ function HomeSplitCalculator({
 
           <div className="mt-4 flex flex-col items-center gap-1 lg:flex-row-reverse lg:justify-between">
             <a href={`/${locale}/najem-split`} className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>{text.splitCta}</a>
-            {locale === "en" && (
-              <a href={`/${locale}/najem-solo`} className={homeStyles.textLink}>
-                {copy[locale].soloCta} <span aria-hidden="true">→</span>
-              </a>
-            )}
           </div>
         </div>
       </Container>
