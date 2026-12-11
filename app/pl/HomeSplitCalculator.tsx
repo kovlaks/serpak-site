@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, type PointerEvent } from "react";
+import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Container } from "../../components/layout/Container";
+import { HomeTenantDiscount } from "./HomeTenantDiscount";
 import homeStyles from "./home.module.css";
 
 const installmentCount = 12;
@@ -20,7 +21,6 @@ const copy = {
     interest: "0 zł odsetek",
     grossPrice: "Cena brutto",
     installments: "Raty miesięczne:",
-    soloCta: "Poznaj Najem Solo",
     splitCta: "Poznaj Najem Split",
     validation: "Wpisz kwotę od 1 000 do 15 000 zł w pełnych złotych.",
     soloLabel: "Prowizja Najem Solo w złotych",
@@ -72,15 +72,45 @@ function formatCurrency(zlotys: number) {
   return `${formatAmount(zlotys)}\u00a0zł`;
 }
 
-export default function HomeSplitCalculator({ locale = "pl" }: { locale?: keyof typeof copy }) {
-  const text = copy[locale];
+export function HomeCommissionSections({ locale, children }: { locale: keyof typeof copy; children: ReactNode }) {
   const [commission, setCommission] = useState(defaultRent);
+  const installment = Math.round(commission / installmentCount);
+
+  return (
+    <>
+      <HomeSplitCalculator locale={locale} commission={commission} installment={installment} setCommission={setCommission} />
+      {children}
+      {locale === "pl" && (
+        <HomeTenantDiscount
+          locale={locale}
+          example={{
+            rent: formatCurrency(commission),
+            installments: `${installmentCount} × ${formatCurrency(installment)}`,
+            discount: formatCurrency(Math.round(commission * 3 / installmentCount)),
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function HomeSplitCalculator({
+  locale,
+  commission,
+  installment,
+  setCommission,
+}: {
+  locale: keyof typeof copy;
+  commission: number;
+  installment: number;
+  setCommission: (commission: number) => void;
+}) {
+  const text = copy[locale];
   const [draft, setDraft] = useState<string | null>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
 
   const amount = draft ?? formatAmount(commission);
   const invalid = draft !== null && draft.trim() !== "" && parseRent(draft) === null;
-  const installment = Math.round(commission / installmentCount);
   // The range thumb uses 100 zł steps while the entered commission keeps its exact value.
   const sliderRent = Math.round(commission / sliderStep) * sliderStep;
 
@@ -211,9 +241,11 @@ export default function HomeSplitCalculator({ locale = "pl" }: { locale?: keyof 
 
           <div className="mt-4 flex flex-col items-center gap-1 lg:flex-row-reverse lg:justify-between">
             <a href={`/${locale}/najem-split`} className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>{text.splitCta}</a>
-            <a href={`/${locale}/najem-solo`} className={homeStyles.textLink}>
-              {text.soloCta} <span aria-hidden="true">→</span>
-            </a>
+            {locale !== "pl" && (
+              <a href={`/${locale}/najem-solo`} className={homeStyles.textLink}>
+                {copy[locale].soloCta} <span aria-hidden="true">→</span>
+              </a>
+            )}
           </div>
         </div>
       </Container>

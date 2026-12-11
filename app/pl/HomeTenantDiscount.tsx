@@ -61,7 +61,13 @@ const copy = {
   },
 };
 
-export function HomeTenantDiscount({ locale = "pl" }: { locale?: keyof typeof copy }) {
+export function HomeTenantDiscount({
+  locale = "pl",
+  example = { rent: "3 600 zł", installments: "12 × 300 zł", discount: "900 zł" },
+}: {
+  locale?: keyof typeof copy;
+  example?: { rent: string; installments: string; discount: string };
+}) {
   const text = copy[locale];
   return (
     <section aria-labelledby="tenant-discount-title" className={`${styles.section} ${styles.ownerSection} ${styles.lightSection}`}>
@@ -77,8 +83,8 @@ export function HomeTenantDiscount({ locale = "pl" }: { locale?: keyof typeof co
         <div className="min-w-0 rounded-2xl border border-[var(--home-border)] bg-[var(--home-panel)] p-4 sm:p-6 md:col-start-2 md:row-span-4 md:row-start-1">
           <h3 className="font-serif text-2xl text-white">{text.example}</h3>
           <div className={`mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm ${styles.sectionCopy}`}>
-            <p>{text.rent} <strong className="whitespace-nowrap text-white">3 600 zł</strong></p>
-            <p className="whitespace-nowrap font-semibold text-white">12 × 300 zł</p>
+            <p>{text.rent} <strong className="whitespace-nowrap text-white">{example.rent}</strong></p>
+            <p className="whitespace-nowrap font-semibold text-white">{example.installments}</p>
           </div>
           <figure className="mt-4">
             <div aria-hidden="true" className="grid grid-cols-6 gap-1.5 sm:gap-2">
@@ -101,7 +107,7 @@ export function HomeTenantDiscount({ locale = "pl" }: { locale?: keyof typeof co
           </figure>
           <dl className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--home-border)] pt-3">
             <dt className="text-sm font-semibold text-white">{text.discount}</dt>
-            <dd className={`whitespace-nowrap ${styles.advantageValue}`}>900 zł</dd>
+            <dd className={`whitespace-nowrap ${styles.advantageValue}`}>{example.discount}</dd>
           </dl>
         </div>
 
