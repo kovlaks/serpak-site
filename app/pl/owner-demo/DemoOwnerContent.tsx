@@ -112,8 +112,9 @@ function DemoSettlements({ data, headingLevel, locale, settlementOverride }: {
   const { installments, monthlyInstallment, total, paid, remaining, next } = settlement;
   const finalInstallment = installments[installments.length - 1];
   const monthlyAmount = formatZloty(monthlyInstallment);
+  const finalInstallmentLabel = locale === "ru" ? "последний платёж" : "ostatnia rata";
   const installmentSummary = settlementOverride && finalInstallment.amount !== monthlyInstallment
-    ? `${copy.installmentSummary(installments.length - 1, monthlyAmount)} + ostatnia rata ${formatZloty(finalInstallment.amount)}`
+    ? `${copy.installmentSummary(installments.length - 1, monthlyAmount)} + ${finalInstallmentLabel} ${formatZloty(finalInstallment.amount)}`
     : copy.installmentSummary(installments.length, monthlyAmount);
   const Heading = `h${headingLevel}` as const;
 
@@ -401,7 +402,7 @@ export function DemoOwnerSections({ compact = false, locale = "pl", settlementOv
       <PortalSection id={`${id}-settlements`} title={copy.settlements} icon="settlement" headingLevel={headingLevel}
         name={name} open={compact || undefined}>
         <DemoSettlements data={data} headingLevel={subheadingLevel} locale={locale}
-          settlementOverride={compact && locale === "pl" ? settlementOverride : undefined} />
+          settlementOverride={compact && (locale === "pl" || locale === "ru") ? settlementOverride : undefined} />
       </PortalSection>
       <PortalSection id={`${id}-documents`} title={copy.documents} icon="documents" name={name} headingLevel={headingLevel}>
         <DemoDocuments documents={data.documents} locale={locale} />
