@@ -245,6 +245,17 @@
   height: 100%;
 }
 
+.tenantDocument {
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  text-align: center;
+}
+
+.tenantDocument .actionButton:disabled {
+  cursor: not-allowed;
+}
+
 .actionForm {
   display: grid;
   justify-items: start;

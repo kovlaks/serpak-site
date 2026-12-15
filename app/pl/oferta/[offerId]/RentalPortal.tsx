@@ -57,10 +57,16 @@ function RentalContacts({ id, role, contacts }: { id: string; role: RentalRole; 
     <PortalSection id={id} title={role === "owner" ? "Dane najemców" : "Dane właściciela"} icon="contacts">
       {contacts.length ? (
         <dl className={styles.facts}>
-          {contacts.map(({ name, phone }, index) => (
+          {contacts.map(({ name, phone, email }, index) => (
             <div key={`${name}-${phone}-${index}`}>
               <dt>Imię i nazwisko</dt><dd>{name}</dd>
               <dt>Numer telefonu</dt><dd><a className={styles.phone} href={`tel:${phone.replace(/[^\d+]/g, "")}`}>{phone}</a></dd>
+              {email && (
+                <>
+                  <dt>Adres e-mail</dt>
+                  <dd><a className={styles.referenceLink} href={`mailto:${email}`}>{email}</a></dd>
+                </>
+              )}
             </div>
           ))}
         </dl>
@@ -80,7 +86,6 @@ function RentalPayments({ id, role, payments, today, ...form }: ActionProps & {
   const byDueDate = payments.slice().sort((first, second) => first.dueOn.localeCompare(second.dueOn));
   const confirmed = payments.filter(({ ownerConfirmedAt }) => ownerConfirmedAt);
   const upcoming = byDueDate.find(({ dueOn, ownerConfirmedAt }) => dueOn >= today && !ownerConfirmedAt);
-  const unconfirmed = payments.filter(({ ownerConfirmedAt }) => !ownerConfirmedAt);
   return (
     <PortalSection id={id} title="Harmonogram płatności" icon="payments"
       summary={upcoming && <>Następna płatność: <RentalDate value={upcoming.dueOn} compact /> · {formatRentalPrice(upcoming.amountGrosz)}</>}>
@@ -95,10 +100,6 @@ function RentalPayments({ id, role, payments, today, ...form }: ActionProps & {
             <div>
               <dt>Najbliższy termin płatności</dt>
               <dd>{upcoming ? <><RentalDate value={upcoming.dueOn} /> · {formatRentalPrice(upcoming.amountGrosz)}</> : "Brak"}</dd>
-            </div>
-            <div>
-              <dt>Wpłaty bez potwierdzenia</dt>
-              <dd>{unconfirmed.length} · {formatRentalPrice(unconfirmed.reduce((total, { amountGrosz }) => total + amountGrosz, 0))}</dd>
             </div>
           </dl>
           <ul className={styles.list}>
@@ -259,6 +260,32 @@ export function RentalDocuments({ id, folder, label = "Otwórz dokumenty", files
   );
 }
 
+function TenantDocuments({ id, documents }: { id: string; documents: RentalData["tenantDocuments"] }) {
+  const files = [
+    { label: "Dokumentacja fotograficzna", href: documents?.photoArchiveUrl },
+    { label: "Umowa najmu", href: documents?.rentalAgreementUrl },
+  ];
+  return (
+    <PortalSection id={id} title="Dokumenty" icon="documents">
+      <p className={styles.intro}>Google Drive osobno sprawdzi, czy Twoje konto ma dostęp do tych dokumentów.</p>
+      <ul className={styles.documentLinks}>
+        {files.map(({ label, href }, index) => (
+          <li key={label} className={styles.tenantDocument}>
+            {href ? (
+              <a className={styles.actionButton} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
+            ) : (
+              <>
+                <button type="button" className={styles.actionButton} disabled aria-describedby={`${id}-status-${index}`}>{label}</button>
+                <span id={`${id}-status-${index}`} className={styles.muted}>Dokument w przygotowaniu</span>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+    </PortalSection>
+  );
+}
+
 const serviceIntro = {
   owner: "Poniższe usługi mają charakter dodatkowy i są rozliczane odrębnie, o ile nie zostały uwzględnione w zawartej umowie najmu lub umowie pośrednictwa. Ostateczny koszt usługi ustalamy przed jej realizacją.",
   tenant: "Poniższe usługi mają charakter dodatkowy i są rozliczane odrębnie, o ile nie zostały uwzględnione w zawartej umowie najmu. Ostateczny koszt usługi ustalamy przed jej realizacją.",
@@ -300,10 +327,6 @@ function RentalServiceCatalogue({ id, role, services, ...form }: ActionProps & {
   );
 }
 
-function folderId(url?: string) {
-  return url?.match(/\/folders\/([A-Za-z0-9_-]+)/)?.[1];
-}
-
 export default async function RentalPortal({ offerId, role, tenancy, agency, report, photos }: {
   offerId: string;
   role: RentalRole;
@@ -312,7 +335,7 @@ export default async function RentalPortal({ offerId, role, tenancy, agency, rep
   report?: ReactNode;
   photos?: ReactNode;
 }) {
-  const ownerFolder = getOwnerDriveFolderUrl(offerId);
+  const ownerFolder = role === "owner" ? getOwnerDriveFolderUrl(offerId) : undefined;
   const ownerFiles = role === "owner" ? getOwnerDocumentLinks(offerId, ownerFolder) : [];
   const ownerSections = role === "owner" ? { agency, report, photos } : undefined;
   const id = (section: string) => `${role}-rental-${section}`;
@@ -333,15 +356,15 @@ export default async function RentalPortal({ offerId, role, tenancy, agency, rep
   const today = rentalToday();
   const services = getRentalServices(tenancy.propertyId, role, tenancy.rentGrosz, data.serviceOverrides);
   const form = { action: updateRental.bind(null, offerId, role), tenancyId: tenancy.id };
-  const tenantFolder = tenancy.tenantDriveFolderUrl;
-  const folder = role === "owner" ? ownerFolder : folderId(tenantFolder) === folderId(ownerFolder) ? undefined : tenantFolder;
 
   return (
     <ServiceInquiryProvider key={`${role}:${tenancy.id}`} formId={id("inquiry")}>
       <div className={styles.portal}>
         {ownerSections?.agency}
         <RentalPayments {...form} id={id("payments")} role={role} payments={data.payments} today={today} />
-        <RentalDocuments id={id("documents")} folder={folder} files={ownerFiles} />
+        {role === "owner"
+          ? <RentalDocuments id={id("documents")} folder={ownerFolder} files={ownerFiles} />
+          : <TenantDocuments id={id("documents")} documents={data.tenantDocuments} />}
         <RentalDetails id={id("details")} tenancy={tenancy} />
         <RentalContacts id={id("contacts")} role={role} contacts={data.contacts} />
         <RentalRepairs {...form} id={id("repairs")} repairs={data.repairs} repairService={services.find(({ id: serviceId }) => serviceId === "repairs")} />

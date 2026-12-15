@@ -1,8 +1,9 @@
 import "server-only";
 
 import { getDriveFolderId } from "./owner-access";
+import { isOwnerDocumentId } from "./owner-document-links";
 import { parsePropertyIdentifier } from "./property-identifier";
-import { connectRentalSheet, rentalTabs, type RentalRows, type RentalTab } from "./rental-sheet";
+import { connectRentalSheet, extendedRentalTabs, rentalTabs, type RentalRows, type RentalTab } from "./rental-sheet";
 import {
   isRentalServiceId,
   isRentalServiceAvailableForRole,
@@ -25,7 +26,6 @@ export type RentalTenancy = {
   depositGrosz?: number;
   paymentDeadline?: string;
   paymentInstructions?: string;
-  tenantDriveFolderUrl?: string;
   tenantPinHash?: string;
   showOwnerPhotos?: boolean;
 };
@@ -54,7 +54,8 @@ export type RentalRepair = {
 export type RentalRenewal = { interested: boolean; reportedAt?: string; withdrawnAt?: string };
 
 export type RentalData = {
-  contacts: { name: string; phone: string }[];
+  tenantDocuments?: { photoArchiveUrl?: string; rentalAgreementUrl?: string };
+  contacts: { name: string; phone: string; email?: string }[];
   payments: RentalPayment[];
   repairs: RentalRepair[];
   renewal: RentalRenewal;
@@ -130,10 +131,11 @@ export function invalidWorkbook() {
 
 export function tableRows(rows: RentalRows, tab: RentalTab): Row[] {
   const values = rows[tab];
-  const columns = rentalTabs[tab];
   if (!Array.isArray(values)) throw invalidWorkbook();
   const [header, ...data] = values;
-  if (!Array.isArray(header) || header.length !== columns.length ||
+  if (!Array.isArray(header)) throw invalidWorkbook();
+  const columns = header.length === rentalTabs[tab].length ? rentalTabs[tab] : extendedRentalTabs[tab];
+  if (!columns || header.length !== columns.length ||
     !columns.every((column, index) => column === header[index])) throw invalidWorkbook();
   return data.map((row) => {
     if (!Array.isArray(row) || row.length > columns.length) throw invalidWorkbook();
@@ -193,19 +195,6 @@ function readWholeNumber(value: unknown) {
   return /^(0|[1-9][0-9]{0,8})$/.test(String(value)) ? Number(value) : null;
 }
 
-function readTenantDriveFolder(row: Row, rows: Row[]) {
-  const url = row.tenantDriveFolderUrl;
-  if (typeof url !== "string" || url.length > 2048) return undefined;
-  const folderId = getDriveFolderId(url);
-  if (!folderId || rows.some((other) => other !== row && getDriveFolderId(other.tenantDriveFolderUrl) === folderId)) {
-    return undefined;
-  }
-  const ownerFolderCollision = Object.entries(process.env).some(([name, value]) =>
-    name.startsWith("OWNER_DRIVE_FOLDER_") && getDriveFolderId(value?.trim()) === folderId,
-  );
-  return ownerFolderCollision ? undefined : url;
-}
-
 export function parseActiveTenancy(rows: RentalRows, propertyId: string, today = rentalToday()): RentalTenancy | null {
   const canonical = parsePropertyIdentifier(propertyId);
   if (!canonical) return null;
@@ -230,7 +219,6 @@ export function parseActiveTenancy(rows: RentalRows, propertyId: string, today =
     depositGrosz: readOptional(row.depositPln, readMoney),
     paymentDeadline: readOptional(row.paymentDeadline, (value) => readText(value, 120)),
     paymentInstructions: readOptional(row.paymentInstructions, (value) => readText(value, 800, true)),
-    tenantDriveFolderUrl: readTenantDriveFolder(row, tenancyRows),
     tenantPinHash: typeof row.tenantPinHash === "string" && /^[0-9a-f]{64}$/.test(row.tenantPinHash)
       ? row.tenantPinHash : undefined,
     showOwnerPhotos: readBoolean(row.showOwnerPhotos),
@@ -249,6 +237,43 @@ function currentTenancy(rows: RentalRows, expected: RentalTenancy) {
   return current;
 }
 
+function readTenantDocuments(rows: RentalRows, tenancy: RentalTenancy) {
+  const tenancies = tableRows(rows, "Tenancies");
+  const current = tenancies.find((row) => matchesTenancy(row, tenancy));
+  if (!current) throw invalidWorkbook();
+
+  // Reserve IDs even when the other tenancy uses a different Drive view or sharing suffix.
+  const reserved = new Set<string | undefined>();
+  for (const row of tenancies) {
+    reserved.add(getDriveFolderId(row.tenantDriveFolderUrl));
+    if (row === current) continue;
+    for (const url of [row.tenantPhotoArchiveUrl, row.tenantRentalAgreementUrl]) {
+      if (typeof url === "string") reserved.add(/\/file\/(?:u\/[0-9]+\/)?d\/([A-Za-z0-9_-]+)/.exec(url)?.[1]);
+    }
+  }
+  for (const [name, value] of Object.entries(process.env)) {
+    if (name.startsWith("OWNER_DRIVE_FOLDER_")) reserved.add(getDriveFolderId(value?.trim()));
+  }
+
+  function fileUrl(url: unknown) {
+    if (typeof url !== "string" || url.length > 2048) return undefined;
+    const id = /^https:\/\/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)\/view(?:\?usp=(?:sharing|drive_link|drivesdk))?$/.exec(url)?.[1];
+    return id && !reserved.has(id) && !isOwnerDocumentId(id) ? url : undefined;
+  }
+
+  return {
+    photoArchiveUrl: fileUrl(current.tenantPhotoArchiveUrl),
+    rentalAgreementUrl: fileUrl(current.tenantRentalAgreementUrl),
+  };
+}
+
+function readContactEmail(value: unknown) {
+  const email = readText(value, 254);
+  if (!email || email.indexOf("@") > 64) return undefined;
+  const address = /^[a-z0-9_+'-]+(?:\.[a-z0-9_+'-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+  return address.test(email) ? email : undefined;
+}
+
 function readContacts(rows: RentalRows, tenancy: RentalTenancy, role: RentalRole) {
   const otherRole = role === "owner" ? "tenant" : "owner";
   return tableRows(rows, "TenancyContacts").filter((row) => matchesTenancy(row, tenancy) &&
@@ -258,7 +283,7 @@ function readContacts(rows: RentalRows, tenancy: RentalTenancy, role: RentalRole
     if (!name || !phone || !/^\+?[0-9() .-]+$/.test(phone) || !/^\d{7,15}$/.test(phone.replace(/\D/g, ""))) {
       throw invalidWorkbook();
     }
-    return { name, phone };
+    return { name, phone, email: readContactEmail(row.email) };
   });
 }
 
@@ -415,6 +440,7 @@ function readServices(rows: RentalRows, tenancy: RentalTenancy, role: RentalRole
 export function parseRentalData(rows: RentalRows, tenancy: RentalTenancy, role: RentalRole): RentalData {
   if (!isRole(role)) throw invalidWorkbook();
   return {
+    tenantDocuments: role === "tenant" ? readTenantDocuments(rows, tenancy) : undefined,
     contacts: readContacts(rows, tenancy, role),
     payments: readPayments(rows, tenancy),
     renewal: readRenewal(rows, tenancy),

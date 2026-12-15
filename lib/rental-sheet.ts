@@ -18,6 +18,11 @@ export type RentalTab = keyof typeof rentalTabs;
 export type RentalRows = Partial<Record<RentalTab, unknown>>;
 type RentalEventTab = "PaymentEvents" | "Renewals" | "Repairs" | "ServiceRequests";
 
+export const extendedRentalTabs: Partial<Record<RentalTab, readonly string[]>> = {
+  Tenancies: [...rentalTabs.Tenancies, "tenantPhotoArchiveUrl", "tenantRentalAgreementUrl"],
+  TenancyContacts: [...rentalTabs.TenancyContacts, "email"],
+};
+
 const tokenUrl = "https://oauth2.googleapis.com/token";
 const sheetScope = "https://www.googleapis.com/auth/spreadsheets";
 const requestOptions = {
@@ -114,7 +119,10 @@ export async function connectRentalSheet() {
           const url = new URL(`${valuesUrl}:batchGet`);
           url.searchParams.set("majorDimension", "ROWS");
           url.searchParams.set("valueRenderOption", "UNFORMATTED_VALUE");
-          for (const tab of tabs) url.searchParams.append("ranges", `${tab}!A1:${columnAfter(rentalTabs[tab])}`);
+          for (const tab of tabs) {
+            const columns = extendedRentalTabs[tab] ?? rentalTabs[tab];
+            url.searchParams.append("ranges", `${tab}!A1:${columnAfter(columns)}`);
+          }
 
           const response = await fetch(url, { ...requestOptions, headers, signal: AbortSignal.timeout(8_000) });
           requireSheetResponse(response, token);
@@ -125,8 +133,10 @@ export async function connectRentalSheet() {
 
           const rows: RentalRows = {};
           for (const [index, tab] of tabs.entries()) {
-            const columns = rentalTabs[tab];
-            const range = new RegExp(`^(?:${tab}|'${tab}')!A1:(?:${columnAfter(columns)}|${finalColumn(columns)})[0-9]*$`);
+            // Sheets can clip the requested range to the width of an older tab.
+            const first = finalColumn(rentalTabs[tab]);
+            const last = columnAfter(extendedRentalTabs[tab] ?? rentalTabs[tab]);
+            const range = new RegExp(`^(?:${tab}|'${tab}')!A1:[${first}-${last}][0-9]*$`);
             const values = valueRanges[index];
             if (typeof values?.range !== "string" || !range.test(values.range) ||
               values.majorDimension !== "ROWS") throw sheetError();

@@ -27,3 +27,8 @@ export function getOwnerDocumentLinks(offerId: string, ownerFolderUrl?: string):
   if (!ownerFolderUrl) return [];
   return offerId === "01U-1126" ? pilotOwnerDocuments : [];
 }
+
+// Reserve these IDs across all tenancies, even when the owner folder is disabled.
+export function isOwnerDocumentId(fileId: string) {
+  return pilotOwnerDocuments.some(({ href }) => href.includes("/d/" + fileId + "/"));
+}
