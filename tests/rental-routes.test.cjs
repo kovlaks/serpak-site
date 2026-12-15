@@ -1,10 +1,11 @@
 const assert = require("node:assert/strict");
+const { randomBytes } = require("node:crypto");
 const { test } = require("node:test");
 const { catalogWorkbook, driveLinks, existingOffer, existingVideo, newOffer } = require("./property-catalog-fixtures.cjs");
 const { assertPrivate, formFields, mockPin, page, secondPin, signIn, startNext, submit } = require("./property-catalog-harness.cjs");
 const {
   agencyInstallments, agencyRecords, expiredTenantCookie, nextTenantDrive, nextTenantPin, nextTenancyId, nonSharedName, oldTenantName, ownerName,
-  rentalWorkbook, tenantDrive, tenantName, tenantPin, tenancyId,
+  rentalWorkbook, tenantDrive, tenantName, tenantPin, tenantPinHash, tenancyId,
 } = require("./rental-fixtures.cjs");
 
 const path = `/pl/oferta/${existingOffer}`;
@@ -539,6 +540,89 @@ test("tenant rate limits are independent of owner login and cannot be bypassed w
   assertPresent(await limited.text(), "Zbyt wiele prób.");
   await login(server, signedOut, "owner");
 });
+
+const adminPath = "/pl/admin/pin-najemcy";
+const adminKey = randomBytes(32).toString("hex");
+const newPin = "009521";
+
+function assertAdminHeaders(response) {
+  assertPrivate(response);
+  assert.match(response.headers.get("x-robots-tag") ?? "", /noindex/);
+  assert.equal(response.headers.get("set-cookie"), null);
+}
+
+async function generateHash(server, status, overrides = {}, origin = server.origin) {
+  const response = await server.request(adminPath, {
+    method: "POST",
+    headers: { origin, "content-type": "application/json" },
+    body: JSON.stringify({ propertyId: existingOffer, tenancyId, pin: newPin, adminKey, ...overrides }),
+  });
+  assert.equal(response.status, status);
+  assertAdminHeaders(response);
+  const body = await response.text();
+  if (status !== 200) assert.equal(body, "");
+  return body;
+}
+
+test("admin generates only a compatible hash, leaving activation and insertion to the operator", async (t) => {
+  const rental = workbook();
+  const row = rental.Tenancies.find((entry) => entry[1] === tenancyId);
+  const hashColumn = rental.Tenancies[0].indexOf("tenantPinHash");
+  row[2] = "draft";
+  row[3] = false;
+  row[hashColumn] = "";
+  const server = await startNext(t, { catalog: catalogWorkbook(), rental, adminKey });
+  const { response, html } = await page(server, adminPath);
+  assert.equal(response.status, 200);
+  assertAdminHeaders(response);
+  assertPresent(html, "Numer oferty", "Identyfikator najmu", "PIN najemcy", "Klucz administratora",
+    "Wygeneruj skrót PIN", "Kopiuj skrót");
+
+  server.setRedis("offline");
+  await generateHash(server, 503);
+  server.setRedis("online");
+  await generateHash(server, 403, {}, "https://other.invalid");
+  await generateHash(server, 403, { adminKey: undefined });
+  await generateHash(server, 403, { adminKey: randomBytes(32).toString("hex") });
+  await generateHash(server, 400, { pin: mockPin });
+  await generateHash(server, 503, { propertyId: "06U-1226" });
+  const hash = await generateHash(server, 200);
+  assert.equal(hash, tenantPinHash(existingOffer, tenancyId, newPin));
+  await generateHash(server, 429, { propertyId: newOffer, tenancyId: nextTenancyId });
+  assert.deepEqual(server.readRental(), rental);
+  for (const value of [adminKey, mockPin, newPin, "ab".repeat(32), hash]) {
+    assert.ok(!html.includes(value) && !server.logs().includes(value));
+  }
+
+  row[2] = "active";
+  row[3] = true;
+  row[hashColumn] = hash;
+  server.setRental(rental);
+  const signedOut = await page(server, path);
+  assertAbsent(signedOut.html, adminPath);
+  const session = assertSession(await signIn(server, path, signedOut.html, newPin, "tenant"), "tenant_session");
+  assertPresent((await page(server, path, session)).html, tenantDrive);
+  await login(server, signedOut, "owner");
+});
+
+test("admin rejects noncanonical identifiers and malformed PINs", async (t) => {
+  const server = await startNext(t, { adminKey });
+  for (const input of [
+    { propertyId: existingOffer.replace("-", "/") }, { tenancyId: "a".repeat(65) },
+    { tenancyId: "=formula" }, { pin: 123456 }, { pin: "12345" },
+  ]) await generateHash(server, 400, input);
+});
+
+for (const [condition, key] of [["missing", ""], ["malformed", "short"], ["reused", "AB".repeat(32)]]) {
+  test(`admin stays disabled with a ${condition} key`, async (t) => {
+    const server = await startNext(t, { adminKey: key });
+    const { response, html } = await page(server, adminPath);
+    assert.equal(response.status, 503);
+    assertAdminHeaders(response);
+    assert.doesNotMatch(html, /<form/i);
+    await generateHash(server, 503, { adminKey: key });
+  });
+}
 
 test("owner and tenant payment submissions remain independent and idempotent under concurrency", async (t) => {
   const { server, signedOut } = await startPortal(t);

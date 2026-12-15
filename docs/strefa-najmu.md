@@ -122,10 +122,20 @@ Każdy wiersz opisuje jedno uzgodnione rozliczenie właściciela z SERPAKOWSKI. 
 
 Nagłówki bez wierszy rozliczeń dają komunikat „Brak rozliczeń do wyświetlenia.” Najbliższa płatność obejmuje pozycje oczekujące z datą od dziś. Kwota pozostała do zapłaty obejmuje również pozycje po terminie. Zestawienie dotyczy wpisów administratora w Arkuszach Google.
 
+## Generator skrótu PIN najemcy
+
+**Konfiguracja jednorazowa.** W menedżerze haseł wygeneruj i zachowaj oddzielny losowy klucz o długości 64 znaków szesnastkowych (32 losowe bajty zapisane jako HEX). W Vercel otwórz **serpak-site → Settings → Environment Variables**. Dodaj `RENTAL_PIN_ADMIN_KEY` jako zmienną **Sensitive** tylko dla **Production** i zapisz ją. Poczekaj na kolejne wdrożenie produkcyjne ze zmienną. Nie odczytuj ani nie zmieniaj `OWNER_SESSION_SECRET` lub PIN-u właściciela.
+
+1. Na zaufanym urządzeniu otwórz bezpośrednio [generator skrótu PIN](https://www.serpakowski.pl/pl/admin/pin-najemcy). Wpisz **Numer oferty** z łącznikiem oraz **Identyfikator najmu** dokładnie tak jak w wierszu `Tenancies`. Zachowaj wielkość liter.
+2. Wpisz losowy sześciocyfrowy **PIN najemcy**, różny od PIN-u właściciela, oraz **Klucz administratora**. Wybierz **Wygeneruj skrót PIN**. Oba pola zostaną wyczyszczone.
+3. Wybierz **Kopiuj skrót**. Sprawdź oba identyfikatory i wklej tylko 64-znakowy skrót jako zwykły tekst do kolumny `tenantPinHash` w tym wierszu. Zamknij generator. PIN przekaż najemcy osobnym, zatwierdzonym kanałem. Nie wpisuj PIN-u ani klucza do arkusza.
+
+Generator nie zapisuje danych w arkuszu ani nie aktywuje najmu. Wymaga klucza administratora, dotychczasowego sekretu sesji, skonfigurowanego PIN-u właściciela dla danej oferty i działającego Upstash Redis. Limit w ciągu 15 minut wynosi 5 prób z jednego adresu i 30 łącznie, wliczając udane próby.
+
 ## PIN, dokumenty i uruchomienie
 
 1. Przygotuj wiersz `Tenancies` w statusie `draft` z `portalEnabled=FALSE`. Nadaj nowy niepowtarzalny `tenancyId` dla tego okresu. Skonfiguruj warunki, udostępniane kontakty, harmonogram i indywidualne usługi, używając rzeczywistych uzgodnień.
-2. Na zaufanym komputerze w katalogu repozytorium uruchom `node scripts/rental-pin.cjs 01U-1126 TENANCY_ID`, podstawiając właściwy identyfikator najmu. Wprowadź na monitach obecny PIN właściciela, losowo wybrany nowy sześciocyfrowy PIN najemcy i bieżący `OWNER_SESSION_SECRET` dla Production. Wprowadzone cyfry i sekret nie powinny pojawić się na ekranie. Do komórki `tenantPinHash` skopiuj tylko wypisany skrót. PIN najemcy przekaż wyłącznie uprawnionym osobom poprzez zatwierdzony kanał.
+2. Użyj [generatora skrótu PIN najemcy](#generator-skrótu-pin-najemcy) i ręcznie uzupełnij `tenantPinHash` dla przygotowanego najmu.
 3. W Google Drive udostępnij właścicielowi i najemcy oddzielne foldery. Ustaw `Dostęp ogólny → Ograniczony`, a indywidualne konta Google uprawnionych osób dodaj jako przeglądających. Zachowaj istniejący adres folderu właściciela z `OWNER_DRIVE_FOLDER_01U_1126`. Adres folderu najemcy w formacie `https://drive.google.com/drive/folders/IDENTYFIKATOR` wprowadź do `tenantDriveFolderUrl` właściwego najmu. Google Drive sam sprawdza uprawnienia do plików. [Udostępnianie plików w Google Drive](https://support.google.com/drive/answer/2494822)
 4. Po przypisaniu gotowego wdrożenia do domeny, sprawdzeniu uprawnień Drive i zatwierdzeniu danych ustaw `status=active` i `portalEnabled=TRUE`. Tylko jeden najem dla danej nieruchomości może być aktywny. Jeżeli skonfigurowano datę końca, dostęp kończy się po tej dacie według czasu warszawskiego. Bieżące ustawienia są odczytywane przy kolejnych żądaniach. Zmiany w arkuszu wchodzą w życie bez wdrożenia.
 

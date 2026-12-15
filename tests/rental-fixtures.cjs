@@ -140,7 +140,7 @@ function rentalRedis(command) {
   if (name === "GET" && String(first).startsWith("rental-")) {
     return Response.json({ result: redisEntries.get(first) ?? null });
   }
-  if (name === "EVAL" && /^(owner|tenant)-pin:v1:/.test(command[3])) {
+  if (name === "EVAL" && (/^(owner|tenant)-pin:v1:/.test(command[3]) || command[3] === "tenant-pin-admin:v1:{global}:attempts")) {
     const [, , numKeys, propertyKey, addressKey, mode, window, addressLimit, propertyLimit] = command;
     if (numKeys === "1") {
       assert.equal(addressKey, "probe");
@@ -247,5 +247,5 @@ function rentalFetch(url, options) {
 
 module.exports = {
   agencyInstallments, agencyRecords, expiredTenantCookie, headers, nextTenantDrive, nextTenantPin, nextTenancyId, nonSharedName, oldTenantName, ownerName, rentalEnvironment,
-  rentalFetch, rentalRedis, rentalWorkbook, tenantDrive, tenantName, tenantPin, tenancyId,
+  rentalFetch, rentalRedis, rentalWorkbook, tenantDrive, tenantName, tenantPin, tenantPinHash, tenancyId,
 };
