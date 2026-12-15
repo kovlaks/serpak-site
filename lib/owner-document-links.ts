@@ -18,7 +18,7 @@ const pilotOwnerDocuments: readonly OwnerDocumentLink[] = [
   },
   {
     label: "Umowa pośrednictwa (PDF)",
-    href: "https://drive.google.com/file/d/1LTISy5wd5bKpbvgvhkpB9eYJ88WnYNHS/view?usp=drivesdk",
+    href: "https://drive.google.com/file/d/1tFXx4wZrofb95UUgaABkm3yVO19cqzq7/view?usp=drivesdk",
   },
 ];
 
