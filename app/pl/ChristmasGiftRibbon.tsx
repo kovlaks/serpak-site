@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { christmasGiftCampaign, isChristmasGiftExpired } from "../../lib/christmas-gift-campaign";
 import styles from "./christmas-gift-ribbon.module.css";
 
-export default function ChristmasGiftRibbon() {
+export default function ChristmasGiftRibbon({ locale = "pl" }: { locale?: "pl" | "ru" }) {
   const [visible, setVisible] = useState(false);
 
   // Check in the browser before showing a promotion on cached pages.
@@ -41,7 +41,7 @@ export default function ChristmasGiftRibbon() {
   return (
     <div className={styles.ribbon}>
       <a
-        href="/pl/boze-narodzenie"
+        href={locale === "ru" ? "/ru/rozhdestvo" : "/pl/boze-narodzenie"}
         className={styles.gift}
         onClick={(event) => {
           if (isChristmasGiftExpired()) {
@@ -51,7 +51,11 @@ export default function ChristmasGiftRibbon() {
         }}
       >
         <span aria-hidden="true" className={styles.icon} />
-        <span>Świąteczny prezent</span>
+        {locale === "ru" ? (
+          <span className={styles.russianLabel}>Рождественский <br />подарок</span>
+        ) : (
+          <span>Świąteczny prezent</span>
+        )}
       </a>
     </div>
   );

@@ -137,7 +137,7 @@ export default function HomePageClient({ locale = "pl" }: { locale?: keyof typeo
   return (
     <div id={text.pageId} className={styles.home}>
       <SiteHeaderPl homepage locale={locale} />
-      {locale === "pl" && <ChristmasGiftRibbon />}
+      {(locale === "pl" || locale === "ru") && <ChristmasGiftRibbon locale={locale} />}
 
       <main>
         <HomeHero locale={locale} />
