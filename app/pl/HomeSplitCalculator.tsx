@@ -147,7 +147,7 @@ function HomeSplitCalculator({
         <div className={`mt-5 min-w-0 bg-[var(--home-panel)] p-4 text-white sm:mt-6 sm:p-6 ${homeStyles.panel}`}>
           <h3 className={paymentHeadingClass}>{text.soloHeading}</h3>
 
-          <label className={`relative mt-3 flex min-h-12 cursor-text items-center justify-center gap-1 rounded-xl bg-sky-200 px-10 py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
+          <label className={`relative mt-3 flex min-h-12 cursor-text items-center justify-center gap-2 rounded-xl bg-sky-200 px-10 py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
             <span className="sr-only">{text.soloLabel}</span>
             <span className="relative min-h-[1lh] min-w-[1ch] overflow-hidden">
               <span aria-hidden="true" className="invisible block whitespace-pre">
