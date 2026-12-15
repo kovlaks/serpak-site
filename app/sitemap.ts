@@ -158,5 +158,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${baseUrl}/en/asystent-najmu`,
     },
+    {
+      url: `${baseUrl}/en/christmas`,
+    },
   ];
 }
