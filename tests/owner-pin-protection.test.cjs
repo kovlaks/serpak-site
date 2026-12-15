@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const { execFile, spawn, spawnSync } = require("node:child_process");
-const { createHmac } = require("node:crypto");
+const { createHmac, randomBytes } = require("node:crypto");
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
 const { join } = require("node:path");
@@ -12,7 +12,7 @@ const output = process.env.OWNER_REPORT_TEST_OUTPUT_DIR;
 const accessModule = join(output, "lib/owner-access.js");
 const protectionModule = join(output, "lib/owner-pin-protection.js");
 const { checkOwnerPin, getOwnerAccessConfig, getOwnerDriveFolderUrl, getOwnerSessionScope, ownerCookieOptions } = require(accessModule);
-const { isOwnerPinProtectionActive } = require(protectionModule);
+const { isOwnerPinProtectionActive, limitTenantPinAdminAttempt } = require(protectionModule);
 const execute = promisify(execFile);
 
 const routeOffer = "01U-1126";
@@ -310,4 +310,30 @@ test("enforces rolling client and property limits across concurrent instances", 
   assert.ok(await isOwnerPinProtectionActive(routeOffer));
   assert.equal(await redis("ZCARD", propertyKey), 30);
   assert.equal(await checkOwnerPin(otherOffer, "543210", otherConfig, address), "valid");
+});
+
+test("tenant PIN generation charges every attempt and keeps Redis limits separate from sign-in", {
+  skip: redisInstalled ? false : "Install redis-server and redis-cli to exercise the production Lua script.",
+}, async (t) => {
+  configure(t);
+  const redis = await localRedis(t);
+  const key = randomBytes(32);
+  const commands = [];
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    const command = redisRequest(url, options);
+    commands.push(command);
+    return Response.json({ result: await redis(...command) });
+  });
+
+  const attempts = await Promise.all(Array.from({ length: 8 }, () => limitTenantPinAdminAttempt(address, key)));
+  assert.equal(attempts.filter((result) => result === "allowed").length, 5);
+  assert.equal(attempts.filter((result) => result === "limited").length, 3);
+  assert.equal(await limitTenantPinAdminAttempt(`::ffff:${address}`, key), "limited");
+  assert.equal(await limitTenantPinAdminAttempt("203.0.113.1", key), "allowed");
+  for (const command of commands) {
+    assertPinCommand(command);
+    assert.equal(command[3], "tenant-pin-admin:v1:{global}:attempts");
+    assert.ok(!command.join(" ").includes(address) && !command.join(" ").includes(key.toString("hex")));
+  }
+  assert.equal(await checkOwnerPin(routeOffer, validPin, getOwnerAccessConfig(routeOffer), address), "valid");
 });

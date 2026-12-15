@@ -23,7 +23,7 @@ async function reservePort() {
   return port;
 }
 
-async function startNext(t, { catalog, reports, sanity = [], rental, notify = false, blockUpstream = false }) {
+async function startNext(t, { catalog, reports, sanity = [], rental, notify = false, blockUpstream = false, adminKey = "" }) {
   const buildDirectory = join(root, ".next");
   assert.ok(existsSync(join(buildDirectory, "BUILD_ID")), "Run npm run build before the route tests.");
   const scratch = mkdtempSync(join(tmpdir(), "serpak-catalog-routes-"));
@@ -87,6 +87,7 @@ async function startNext(t, { catalog, reports, sanity = [], rental, notify = fa
     __NEXT_TEST_MAX_ISR_CACHE: "0",
     OWNER_REPORTS_MODE: "sheet",
     OWNER_SESSION_SECRET: "ab".repeat(32),
+    RENTAL_PIN_ADMIN_KEY: adminKey,
     OWNER_PIN_01U_1126: mockPin,
     OWNER_PIN_02U_1226: secondPin,
     OWNER_PIN_07U_1226: "bad-pin",
@@ -127,7 +128,7 @@ async function startNext(t, { catalog, reports, sanity = [], rental, notify = fa
       await request("/");
       return {
         origin, request, setWorkbooks, setRedis, setSanity, sanityQueries, expireDataCache,
-        setRental, readRental, setNotification, readNotifications, agencyQueries, upstreamRequests,
+        setRental, readRental, setNotification, readNotifications, agencyQueries, upstreamRequests, logs: () => logs,
       };
     } catch {
       await delay(100);

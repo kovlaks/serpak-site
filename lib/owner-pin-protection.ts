@@ -96,6 +96,22 @@ function evaluate(keys: string[], mode: "probe" | "match" | "failure") {
   ]);
 }
 
+export function isPinProtectionConfigured() {
+  return Boolean(getRedisConfig());
+}
+
+export async function limitTenantPinAdminAttempt(vercelAddress: string | null, adminKey: Buffer) {
+  // Charge every submission, including successful ones, across all properties and tenancies.
+  const key = "tenant-pin-admin:v1:{global}:attempts";
+  const addressHash = createHmac("sha256", adminKey)
+    .update(trustedClientAddress(vercelAddress) ?? "unknown")
+    .digest("hex");
+  // The shared script's failure path atomically records one attempt and returns -1.
+  const result = await evaluate([key, `${key}:address:${addressHash}`], "failure");
+  if (result === -1) return "allowed";
+  return result === 0 ? "limited" : "unavailable";
+}
+
 export async function limitOwnerPinAttempt(
   offerId: string,
   vercelAddress: string | null,
