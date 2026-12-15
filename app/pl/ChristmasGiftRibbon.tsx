@@ -4,7 +4,22 @@ import { useEffect, useState } from "react";
 import { christmasGiftCampaign, isChristmasGiftExpired } from "../../lib/christmas-gift-campaign";
 import styles from "./christmas-gift-ribbon.module.css";
 
-export default function ChristmasGiftRibbon({ locale = "pl" }: { locale?: "pl" | "ru" }) {
+const ribbonContent = {
+  pl: {
+    href: "/pl/boze-narodzenie",
+    label: <span>Świąteczny prezent</span>,
+  },
+  ru: {
+    href: "/ru/rozhdestvo",
+    label: <span className={styles.russianLabel}>Рождественский <br />подарок</span>,
+  },
+  en: {
+    href: "/en/christmas",
+    label: <span>Christmas <br />present</span>,
+  },
+};
+
+export default function ChristmasGiftRibbon({ locale = "pl" }: { locale?: keyof typeof ribbonContent }) {
   const [visible, setVisible] = useState(false);
 
   // Check in the browser before showing a promotion on cached pages.
@@ -38,10 +53,12 @@ export default function ChristmasGiftRibbon({ locale = "pl" }: { locale?: "pl" |
 
   if (!visible) return null;
 
+  const { href, label } = ribbonContent[locale];
+
   return (
     <div className={styles.ribbon}>
       <a
-        href={locale === "ru" ? "/ru/rozhdestvo" : "/pl/boze-narodzenie"}
+        href={href}
         className={styles.gift}
         onClick={(event) => {
           if (isChristmasGiftExpired()) {
@@ -51,11 +68,7 @@ export default function ChristmasGiftRibbon({ locale = "pl" }: { locale?: "pl" |
         }}
       >
         <span aria-hidden="true" className={styles.icon} />
-        {locale === "ru" ? (
-          <span className={styles.russianLabel}>Рождественский <br />подарок</span>
-        ) : (
-          <span>Świąteczny prezent</span>
-        )}
+        {label}
       </a>
     </div>
   );
