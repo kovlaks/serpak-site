@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { ReactNode } from "react";
 import { getOwnerDriveFolderUrl } from "../../../../lib/owner-access";
+import { getOwnerDocumentLinks, type OwnerDocumentLink } from "../../../../lib/owner-document-links";
 import { readRentalData, rentalToday, type RentalTenancy } from "../../../../lib/rental-data";
 import { formatRentalPrice, getRentalServices, type RentalRole, type RentalService } from "../../../../lib/rental-services";
 import PortalSection from "./PortalSection";
@@ -231,12 +232,26 @@ function RentalRepairs({ id, repairs, repairService, ...form }: ActionProps & {
   );
 }
 
-export function RentalDocuments({ id, folder, label = "Otwórz dokumenty" }: { id: string; folder?: string; label?: string }) {
+export function RentalDocuments({ id, folder, label = "Otwórz dokumenty", files = [] }: {
+  id: string;
+  folder?: string;
+  label?: string;
+  files?: readonly OwnerDocumentLink[];
+}) {
   return (
     <PortalSection id={id} title="Dokumenty" icon="documents">
       {folder ? (
         <>
-          <p className={styles.intro}>Google Drive osobno sprawdzi, czy adres e-mail Twojego konta Google ma dostęp do folderu.</p>
+          <p className={styles.intro}>Google Drive osobno sprawdzi, czy Twoje konto ma dostęp do tych dokumentów.</p>
+          {files.length > 0 && (
+            <ul className={styles.documentLinks}>
+              {files.map(({ href, label: fileLabel }) => (
+                <li key={href}>
+                  <a className={styles.actionButton} href={href} target="_blank" rel="noopener noreferrer">{fileLabel}</a>
+                </li>
+              ))}
+            </ul>
+          )}
           <a className={styles.actionButton} href={folder} target="_blank" rel="noopener noreferrer">{label}</a>
         </>
       ) : <p className={styles.muted}>Dokumenty nie zostały jeszcze udostępnione.</p>}
@@ -298,6 +313,7 @@ export default async function RentalPortal({ offerId, role, tenancy, agency, rep
   photos?: ReactNode;
 }) {
   const ownerFolder = getOwnerDriveFolderUrl(offerId);
+  const ownerFiles = role === "owner" ? getOwnerDocumentLinks(offerId, ownerFolder) : [];
   const ownerSections = role === "owner" ? { agency, report, photos } : undefined;
   const id = (section: string) => `${role}-rental-${section}`;
   let data: RentalData;
@@ -308,7 +324,7 @@ export default async function RentalPortal({ offerId, role, tenancy, agency, rep
       <div className={styles.portal}>
         <p role="alert" className={`${styles.card} ${formStyles.error}`}>Dane Strefy najmu są teraz niedostępne. Odśwież stronę, aby spróbować ponownie.</p>
         {ownerSections?.agency}
-        {ownerSections && <RentalDocuments id={id("documents")} folder={ownerFolder} />}
+        {ownerSections && <RentalDocuments id={id("documents")} folder={ownerFolder} files={ownerFiles} />}
         {ownerSections?.report}
         {ownerSections?.photos}
       </div>
@@ -325,7 +341,7 @@ export default async function RentalPortal({ offerId, role, tenancy, agency, rep
       <div className={styles.portal}>
         {ownerSections?.agency}
         <RentalPayments {...form} id={id("payments")} role={role} payments={data.payments} today={today} />
-        <RentalDocuments id={id("documents")} folder={folder} />
+        <RentalDocuments id={id("documents")} folder={folder} files={ownerFiles} />
         <RentalDetails id={id("details")} tenancy={tenancy} />
         <RentalContacts id={id("contacts")} role={role} contacts={data.contacts} />
         <RentalRepairs {...form} id={id("repairs")} repairs={data.repairs} repairService={services.find(({ id: serviceId }) => serviceId === "repairs")} />
