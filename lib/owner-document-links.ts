@@ -1,0 +1,29 @@
+import "server-only";
+
+// These links are rendered only inside the authenticated owner area.
+// Google Drive must independently restrict each file to the intended owner.
+export type OwnerDocumentLink = {
+  label: string;
+  href: string;
+};
+
+const pilotOwnerDocuments: readonly OwnerDocumentLink[] = [
+  {
+    label: "Dokumentacja fotograficzna (ZIP)",
+    href: "https://drive.google.com/file/d/1oeWrPAKlbnkjnSSOri9B3-N-u6rQHLhQ/view?usp=drivesdk",
+  },
+  {
+    label: "Harmonogram płatności (PDF)",
+    href: "https://drive.google.com/file/d/1g9FKD3HvjzvkB_uLALg-YIjQvNprzX_K/view?usp=drivesdk",
+  },
+  {
+    label: "Umowa pośrednictwa (PDF)",
+    href: "https://drive.google.com/file/d/1LTISy5wd5bKpbvgvhkpB9eYJ88WnYNHS/view?usp=drivesdk",
+  },
+];
+
+export function getOwnerDocumentLinks(offerId: string, ownerFolderUrl?: string): readonly OwnerDocumentLink[] {
+  // Removing the folder configuration must also remove document shortcuts from the dashboard.
+  if (!ownerFolderUrl) return [];
+  return offerId === "01U-1126" ? pilotOwnerDocuments : [];
+}
