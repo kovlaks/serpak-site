@@ -56,6 +56,10 @@
   background: rgb(228 199 141 / 9%);
 }
 
+.russianLabel {
+  font-size: 0.46875rem;
+}
+
 .ribbon .gift:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: -3px;
@@ -117,6 +121,10 @@
 
   .gift {
     font-size: 0.75rem;
+  }
+
+  .russianLabel {
+    font-size: 0.5625rem;
   }
 }
 
