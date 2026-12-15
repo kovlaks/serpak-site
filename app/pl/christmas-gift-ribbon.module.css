@@ -100,17 +100,23 @@
 
 @media (width < 640px) {
   /* Keep the scrolled header backdrop below the ribbon and the menu button above it. */
+  :global(#russian-home):has(> :global(#header) + .ribbon):has(:global(#homepage-mobile-menu[hidden]))::before,
+  :global(#english-home):has(> :global(#header) + .ribbon):has(:global(#homepage-mobile-menu[hidden]))::before,
   :global(#polish-home):has(> :global(#header) + .ribbon):has(:global(#homepage-mobile-menu[hidden]))::before {
     @apply pointer-events-none fixed inset-x-0 top-0 h-16 transition;
     z-index: 39;
     content: "";
   }
 
+  :global(#russian-home):has(> :global(#header.backdrop-blur) + .ribbon):has(:global(#homepage-mobile-menu[hidden]))::before,
+  :global(#english-home):has(> :global(#header.backdrop-blur) + .ribbon):has(:global(#homepage-mobile-menu[hidden]))::before,
   :global(#polish-home):has(> :global(#header.backdrop-blur) + .ribbon):has(:global(#homepage-mobile-menu[hidden]))::before {
     @apply bg-[#0C2D3A]/70 ring-1 ring-white/10;
     backdrop-filter: blur(8px);
   }
 
+  :global(#russian-home) > :global(#header):has(+ .ribbon):has(:global(#homepage-mobile-menu[hidden])),
+  :global(#english-home) > :global(#header):has(+ .ribbon):has(:global(#homepage-mobile-menu[hidden])),
   :global(#polish-home) > :global(#header):has(+ .ribbon):has(:global(#homepage-mobile-menu[hidden])) {
     background-color: transparent;
     backdrop-filter: none;
