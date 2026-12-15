@@ -1,4 +1,5 @@
 import { getOwnerDriveFolderUrl } from "../../../../lib/owner-access";
+import { getOwnerDocumentLinks } from "../../../../lib/owner-document-links";
 import type { OwnerReportResult } from "../../../../lib/owner-reports";
 import type { RentalAccess } from "../../../../lib/rental-access";
 import { getPropertyGallery, pilotGalleryProperty } from "../../../../lib/sanity-property-gallery";
@@ -18,6 +19,7 @@ export default async function OwnerArea({ offerId, report, rental }: {
   const isPilot = offerId === pilotGalleryProperty;
   const showPhotos = !isPilot || (rental.kind === "ready" && rental.tenancy.showOwnerPhotos === true);
   const ownerPhotos = showPhotos ? await getPropertyGallery(offerId, "ownerPhotos") : [];
+  const ownerFolder = getOwnerDriveFolderUrl(offerId);
   const agency = <AgencySettlements offerId={offerId} />;
   const ownerReport = <OwnerReport data={report.kind === "unavailable" ? null : report.data} isDemo={report.kind === "demo"} />;
   const photos = (isPilot || ownerPhotos.length > 0) && (
@@ -37,8 +39,8 @@ export default async function OwnerArea({ offerId, report, rental }: {
       ) : (
         <div className={portalStyles.portal}>
           {agency}
-          <RentalDocuments id="owner-rental-documents" folder={getOwnerDriveFolderUrl(offerId)}
-            label="Otwórz dokumenty w Google Drive" />
+          <RentalDocuments id="owner-rental-documents" folder={ownerFolder}
+            files={getOwnerDocumentLinks(offerId, ownerFolder)} label="Otwórz dokumenty w Google Drive" />
           {ownerReport}
           {photos}
         </div>
