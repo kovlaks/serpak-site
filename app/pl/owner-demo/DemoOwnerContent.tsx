@@ -198,7 +198,7 @@ function DemoDocuments({ documents, locale }: { documents: DemoData["documents"]
 }
 
 export function DemoReport({ data, id, headingLevel, locale }: {
-  data: DemoData & { statisticsSource?: string; statisticsSourceLabel?: string };
+  data: DemoData & { statisticsSource?: string; statisticsSourceLabel?: string; updatesTitle?: string };
   id: string;
   headingLevel: 3 | 5;
   locale: DemoLocale;
@@ -249,7 +249,7 @@ export function DemoReport({ data, id, headingLevel, locale }: {
           ))}
         </ul>
       </PortalSection>
-      <PortalSection id={`${id}-updates`} title={copy.updates} icon="updates" headingLevel={headingLevel}>
+      <PortalSection id={`${id}-updates`} title={data.updatesTitle ?? copy.updates} icon="updates" headingLevel={headingLevel}>
         <ul className={reportStyles.entries} role="list">
           {data.updates.map((update) => (
             <li key={"time" in update ? `${update.date}T${update.time}` : `${update.date}-${update.message}`}>
@@ -350,14 +350,18 @@ const photoCopy = {
   },
 };
 
-export function DemoPhotoCaptionCover({ url }: { url: string }) {
+export function DemoPhotoCaptionCover({ url, locale = "pl" }: { url: string; locale?: DemoLocale }) {
   const card = photoCards[url];
   if (!card) return null;
 
-  // Match the flat background behind the caption in the shared card artwork.
+  const title = locale === "pl" ? undefined : card[locale].title;
+  // Match the flat background behind the wording in the shared card artwork.
+  const inset = title ? (card.longTitle ? "40% 8% 30%" : "40% 15% 30%") : "57% 26% 30%";
   return (
     <span className={styles.photoOverlay} aria-hidden="true">
-      <span style={{ backgroundColor: card.color, inset: "57% 26% 30%" }} />
+      <span style={{ backgroundColor: card.color, inset }}>
+        {title && <span className={card.longTitle ? styles.longPhotoOverlayTitle : styles.photoOverlayTitle}>{title}</span>}
+      </span>
     </span>
   );
 }
@@ -377,10 +381,10 @@ export function DemoPhotoGallery({ photos, compact, locale, hideEmbeddedCaptions
   });
   const localizedPhotos = cards && copy ? photos.map((photo, index) => {
     const card = cards[index];
-    return card ? { ...photo, alt: `${card.title} · ${copy.caption}` } : photo;
+    return card ? { ...photo, alt: hideEmbeddedCaptions ? card.title : `${card.title} · ${copy.caption}` } : photo;
   }) : photos;
   const overlays = hideEmbeddedCaptions
-    ? photos.map(({ url }) => <DemoPhotoCaptionCover key={url} url={url} />)
+    ? photos.map(({ url }) => <DemoPhotoCaptionCover key={url} url={url} locale={locale} />)
     : copy && cards?.map((card) => card && (
       <span className={compact ? styles.photoOverlay : `${styles.photoOverlay} ${styles.fullPhotoOverlay}`} aria-hidden="true">
         <span style={{ backgroundColor: card.color }}>
