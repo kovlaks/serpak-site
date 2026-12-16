@@ -24,21 +24,32 @@ W nowych wierszach stosuj numer oferty w formacie `01U-1126`. Obsługiwany jest 
 ### Tenancies
 
 ```tsv
-propertyId	tenancyId	status	portalEnabled	startsOn	endsOn	rentPln	adminFeePln	depositPln	paymentDeadline	paymentInstructions	tenantDriveFolderUrl	tenantPinHash	showOwnerPhotos
+propertyId	tenancyId	status	portalEnabled	startsOn	endsOn	rentPln	adminFeePln	depositPln	paymentDeadline	paymentInstructions	tenantDriveFolderUrl	tenantPinHash	showOwnerPhotos	tenantPhotoArchiveUrl	tenantRentalAgreementUrl
 99Z-0000	przyklad-2027	draft	FALSE	2027-01-01	2027-12-31	2500	400	2500	Do 10. dnia miesiąca				FALSE
 ```
 
-Wiersz określa okres najmu. `status` przyjmuje `draft`, `active` lub `ended`. Agencja uzupełnia znane kwoty, daty i termin wynikające z uzgodnień. Pole instrukcji płatności jest opcjonalne. Wpisuj do niego rachunek lub tytuł przelewu wyłącznie wtedy, gdy agencja zatwierdziła ich udostępnienie obu stronom. `tenantDriveFolderUrl` ustaw zgodnie z instrukcją dokumentów. `tenantPinHash` zawiera skrót z narzędzia opisanego poniżej. `showOwnerPhotos` pozwala sterować wyświetlaniem istniejących zdjęć właściciela. W pilocie ustaw `FALSE`, aby pozostawić pustą sekcję. Opublikowane zdjęcia na publicznej stronie są zarządzane osobno.
+Wiersz określa okres najmu. `status` przyjmuje `draft`, `active` lub `ended`. Agencja uzupełnia znane kwoty, daty i termin wynikające z uzgodnień. Pole instrukcji płatności jest opcjonalne. Wpisuj do niego rachunek lub tytuł przelewu wyłącznie wtedy, gdy agencja zatwierdziła ich udostępnienie obu stronom. Zachowaj kolumnę `tenantDriveFolderUrl` i jej dotychczasowe wartości. Portal nie wyświetla już przycisku folderu najemcy. `tenantPinHash` zawiera skrót z narzędzia opisanego poniżej. `showOwnerPhotos` pozwala sterować wyświetlaniem istniejących zdjęć właściciela. W pilocie ustaw `FALSE`, aby pozostawić pustą sekcję. Opublikowane zdjęcia na publicznej stronie są zarządzane osobno.
 
 ### TenancyContacts
 
 ```tsv
-propertyId	tenancyId	role	name	phone	shared
+propertyId	tenancyId	role	name	phone	shared	email
 99Z-0000	przyklad-2027	owner	Przykładowy Właściciel	+48000000000	TRUE
 99Z-0000	przyklad-2027	tenant	Przykładowy Najemca	+48000000001	TRUE
 ```
 
-Dodaj osobny wiersz dla każdej osoby. `shared=TRUE` oznacza zgodę na pokazanie drugiej stronie nazwiska i telefonu. Używaj formatu telefonu z prefiksem kraju i ustaw kolumnę jako zwykły tekst. Aby cofnąć udostępnienie, wpisz `FALSE`. Arkusz obejmuje jedynie imiona i nazwiska oraz numery telefonów dopuszczone przez agencję do obsługi portalu.
+Dodaj osobny wiersz dla każdej osoby. Przy `shared=TRUE` właściciel widzi dane wszystkich udostępnionych najemców (`tenant`), a najemca dane właściciela (`owner`) dla tej samej nieruchomości i tego samego najmu. Imię i nazwisko oraz numer telefonu są wymagane. Zapisz telefon z prefiksem kraju jako zwykły tekst. W polu `email` podaj jeden adres dopuszczony do udostępnienia drugiej stronie. Puste lub błędne pole ukrywa tylko adres e-mail. Wartość `shared=FALSE` ukrywa cały kontakt.
+
+### Dodanie dokumentów i adresów e-mail do istniejącego arkusza
+
+**Poczekaj, aż wersja obsługująca nowe kolumny będzie działać na produkcji.** Dotychczasowe nagłówki `Tenancies` (A–N) i `TenancyContacts` (A–F) nadal działają. Zakładki możesz rozszerzyć niezależnie. Aplikacja sprawdza dokładne nazwy, liczbę i kolejność nagłówków.
+
+1. W `Tenancies` wklej jednocześnie oba nagłówki po `showOwnerPhotos` zgodnie z przykładem powyżej. W O1 wpisz `tenantPhotoArchiveUrl`, a w P1 `tenantRentalAgreementUrl`. Pozostaw kolumny A–N bez zmian.
+2. Sprawdź `propertyId` i `tenancyId` w aktywnym wierszu. Dla pilota są to `01U-1126` i `01U-1126-2026-12`. W tym wierszu wklej do kolumny O link do prywatnego pliku z dokumentacją fotograficzną. Komórkę w kolumnie P pozostaw pustą do czasu udostępnienia pliku z umową najmu.
+3. Używaj linków w formacie `https://drive.google.com/file/d/IDENTYFIKATOR/view`. Dopuszczalne końcówki to `?usp=sharing`, `?usp=drive_link` i `?usp=drivesdk`. Każdy plik przypisz tylko do jednego najmu. Portal blokuje linki do folderów, skrótów właściciela i plików przypisanych do innych najmów, także zakończonych. Brak lub odrzucenie linku wyłącza odpowiedni przycisk i wyświetla „Dokument w przygotowaniu”.
+4. W `TenancyContacts` dodaj w G1 nagłówek `email` po `shared`. Uzupełnij kolumnę G w odpowiednich wierszach właściciela i najemców, zachowując istniejące flagi udostępniania. Zapisuj linki i adresy jako zwykły tekst. Zmiany będą widoczne po odświeżeniu strony bez kolejnego wdrożenia.
+
+**Powrót do starszej wersji.** Starszy parser odrzuca rozszerzone nagłówki nawet przy pustych wartościach. Przed powrotem zachowaj kopię nowych pól w prywatnym miejscu i przywróć poprzedni układ, usuwając wyłącznie dodane kolumny O–P i G wraz z nagłówkami. Starsza wersja może ponownie pokazać folder z `tenantDriveFolderUrl`.
 
 ### Payments
 
@@ -126,7 +137,7 @@ Nagłówki bez wierszy rozliczeń dają komunikat „Brak rozliczeń do wyświet
 
 1. Przygotuj wiersz `Tenancies` w statusie `draft` z `portalEnabled=FALSE`. Nadaj nowy niepowtarzalny `tenancyId` dla tego okresu. Skonfiguruj warunki, udostępniane kontakty, harmonogram i indywidualne usługi, używając rzeczywistych uzgodnień.
 2. Na zaufanym komputerze w katalogu repozytorium uruchom `node scripts/rental-pin.cjs 01U-1126 TENANCY_ID`, podstawiając właściwy identyfikator najmu. Wprowadź na monitach obecny PIN właściciela, losowo wybrany nowy sześciocyfrowy PIN najemcy i bieżący `OWNER_SESSION_SECRET` dla Production. Wprowadzone cyfry i sekret nie powinny pojawić się na ekranie. Do komórki `tenantPinHash` skopiuj tylko wypisany skrót. PIN najemcy przekaż wyłącznie uprawnionym osobom poprzez zatwierdzony kanał.
-3. W Google Drive udostępnij właścicielowi i najemcy oddzielne foldery. Ustaw `Dostęp ogólny → Ograniczony`, a indywidualne konta Google uprawnionych osób dodaj jako przeglądających. Zachowaj istniejący adres folderu właściciela z `OWNER_DRIVE_FOLDER_01U_1126`. Adres folderu najemcy w formacie `https://drive.google.com/drive/folders/IDENTYFIKATOR` wprowadź do `tenantDriveFolderUrl` właściwego najmu. Google Drive sam sprawdza uprawnienia do plików. [Udostępnianie plików w Google Drive](https://support.google.com/drive/answer/2494822)
+3. Sprawdź w Google Drive, czy pliki najemcy mają ustawienie `Dostęp ogólny → Ograniczony` i czy dostęp mają wyłącznie uprawnione konta. Zachowaj istniejące uprawnienia, dokumenty właściciela i adres folderu z `OWNER_DRIVE_FOLDER_01U_1126`. Google Drive niezależnie sprawdza uprawnienia do każdego pliku. [Udostępnianie plików w Google Drive](https://support.google.com/drive/answer/2494822)
 4. Po przypisaniu gotowego wdrożenia do domeny, sprawdzeniu uprawnień Drive i zatwierdzeniu danych ustaw `status=active` i `portalEnabled=TRUE`. Tylko jeden najem dla danej nieruchomości może być aktywny. Jeżeli skonfigurowano datę końca, dostęp kończy się po tej dacie według czasu warszawskiego. Bieżące ustawienia są odczytywane przy kolejnych żądaniach. Zmiany w arkuszu wchodzą w życie bez wdrożenia.
 
 ## Zakończenie lub zmiana najmu
@@ -140,5 +151,5 @@ Nagłówki bez wierszy rozliczeń dają komunikat „Brak rozliczeń do wyświet
 1. Otwórz polską kartę pilota w prywatnym oknie na telefonie i komputerze. Potwierdź dostęp do publicznego opisu, zdjęć, spaceru i formularza. Przed zalogowaniem sprawdź, czy widoczne są wyłącznie dane publiczne. Otwórz też inną ofertę i publiczne wersje EN oraz RU.
 2. Zaloguj się jako właściciel w jednym profilu przeglądarki, a jako najemca w drugim. Porównaj informację o najmie, kontakty do drugiej strony, harmonogram, stan przedłużenia i usterki z bieżącą konfiguracją. Potwierdź, że przyciski płatności odpowiadają rolom. Sprawdź katalog właściciela, katalog najemcy oraz otwieranie formularza z wybraną usługą bez wysyłania zgłoszenia. Na pilocie sprawdź pustą sekcję zdjęć właściciela, cenę 3D i indywidualną ofertę 2D.
 3. W sesji właściciela sprawdź **Rozliczenia z agencją**. Porównaj stan pusty albo rzeczywiste raty i pozycje jednorazowe z `AgencySettlements`. Sprawdź sumy wyłącznie dla tej zakładki, termin najbliższej płatności, historię wpływów i brak przycisków potwierdzania. W sesji najemcy i po wylogowaniu sekcja i jej dane mają być niedostępne.
-4. Otwórz odnośnik **Otwórz dokumenty** w każdej sesji, korzystając z odpowiedniego konta Google. Potwierdź, że każde konto ma dostęp tylko do swojego folderu. Wyloguj się i odśwież stronę. Sprawdź, czy prywatne informacje zostały ukryte.
+4. W sesji właściciela sprawdź dotychczasowe skróty i przycisk **Otwórz dokumenty**. W sesji najemcy sprawdź **Dokumentacja fotograficzna** i **Umowa najmu**. Każdy dostępny plik powinien otworzyć się w nowej karcie. Sprawdź też odnośniki do telefonu i adresu e-mail oraz podsumowanie wpłat potwierdzonych i najbliższy termin płatności. Wyloguj się i odśwież stronę. Sprawdź, czy prywatne informacje zostały ukryte.
 5. Pierwszą rzeczywistą deklarację płatności, usterkę, decyzję o przedłużeniu lub zapytanie o usługę potwierdź na podstawie właściwego wpisu w arkuszu. W przypadku rzeczywistego zgłoszenia dodatkowo zweryfikuj, że powiadomienie, o ile skonfigurowano Formspree, dotarło wyłącznie do agencji.

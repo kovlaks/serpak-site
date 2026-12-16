@@ -6,8 +6,13 @@ const sheetId = "fictional-rental-operations-sheet";
 const formId = "xwvyennd";
 const tenantPin = "240716";
 const nextTenantPin = "513890";
-const tenantDrive = "https://drive.google.com/drive/folders/fictional-tenant-documents";
-const nextTenantDrive = "https://drive.google.com/drive/folders/fictional-next-tenant-documents";
+const tenantFolder = "https://drive.google.com/drive/folders/fictional-tenant-documents";
+const tenantDrive = "https://drive.google.com/file/d/fictional-tenant-photos/view?usp=drive_link";
+const tenantAgreement = "https://drive.google.com/file/d/fictional-tenant-agreement/view?usp=sharing";
+const nextTenantDrive = "https://drive.google.com/file/d/fictional-next-tenant-photos/view";
+const ownerEmail = "owner+test@example.org";
+const tenantEmail = "tenant@example.org";
+const secondTenantEmail = "second.tenant@example.org";
 const tenancyId = "test-tenancy-current";
 const nextTenancyId = "test-tenancy-next";
 const oldTenancyId = "test-tenancy-old";
@@ -20,8 +25,8 @@ const principle = Buffer.from("ab".repeat(32), "hex");
 const headers = {
   Tenancies: ["propertyId", "tenancyId", "status", "portalEnabled", "startsOn", "endsOn", "rentPln",
     "adminFeePln", "depositPln", "paymentDeadline", "paymentInstructions", "tenantDriveFolderUrl",
-    "tenantPinHash", "showOwnerPhotos"],
-  TenancyContacts: ["propertyId", "tenancyId", "role", "name", "phone", "shared"],
+    "tenantPinHash", "showOwnerPhotos", "tenantPhotoArchiveUrl", "tenantRentalAgreementUrl"],
+  TenancyContacts: ["propertyId", "tenancyId", "role", "name", "phone", "shared", "email"],
   Payments: ["propertyId", "tenancyId", "paymentId", "description", "category", "dueOn", "amountPln"],
   PaymentEvents: ["eventId", "propertyId", "tenancyId", "paymentId", "role", "action", "at", "reason"],
   Renewals: ["eventId", "propertyId", "tenancyId", "role", "action", "at"],
@@ -80,19 +85,21 @@ function rentalWorkbook({ offerId, otherOffer, nextTenancy = false, ownerPhotos 
     Tenancies: [headers.Tenancies,
       [offerId, oldTenancyId, "ended", false, relativeDate(-365), relativeDate(-69), 1700],
       [offerId, tenancyId, nextTenancy ? "ended" : "active", !nextTenancy, relativeDate(-60), relativeDate(60),
-        2800, 740, 3500, "Do 10. dnia miesiąca", "Fikcyjna instrukcja płatności", tenantDrive,
-        tenantPinHash(offerId, tenancyId, tenantPin), ownerPhotos],
+        2800, 740, 3500, "Do 10. dnia miesiąca", "Fikcyjna instrukcja płatności", tenantFolder,
+        tenantPinHash(offerId, tenancyId, tenantPin), ownerPhotos, tenantDrive, tenantAgreement],
       ...(nextTenancy ? [[offerId, activeTenancy, "active", true, relativeDate(-5), relativeDate(90),
-        3100, 700, 3300, "Do 12. dnia miesiąca", "", nextTenantDrive,
-        tenantPinHash(offerId, activeTenancy, activePin), false]] : []),
+        3100, 700, 3300, "Do 12. dnia miesiąca", "", "",
+        tenantPinHash(offerId, activeTenancy, activePin), false, nextTenantDrive]] : []),
       [otherOffer, "test-other-tenancy", "active", true, relativeDate(-60), relativeDate(120),
         2450, "", "", "", "", "", tenantPinHash(otherOffer, "test-other-tenancy", tenantPin), false],
     ],
     TenancyContacts: [headers.TenancyContacts,
-      [offerId, tenancyId, "owner", ownerName, "+48000100001", true],
-      [offerId, tenancyId, "tenant", tenantName, "+48000100002", true],
-      [offerId, tenancyId, "tenant", nonSharedName, "+48000100003", false],
-      [offerId, oldTenancyId, "tenant", oldTenantName, "+48000100004", true],
+      [offerId, tenancyId, "owner", ownerName, "+48000100001", true, ownerEmail],
+      [offerId, tenancyId, "tenant", tenantName, "+48000100002", true, tenantEmail],
+      [offerId, tenancyId, "tenant", nonSharedName, "+48000100003", false, "hidden@example.org"],
+      [offerId, oldTenancyId, "tenant", oldTenantName, "+48000100004", true, "former@example.org"],
+      [offerId, tenancyId, "tenant", "Fikcyjny Najemca", "+48000100005", true, secondTenantEmail],
+      [otherOffer, tenancyId, "tenant", "Inny Najemca", "+48000100006", true, "other@example.org"],
     ],
     Payments: [headers.Payments,
       [offerId, tenancyId, "payment-1", "Przykładowy czynsz", "rent", relativeDate(-3), 2800],
@@ -206,7 +213,12 @@ function rentalFetch(url, options) {
         valueRanges: ranges.map((range) => {
           const tab = range.split("!")[0].replaceAll("'", "");
           assert.ok(workbook[tab], tab);
-          return { range, majorDimension: "ROWS", values: workbook[tab] };
+          if (tab === "Tenancies") assert.equal(range, "Tenancies!A1:Q");
+          if (tab === "TenancyContacts") assert.equal(range, "TenancyContacts!A1:H");
+          // Simulate older tabs whose Sheets grid ends at the last legacy column.
+          const clipped = tab === "Tenancies" && workbook[tab][0].length === 14 ? "Tenancies!A1:N"
+            : tab === "TenancyContacts" && workbook[tab][0].length === 6 ? "TenancyContacts!A1:F" : range;
+          return { range: clipped, majorDimension: "ROWS", values: workbook[tab] };
         }),
       });
     }
@@ -247,5 +259,6 @@ function rentalFetch(url, options) {
 
 module.exports = {
   agencyInstallments, agencyRecords, expiredTenantCookie, headers, nextTenantDrive, nextTenantPin, nextTenancyId, nonSharedName, oldTenantName, ownerName, rentalEnvironment,
-  rentalFetch, rentalRedis, rentalWorkbook, tenantDrive, tenantName, tenantPin, tenancyId,
+  ownerEmail, rentalFetch, rentalRedis, rentalWorkbook, secondTenantEmail, tenantAgreement, tenantDrive, tenantEmail, tenantFolder,
+  tenantName, tenantPin, tenancyId,
 };
