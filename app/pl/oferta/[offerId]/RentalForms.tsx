@@ -9,7 +9,7 @@ import styles from "./rental-portal.module.css";
 type ActionState = { error?: string; ok?: boolean; notice?: string };
 type Action = (previous: ActionState, fields: FormData) => Promise<ActionState>;
 
-type FormIdentity = { action: Action; tenancyId: string; initialSubmissionId: string };
+export type FormIdentity = { action: Action; tenancyId: string; initialSubmissionId: string };
 
 function revealPortalSection(element: HTMLElement | null) {
   const selector = "details[data-portal-section]";
@@ -20,7 +20,7 @@ function revealPortalSection(element: HTMLElement | null) {
   }
 }
 
-function useRentalForm(action: Action, initialSubmissionId: string, clear?: () => void) {
+export function useRentalForm(action: Action, initialSubmissionId: string, clear?: () => void) {
   const [state, dispatch, pending] = useActionState(action, {});
   const formRef = useRef<HTMLFormElement>(null);
   const [submissionId, setSubmissionId] = useState(initialSubmissionId);
@@ -37,10 +37,10 @@ function useRentalForm(action: Action, initialSubmissionId: string, clear?: () =
     setSubmissionId(globalThis.crypto.randomUUID());
   }, [state, clear]);
 
-  return { state, dispatch, submissionId, formRef };
+  return { state, dispatch, submissionId, formRef, pending };
 }
 
-function FormFields({ intent, tenancyId, submissionId }: { intent: string; tenancyId: string; submissionId: string }) {
+export function FormFields({ intent, tenancyId, submissionId }: { intent: string; tenancyId: string; submissionId: string }) {
   return (
     <>
       <input type="hidden" name="intent" value={intent} />
@@ -50,7 +50,7 @@ function FormFields({ intent, tenancyId, submissionId }: { intent: string; tenan
   );
 }
 
-function SubmitButton({ children, primary = false }: { children: ReactNode; primary?: boolean }) {
+export function SubmitButton({ children, primary = false }: { children: ReactNode; primary?: boolean }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className={primary ? formStyles.submit : styles.actionButton}>
@@ -59,7 +59,7 @@ function SubmitButton({ children, primary = false }: { children: ReactNode; prim
   );
 }
 
-function Feedback({ state, success }: { state: ActionState; success?: string }) {
+export function Feedback({ state, success }: { state: ActionState; success?: string }) {
   if (state.error) return <p role="alert" className={formStyles.error}>{state.error}</p>;
   const message = state.notice ?? (state.ok ? success : undefined);
   return message ? <p role="status" className={formStyles.success}>{message}</p> : null;
@@ -120,13 +120,20 @@ type InquiryPicker = {
 
 const InquiryContext = createContext<InquiryPicker | null>(null);
 
-export function ServiceInquiryProvider({ formId, children }: { formId: string; children: ReactNode }) {
+export function ServiceInquiryProvider({ formId, showInquiry, children }: {
+  formId: string;
+  showInquiry?: () => void;
+  children: ReactNode;
+}) {
   const [selection, setSelection] = useState({ serviceId: "", open: false, focusVersion: 0 });
   return (
     <InquiryContext.Provider value={{
       formId,
       ...selection,
-      choose: (serviceId) => setSelection(({ focusVersion }) => ({ serviceId, open: true, focusVersion: focusVersion + 1 })),
+      choose: (serviceId) => {
+        showInquiry?.();
+        setSelection(({ focusVersion }) => ({ serviceId, open: true, focusVersion: focusVersion + 1 }));
+      },
     }}>
       {children}
     </InquiryContext.Provider>

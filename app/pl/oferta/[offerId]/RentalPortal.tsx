@@ -1,9 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { ReactNode } from "react";
-import { getOwnerDriveFolderUrl } from "../../../../lib/owner-access";
-import { getOwnerDocumentLinks, type OwnerDocumentLink } from "../../../../lib/owner-document-links";
+import type { OwnerDocumentLink } from "../../../../lib/owner-document-links";
 import { readRentalData, rentalToday, type RentalTenancy } from "../../../../lib/rental-data";
 import { formatRentalPrice, getRentalServices, type RentalRole, type RentalService } from "../../../../lib/rental-services";
+import { availableAmount, missingStatement } from "../../../../lib/rental-ledger";
+import { billingPeriod, isVariableCategory, transferTitle, variableCategories } from "../../../../lib/rental-payments";
+import OwnerPortalTabs from "./OwnerPortalTabs";
+import { PaymentAmountForm, PaymentEditor } from "./PaymentForms";
 import PortalSection from "./PortalSection";
 import { RentalMutation, RepairForm, ServiceInquiryForm, ServiceInquiryProvider, ServiceShortcut } from "./RentalForms";
 import { updateRental, type RentalActionState } from "./rental-actions";
@@ -75,59 +78,103 @@ function RentalContacts({ id, role, contacts }: { id: string; role: RentalRole; 
   );
 }
 
-const paymentCategories = { rent: "Czynsz najmu", administrative: "Opłaty administracyjne", deposit: "Kaucja", other: "Inna opłata" } as const;
+const paymentCategories = { ...variableCategories, rent: "Czynsz najmu", deposit: "Kaucja" };
 
-function RentalPayments({ id, role, payments, today, ...form }: ActionProps & {
+function RentalPayments({ id, role, payments, today, totalConfirmedGrosz, enabled, paymentDay, startsOn, endsOn, utilitiesFrom, ...form }: ActionProps & {
   id: string;
   role: RentalRole;
   payments: RentalData["payments"];
   today: string;
-}) {
-  const byDueDate = payments.slice().sort((first, second) => first.dueOn.localeCompare(second.dueOn));
-  const confirmed = payments.filter(({ ownerConfirmedAt }) => ownerConfirmedAt);
-  const upcoming = byDueDate.find(({ dueOn, ownerConfirmedAt }) => dueOn >= today && !ownerConfirmedAt);
+  totalConfirmedGrosz: number;
+  enabled: boolean;
+} & Pick<RentalTenancy, "paymentDay" | "startsOn" | "endsOn" | "utilitiesFrom">) {
+  const owner = role === "owner";
+  const editor = { ...form, paymentDay, today, startsOn, endsOn, utilitiesFrom };
+  const charges = payments.filter(({ cancelled, variable }) => !cancelled && variable?.kind !== "credit");
+  const receiptCount = charges.reduce((count, { transactions }) =>
+    count + transactions.filter((entry) => entry.action === "confirm").length, 0);
+  const upcoming = charges.find(({ dueOn, amountGrosz, confirmedGrosz }) => dueOn >= today && confirmedGrosz < amountGrosz);
+  const nextAmount = upcoming && formatRentalPrice(upcoming.amountGrosz - upcoming.confirmedGrosz);
+  const intent = owner ? "confirm-payment" : "declare-payment";
   return (
     <PortalSection id={id} title="Harmonogram płatności" icon="payments"
-      summary={upcoming && <>Następna płatność: <RentalDate value={upcoming.dueOn} compact /> · {formatRentalPrice(upcoming.amountGrosz)}</>}>
+      summary={upcoming && <>Następna płatność: <RentalDate value={upcoming.dueOn} compact /> · {nextAmount}</>}>
+      {owner && enabled && <PaymentEditor {...editor} initialSubmissionId={randomUUID()} />}
       {payments.length ? (
         <>
-          <p className={styles.intro}>Harmonogram pokazuje deklaracje najemcy i potwierdzenia właściciela. Przelewy odbywają się poza Strefą najmu.</p>
+          <p className={styles.intro}>Przelewy odbywają się poza Strefą najmu. Saldo zmienia się po potwierdzeniu wpływu przez właściciela.
+            {enabled && " Każdy przelew wymaga osobnego zgłoszenia. Wspólny dostęp najemców nie pozwala ustalić, kto wysłał zgłoszenie."}</p>
           <dl className={styles.summary}>
             <div>
               <dt>Wpłaty potwierdzone</dt>
-              <dd>{confirmed.length} · {formatRentalPrice(confirmed.reduce((total, { amountGrosz }) => total + amountGrosz, 0))}</dd>
+              <dd>{receiptCount} · {formatRentalPrice(totalConfirmedGrosz)}</dd>
             </div>
             <div>
               <dt>Najbliższy termin płatności</dt>
-              <dd>{upcoming ? <><RentalDate value={upcoming.dueOn} /> · {formatRentalPrice(upcoming.amountGrosz)}</> : "Brak"}</dd>
+              <dd>{upcoming ? <><RentalDate value={upcoming.dueOn} /> · {nextAmount}</> : "Brak"}</dd>
             </div>
           </dl>
           <ul className={styles.list}>
-            {byDueDate.map((payment) => {
-              const { id: recordId, description, category, dueOn, amountGrosz, tenantDeclaredAt, ownerConfirmedAt } = payment;
-              const overdue = dueOn < today && !ownerConfirmedAt;
-              const hasAction = role === "owner" ? !ownerConfirmedAt : !tenantDeclaredAt;
+            {payments.map((payment) => {
+              const { id: recordId, description, category, dueOn, amountGrosz, declaredGrosz, confirmedGrosz,
+                variable, cancelled, version, transactions } = payment;
+              const credit = variable?.kind === "credit";
+              const remaining = amountGrosz - confirmedGrosz;
+              const paid = remaining === 0;
+              const maxGrosz = availableAmount(payment, !owner);
+              const title = variable && isVariableCategory(category)
+                ? transferTitle(category, variable.periodFrom, variable.periodTo, variable.kind)
+                : category === "rent" ? `CZYNSZ NAJMU ZA ${billingPeriod(dueOn.slice(0, 7), "")}` : "";
               return (
                 <li key={recordId} className={styles.entry}>
                   <div className={styles.entryHeader}>
-                    <h4>{description}</h4>
+                    <h4>{cancelled ? "Anulowano · " : credit ? "Nadpłata · " : variable?.kind === "supplement" ? "Dopłata · " : ""}{description}</h4>
                     <span className={styles.amount}>{formatRentalPrice(amountGrosz)}</span>
                   </div>
-                  <p className={styles.muted}>{paymentCategories[category]} · Termin płatności <RentalDate value={dueOn} /></p>
-                  <div className={styles.badges}>
-                    {ownerConfirmedAt ? <span className={styles.badge} data-tone="positive">Wpłata potwierdzona</span>
-                      : tenantDeclaredAt ? <span className={styles.badge}>Płatność wysłana</span>
-                      : !overdue && <span className={styles.badge}>Oczekuje na płatność</span>}
-                    {overdue && <span className={styles.badge} data-tone="due">Termin płatności minął</span>}
-                  </div>
-                  {overdue && !tenantDeclaredAt && <p className={styles.muted}>Brak deklaracji najemcy i potwierdzenia właściciela.</p>}
-                  {tenantDeclaredAt && <p className={styles.muted}>Deklaracja najemcy <RentalDate value={tenantDeclaredAt} /></p>}
-                  {ownerConfirmedAt && <p className={styles.muted}>Potwierdzenie właściciela <RentalDate value={ownerConfirmedAt} /></p>}
-                  {hasAction && (
-                    <RentalMutation {...form} recordId={recordId} initialSubmissionId={randomUUID()}
-                      intent={role === "owner" ? "confirm-payment" : "declare-payment"}>
-                      {role === "owner" ? "Potwierdź otrzymanie wpłaty" : "Oznacz płatność jako wysłaną"}
-                    </RentalMutation>
+                  <p className={styles.muted}>
+                    {variable ? <>Okres rozliczeniowy {billingPeriod(variable.periodFrom, variable.periodTo)}</> : paymentCategories[category]}
+                    {" · "}{credit ? "Data rozliczenia" : "Termin płatności"} <RentalDate value={dueOn} />
+                  </p>
+                  {variable?.reference && <p>Numer rozliczenia: {variable.reference}</p>}
+                  {!cancelled && variable?.documentUrl && (
+                    <a className={styles.referenceLink} href={variable.documentUrl} target="_blank" rel="noopener noreferrer">Dokument rozliczeniowy</a>
+                  )}
+                  {!cancelled && missingStatement(payment) && (
+                    <p className={styles.muted}>Dokument rozliczeniowy jest niedostępny. Skontaktuj się z agencją.</p>
+                  )}
+                  {!cancelled && credit && <p className={styles.muted}>Nadpłata do rozliczenia. Wpis nie oznacza zwrotu pieniędzy ani potrącenia z innych należności.</p>}
+                  {!cancelled && !credit && (
+                    <>
+                      {title && <p>Tytuł przelewu: <strong>{title}</strong></p>}
+                      <div className={styles.badges}>
+                        <span className={styles.badge} data-tone={paid ? "positive" : undefined}>
+                          {paid ? "Opłacono" : payment.pendingGrosz > 0 ? "Oczekuje na potwierdzenie" : "Oczekuje na płatność"}
+                        </span>
+                        {!paid && dueOn < today && <span className={styles.badge} data-tone="due">Termin płatności minął</span>}
+                      </div>
+                      <dl className={styles.facts}>
+                        <div><dt>Należność</dt><dd>{formatRentalPrice(amountGrosz)}</dd></div>
+                        <div><dt>Zadeklarowano</dt><dd>{formatRentalPrice(declaredGrosz)}</dd></div>
+                        <div><dt>Potwierdzono</dt><dd>{formatRentalPrice(confirmedGrosz)}</dd></div>
+                        <div><dt>Pozostało do zapłaty</dt><dd>{formatRentalPrice(remaining)}</dd></div>
+                      </dl>
+                      {transactions.map((entry, index) => (
+                        <p className={styles.muted} key={index}>
+                          {entry.action === "declare" ? "Deklaracja najemcy" : "Potwierdzenie właściciela"} · {formatRentalPrice(entry.amountGrosz)} · <RentalDate value={entry.at} />
+                        </p>
+                      ))}
+                      {enabled ? maxGrosz > 0 && (owner || !missingStatement(payment)) && (
+                        <PaymentAmountForm key={version} {...form} initialSubmissionId={randomUUID()} intent={intent}
+                          recordId={recordId} version={version} maxGrosz={maxGrosz} />
+                      ) : !(owner ? confirmedGrosz : declaredGrosz) && (
+                        <RentalMutation {...form} recordId={recordId} initialSubmissionId={randomUUID()} intent={intent}>
+                          {owner ? "Potwierdź otrzymanie wpłaty" : "Oznacz płatność jako wysłaną"}
+                        </RentalMutation>
+                      )}
+                    </>
+                  )}
+                  {owner && enabled && variable && !payment.hasTransactions && !cancelled && (
+                    <PaymentEditor key={version} {...editor} initialSubmissionId={randomUUID()} payment={payment} />
                   )}
                 </li>
               );
@@ -189,14 +236,16 @@ function RentalRenewal({ id, role, renewal, endsOn, today, renewalService, ...fo
   );
 }
 
-function RentalRepairs({ id, repairs, repairService, ...form }: ActionProps & {
+function RentalRepairs({ id, repairs, repairService, role, ...form }: ActionProps & {
   id: string;
+  role: RentalRole;
   repairs: RentalData["repairs"];
   repairService?: RentalService;
 }) {
   const openCount = repairs.filter(({ status }) => status === "open").length;
   return (
     <PortalSection id={id} title="Usterki i naprawy" icon="repairs" summary={`Otwarte zgłoszenia: ${openCount}`}>
+      {role === "owner" && <p className={styles.intro}>Zgłoszenia dotyczą bieżącego najmu.</p>}
       {repairs.length ? (
         <ul className={styles.list}>
           {repairs.slice().sort((first, second) => second.createdAt.localeCompare(first.createdAt)).map((repair) => {
@@ -233,14 +282,12 @@ function RentalRepairs({ id, repairs, repairService, ...form }: ActionProps & {
   );
 }
 
-export function RentalDocuments({ id, folder, label = "Otwórz dokumenty", files = [] }: {
-  id: string;
+export function AgencyDocuments({ folder, files }: {
   folder?: string;
-  label?: string;
-  files?: readonly OwnerDocumentLink[];
+  files: readonly OwnerDocumentLink[];
 }) {
   return (
-    <PortalSection id={id} title="Dokumenty" icon="documents">
+    <PortalSection id="owner-agency-documents" title="Dokumenty współpracy" icon="documents">
       {folder ? (
         <>
           <p className={styles.intro}>Google Drive osobno sprawdzi, czy Twoje konto ma dostęp do tych dokumentów.</p>
@@ -253,24 +300,34 @@ export function RentalDocuments({ id, folder, label = "Otwórz dokumenty", files
               ))}
             </ul>
           )}
-          <a className={styles.actionButton} href={folder} target="_blank" rel="noopener noreferrer">{label}</a>
+          <a className={styles.actionButton} href={folder} target="_blank" rel="noopener noreferrer">Otwórz dokumenty w Google Drive</a>
         </>
       ) : <p className={styles.muted}>Dokumenty nie zostały jeszcze udostępnione.</p>}
     </PortalSection>
   );
 }
 
-function TenantDocuments({ id, documents }: { id: string; documents: RentalData["tenantDocuments"] }) {
-  const files = [
-    { label: "Dokumentacja fotograficzna", href: documents?.photoArchiveUrl },
-    { label: "Umowa najmu", href: documents?.rentalAgreementUrl },
-  ];
+function RentalDocuments({ id, role, documents }: { id: string } & (
+  | { role: "owner"; documents: RentalData["ownerDocuments"] }
+  | { role: "tenant"; documents: RentalData["tenantDocuments"] }
+)) {
+  const files = role === "owner"
+    ? [
+      { label: "Umowa najmu", href: documents?.rentalAgreementUrl },
+      { label: "Protokół zdawczo-odbiorczy", href: documents?.handoverProtocolUrl },
+      { label: "Dokumentacja fotograficzna", href: documents?.handoverPhotosUrl },
+    ]
+    : [
+      { label: "Dokumentacja fotograficzna", href: documents?.photoArchiveUrl },
+      { label: "Umowa najmu", href: documents?.rentalAgreementUrl },
+    ];
   return (
-    <PortalSection id={id} title="Dokumenty" icon="documents">
+    <PortalSection id={id} title={role === "owner" ? "Dokumenty najmu" : "Dokumenty"} icon="documents">
+      {role === "owner" && <p className={styles.intro}>Dokumentacja fotograficzna dotyczy przekazania nieruchomości najemcom.</p>}
       <p className={styles.intro}>Google Drive osobno sprawdzi, czy Twoje konto ma dostęp do tych dokumentów.</p>
       <ul className={styles.documentLinks}>
         {files.map(({ label, href }, index) => (
-          <li key={label} className={styles.tenantDocument}>
+          <li key={label} className={styles.rentalDocument}>
             {href ? (
               <a className={styles.actionButton} href={href} target="_blank" rel="noopener noreferrer">{label}</a>
             ) : (
@@ -282,6 +339,17 @@ function TenantDocuments({ id, documents }: { id: string; documents: RentalData[
           </li>
         ))}
       </ul>
+    </PortalSection>
+  );
+}
+
+function AgencyContact() {
+  return (
+    <PortalSection id="owner-agency-contact" title="Kontakt z agencją" icon="contacts">
+      <dl className={styles.facts}>
+        <div><dt>Numer telefonu</dt><dd><a className={styles.phone} href="tel:+48453053969">+48 453 053 969</a></dd></div>
+        <div><dt>E-mail agencji</dt><dd><a className={styles.referenceLink} href="mailto:kontakt@serpakowski.pl">kontakt@serpakowski.pl</a></dd></div>
+      </dl>
     </PortalSection>
   );
 }
@@ -329,50 +397,64 @@ function RentalServiceCatalogue({ id, role, services, ...form }: ActionProps & {
 
 export default async function RentalPortal({ offerId, role, tenancy, agency, report, photos }: {
   offerId: string;
-  role: RentalRole;
-  tenancy: RentalTenancy;
   agency?: ReactNode;
   report?: ReactNode;
   photos?: ReactNode;
-}) {
-  const ownerFolder = role === "owner" ? getOwnerDriveFolderUrl(offerId) : undefined;
-  const ownerFiles = role === "owner" ? getOwnerDocumentLinks(offerId, ownerFolder) : [];
-  const ownerSections = role === "owner" ? { agency, report, photos } : undefined;
+} & ({ role: "owner"; tenancy?: RentalTenancy } | { role: "tenant"; tenancy: RentalTenancy })) {
   const id = (section: string) => `${role}-rental-${section}`;
+
+  function ownerTabs(rental: ReactNode, catalogue?: ReactNode, repairs?: ReactNode) {
+    return (
+      <OwnerPortalTabs key={tenancy?.id} formId={id("inquiry")} rental={rental}
+        agency={<>{agency}{report}{catalogue}<AgencyContact /></>}
+        property={<>{repairs}{photos}</>} />
+    );
+  }
+
+  if (!tenancy) return role === "owner" ? ownerTabs(<p className={styles.card}>Dane najmu nie są obecnie dostępne.</p>) : null;
+
   let data: RentalData;
   try {
     data = await readRentalData(tenancy, role);
   } catch {
-    return (
-      <div className={styles.portal}>
-        <p role="alert" className={`${styles.card} ${formStyles.error}`}>Dane Strefy najmu są teraz niedostępne. Odśwież stronę, aby spróbować ponownie.</p>
-        {ownerSections?.agency}
-        {ownerSections && <RentalDocuments id={id("documents")} folder={ownerFolder} files={ownerFiles} />}
-        {ownerSections?.report}
-        {ownerSections?.photos}
-      </div>
-    );
+    const error = <p role="alert" className={`${styles.card} ${formStyles.error}`}>Dane Strefy najmu są teraz niedostępne. Odśwież stronę, aby spróbować ponownie.</p>;
+    return role === "owner" ? ownerTabs(error) : error;
   }
   const today = rentalToday();
   const services = getRentalServices(tenancy.propertyId, role, tenancy.rentGrosz, data.serviceOverrides);
   const form = { action: updateRental.bind(null, offerId, role), tenancyId: tenancy.id };
 
+  const rental = (
+    <>
+      <RentalPayments {...form} id={id("payments")} role={role} payments={data.payments} today={today}
+        enabled={data.variablePaymentsEnabled} totalConfirmedGrosz={data.totalConfirmedGrosz} paymentDay={tenancy.paymentDay} startsOn={tenancy.startsOn}
+        endsOn={tenancy.endsOn} utilitiesFrom={tenancy.utilitiesFrom} />
+      {role === "owner"
+        ? <RentalDocuments id={id("documents")} role={role} documents={data.ownerDocuments} />
+        : <RentalDocuments id={id("documents")} role={role} documents={data.tenantDocuments} />}
+      <RentalDetails id={id("details")} tenancy={tenancy} />
+      <RentalContacts id={id("contacts")} role={role} contacts={data.contacts} />
+    </>
+  );
+  const repairs = (
+    <RentalRepairs {...form} id={id("repairs")} role={role} repairs={data.repairs}
+      repairService={services.find(({ id: serviceId }) => serviceId === "repairs")} />
+  );
+  const renewal = (
+    <RentalRenewal {...form} id={id("renewal")} role={role} renewal={data.renewal} endsOn={tenancy.endsOn} today={today}
+      renewalService={role === "owner" ? services.find(({ id: serviceId }) => serviceId === "renewal") : undefined} />
+  );
+  const catalogue = <RentalServiceCatalogue {...form} id={id("services")} role={role} services={services} />;
+
+  if (role === "owner") return ownerTabs(<>{rental}{renewal}</>, catalogue, repairs);
+
   return (
     <ServiceInquiryProvider key={`${role}:${tenancy.id}`} formId={id("inquiry")}>
       <div className={styles.portal}>
-        {ownerSections?.agency}
-        <RentalPayments {...form} id={id("payments")} role={role} payments={data.payments} today={today} />
-        {role === "owner"
-          ? <RentalDocuments id={id("documents")} folder={ownerFolder} files={ownerFiles} />
-          : <TenantDocuments id={id("documents")} documents={data.tenantDocuments} />}
-        <RentalDetails id={id("details")} tenancy={tenancy} />
-        <RentalContacts id={id("contacts")} role={role} contacts={data.contacts} />
-        <RentalRepairs {...form} id={id("repairs")} repairs={data.repairs} repairService={services.find(({ id: serviceId }) => serviceId === "repairs")} />
-        <RentalRenewal {...form} id={id("renewal")} role={role} renewal={data.renewal} endsOn={tenancy.endsOn} today={today}
-          renewalService={role === "owner" ? services.find(({ id: serviceId }) => serviceId === "renewal") : undefined} />
-        {ownerSections?.report}
-        {ownerSections?.photos}
-        <RentalServiceCatalogue {...form} id={id("services")} role={role} services={services} />
+        {rental}
+        {repairs}
+        {renewal}
+        {catalogue}
       </div>
     </ServiceInquiryProvider>
   );

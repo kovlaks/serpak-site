@@ -7,7 +7,7 @@ import AgencySettlements from "./AgencySettlements";
 import OwnerReport from "./OwnerReport";
 import PortalSection from "./PortalSection";
 import PropertyPhotoCarousel from "./PropertyPhotoCarousel";
-import RentalPortal, { RentalDocuments } from "./RentalPortal";
+import RentalPortal, { AgencyDocuments } from "./RentalPortal";
 import styles from "./property-access.module.css";
 import portalStyles from "./rental-portal.module.css";
 
@@ -20,31 +20,30 @@ export default async function OwnerArea({ offerId, report, rental }: {
   const showPhotos = !isPilot || (rental.kind === "ready" && rental.tenancy.showOwnerPhotos === true);
   const ownerPhotos = showPhotos ? await getPropertyGallery(offerId, "ownerPhotos") : [];
   const ownerFolder = getOwnerDriveFolderUrl(offerId);
-  const agency = <AgencySettlements offerId={offerId} />;
+  const files = getOwnerDocumentLinks(offerId, ownerFolder);
+  const photoArchive = files.find(({ area }) => area === "property");
+  const agency = (
+    <>
+      <AgencySettlements offerId={offerId} />
+      <AgencyDocuments folder={ownerFolder} files={files.filter(({ area }) => area === "agency")} />
+    </>
+  );
   const ownerReport = <OwnerReport data={report.kind === "unavailable" ? null : report.data} isDemo={report.kind === "demo"} />;
-  const photos = (isPilot || ownerPhotos.length > 0) && (
+  const photos = (
     <PortalSection id="owner-photos" icon="photos" title="Zdjęcia dla właściciela">
-      {ownerPhotos.length > 0
-        ? <PropertyPhotoCarousel photos={ownerPhotos} sizes="(min-width: 80rem) 68rem, 84vw" lazy />
-        : <p>Zdjęcia nie zostały jeszcze udostępnione.</p>}
+      {photoArchive && (
+        <a className={portalStyles.actionButton} href={photoArchive.href} target="_blank" rel="noopener noreferrer">{photoArchive.label}</a>
+      )}
+      {ownerPhotos.length > 0 && <PropertyPhotoCarousel photos={ownerPhotos} sizes="(min-width: 80rem) 68rem, 84vw" lazy />}
+      {!photoArchive && !ownerPhotos.length && <p>Zdjęcia nie zostały jeszcze udostępnione.</p>}
     </PortalSection>
   );
 
   return (
     <section id="strefa-wlasciciela-panel" aria-labelledby="owner-dashboard-title" className={styles.dashboard} tabIndex={-1}>
       <h2 id="owner-dashboard-title">Strefa właściciela</h2>
-      {rental.kind === "ready" ? (
-        <RentalPortal offerId={offerId} role="owner" tenancy={rental.tenancy}
-          agency={agency} report={ownerReport} photos={photos} />
-      ) : (
-        <div className={portalStyles.portal}>
-          {agency}
-          <RentalDocuments id="owner-rental-documents" folder={ownerFolder}
-            files={getOwnerDocumentLinks(offerId, ownerFolder)} label="Otwórz dokumenty w Google Drive" />
-          {ownerReport}
-          {photos}
-        </div>
-      )}
+      <RentalPortal offerId={offerId} role="owner" tenancy={rental.kind === "ready" ? rental.tenancy : undefined}
+        agency={agency} report={ownerReport} photos={photos} />
     </section>
   );
 }

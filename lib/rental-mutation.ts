@@ -54,3 +54,18 @@ export async function appendRentalEventOnce<K extends keyof RentalEvents>(
     if (!retainReservation) await redisProtectionCommand(["EVAL", releaseLease, "1", key, lease]);
   }
 }
+
+// A lost Sheets response may leave a write in flight. Under the tenancy lease,
+// require the latest financial append to be visible before accepting ANY new
+// payment submission, including a retry from a different browser or form.
+export async function reservePaymentWrite(tenancy: RentalTenancy, writes: ReadonlyMap<string, unknown>, id: string) {
+  const key = `rental-payment:v1:{${tenancy.propertyId}}:${tenancy.id}`;
+  const previous = await redisProtectionCommand(["GET", key]);
+  const pending = new RentalMutationError("Zapis oczekuje na potwierdzenie. Spróbuj ponownie za chwilę w tym samym formularzu.");
+  if (previous !== null) {
+    if (typeof previous !== "string" || !writes.has(previous)) throw pending;
+    if (await redisProtectionCommand(["EVAL", releaseLease, "1", key, previous]) !== 1) throw pending;
+  }
+  if (await redisProtectionCommand(["SET", key, id, "NX", "EX", "604800"]) !== "OK") throw pending;
+  return () => redisProtectionCommand(["EVAL", releaseLease, "1", key, id]);
+}
