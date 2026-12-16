@@ -127,6 +127,19 @@ function rentalWorkbook({ offerId, otherOffer, nextTenancy = false, ownerPhotos 
   };
 }
 
+function variableWorkbook(settings) {
+  const rental = rentalWorkbook(settings);
+  rental.Tenancies[0] = [...headers.Tenancies, "ownerRentalAgreementUrl", "ownerHandoverProtocolUrl",
+    "ownerHandoverPhotosUrl", "paymentDay", "utilitiesFrom"];
+  rental.Tenancies[2].push("https://drive.google.com/file/d/fictional-owner-lease/view",
+    "https://drive.google.com/file/d/fictional-owner-handover/view",
+    "https://drive.google.com/file/d/fictional-owner-photos/view", 12, relativeDate(-63));
+  rental.Payments[0] = [...headers.Payments, "kind", "periodFrom", "periodTo", "documentUrl", "reference",
+    "changeId", "action", "at", "reason", "previousVersion", "role"];
+  rental.PaymentEvents[0] = [...headers.PaymentEvents, "amountPln", "version"];
+  return rental;
+}
+
 function rentalEnvironment(enabled, notify) {
   return {
     RENTAL_SHEET_ID: enabled ? sheetId : "",
@@ -213,8 +226,10 @@ function rentalFetch(url, options) {
         valueRanges: ranges.map((range) => {
           const tab = range.split("!")[0].replaceAll("'", "");
           assert.ok(workbook[tab], tab);
-          if (tab === "Tenancies") assert.equal(range, "Tenancies!A1:Q");
+          if (tab === "Tenancies") assert.equal(range, "Tenancies!A1:V");
           if (tab === "TenancyContacts") assert.equal(range, "TenancyContacts!A1:H");
+          if (tab === "Payments") assert.equal(range, "Payments!A1:S");
+          if (tab === "PaymentEvents") assert.equal(range, "PaymentEvents!A1:K");
           // Simulate older tabs whose Sheets grid ends at the last legacy column.
           const clipped = tab === "Tenancies" && workbook[tab][0].length === 14 ? "Tenancies!A1:N"
             : tab === "TenancyContacts" && workbook[tab][0].length === 6 ? "TenancyContacts!A1:F" : range;
@@ -232,6 +247,15 @@ function rentalFetch(url, options) {
     const { values, majorDimension } = JSON.parse(options.body);
     assert.equal(majorDimension, "ROWS");
     assert.equal(values.length, 1);
+    if (tab === "Payments" || tab === "PaymentEvents") {
+      assert.equal(lastColumn, String.fromCharCode(64 + values[0].length));
+      assert.ok(values[0].length <= workbook[tab][0].length);
+    }
+    if (workbook.requestFailure?.kind === "append-rejected" && workbook.requestFailure.tab === tab) {
+      delete workbook.requestFailure;
+      writeFileSync(rentalFile, JSON.stringify(workbook));
+      return new Response("Mock rate limit", { status: 429 });
+    }
     workbook[tab].push(values[0]);
     if (workbook.requestFailure?.kind === "append-response" && workbook.requestFailure.tab === tab) {
       delete workbook.requestFailure;
@@ -260,5 +284,5 @@ function rentalFetch(url, options) {
 module.exports = {
   agencyInstallments, agencyRecords, expiredTenantCookie, headers, nextTenantDrive, nextTenantPin, nextTenancyId, nonSharedName, oldTenantName, ownerName, rentalEnvironment,
   ownerEmail, rentalFetch, rentalRedis, rentalWorkbook, secondTenantEmail, tenantAgreement, tenantDrive, tenantEmail, tenantFolder,
-  tenantName, tenantPin, tenancyId,
+  tenantName, tenantPin, tenancyId, variableWorkbook,
 };

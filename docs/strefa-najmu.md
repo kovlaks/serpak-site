@@ -28,7 +28,7 @@ propertyId	tenancyId	status	portalEnabled	startsOn	endsOn	rentPln	adminFeePln	de
 99Z-0000	przyklad-2027	draft	FALSE	2027-01-01	2027-12-31	2500	400	2500	Do 10. dnia miesiąca				FALSE
 ```
 
-Wiersz określa okres najmu. `status` przyjmuje `draft`, `active` lub `ended`. Agencja uzupełnia znane kwoty, daty i termin wynikające z uzgodnień. Pole instrukcji płatności jest opcjonalne. Wpisuj do niego rachunek lub tytuł przelewu wyłącznie wtedy, gdy agencja zatwierdziła ich udostępnienie obu stronom. Zachowaj kolumnę `tenantDriveFolderUrl` i jej dotychczasowe wartości. Portal nie wyświetla już przycisku folderu najemcy. `tenantPinHash` zawiera skrót z narzędzia opisanego poniżej. `showOwnerPhotos` pozwala sterować wyświetlaniem istniejących zdjęć właściciela. W pilocie ustaw `FALSE`, aby pozostawić pustą sekcję. Opublikowane zdjęcia na publicznej stronie są zarządzane osobno.
+Wiersz określa okres najmu. `status` przyjmuje `draft`, `active` lub `ended`. Agencja uzupełnia znane kwoty, daty i termin wynikające z uzgodnień. Pole instrukcji płatności jest opcjonalne. Wpisuj do niego rachunek lub tytuł przelewu wyłącznie wtedy, gdy agencja zatwierdziła ich udostępnienie obu stronom. Zachowaj kolumnę `tenantDriveFolderUrl` i jej dotychczasowe wartości. Portal nie wyświetla już przycisku folderu najemcy. `tenantPinHash` zawiera skrót z narzędzia opisanego poniżej. `showOwnerPhotos` pozwala sterować wyświetlaniem istniejących zdjęć właściciela. W pilocie `FALSE` ukrywa galerię. Istniejący skrót do archiwum właściciela zależy od konfiguracji folderu Drive. Opublikowane zdjęcia na publicznej stronie są zarządzane osobno.
 
 ### TenancyContacts
 
@@ -49,7 +49,7 @@ Dodaj osobny wiersz dla każdej osoby. Przy `shared=TRUE` właściciel widzi dan
 3. Używaj linków w formacie `https://drive.google.com/file/d/IDENTYFIKATOR/view`. Dopuszczalne końcówki to `?usp=sharing`, `?usp=drive_link` i `?usp=drivesdk`. Każdy plik przypisz tylko do jednego najmu. Portal blokuje linki do folderów, skrótów właściciela i plików przypisanych do innych najmów, także zakończonych. Brak lub odrzucenie linku wyłącza odpowiedni przycisk i wyświetla „Dokument w przygotowaniu”.
 4. W `TenancyContacts` dodaj w G1 nagłówek `email` po `shared`. Uzupełnij kolumnę G w odpowiednich wierszach właściciela i najemców, zachowując istniejące flagi udostępniania. Zapisuj linki i adresy jako zwykły tekst. Zmiany będą widoczne po odświeżeniu strony bez kolejnego wdrożenia.
 
-**Powrót do starszej wersji.** Starszy parser odrzuca rozszerzone nagłówki nawet przy pustych wartościach. Przed powrotem zachowaj kopię nowych pól w prywatnym miejscu i przywróć poprzedni układ, usuwając wyłącznie dodane kolumny O–P i G wraz z nagłówkami. Starsza wersja może ponownie pokazać folder z `tenantDriveFolderUrl`.
+**Powrót do starszej wersji przed migracją PROPERTY-RENTAL-07.** Starszy parser odrzuca rozszerzone nagłówki nawet przy pustych wartościach. Przed powrotem zachowaj kopię nowych pól w prywatnym miejscu i przywróć poprzedni układ, usuwając wyłącznie dodane kolumny O–P i G wraz z nagłówkami. Starsza wersja może ponownie pokazać folder z `tenantDriveFolderUrl`.
 
 ### Payments
 
@@ -58,7 +58,7 @@ propertyId	tenancyId	paymentId	description	category	dueOn	amountPln
 99Z-0000	przyklad-2027	czynsz-2027-01	Czynsz za styczeń 2027	rent	2027-01-10	2500
 ```
 
-Dodaj osobny wiersz dla każdej pozycji harmonogramu. Dobierz jej datę i kwotę do danej umowy. Kody kategorii to `rent`, `administrative`, `deposit` i `other`. `paymentId` jest stały w obrębie najmu. Uzgodnione zmiany kwot lub dat wprowadza agencja w tej zakładce. Zachowaj identyfikator, jeśli pozycja nadal dotyczy tej samej należności.
+Dodaj osobny wiersz dla każdej pozycji harmonogramu. Dobierz jej datę i kwotę do danej umowy. Kody kategorii to `rent`, `administrative`, `deposit` i `other`. `paymentId` jest stały w obrębie najmu. Zachowaj istniejące rekordy i ich identyfikatory. Po rozszerzeniu schematu nowe pozycje zmienne i ich korekty zapisuje portal zgodnie z opisem poniżej.
 
 ### PaymentEvents
 
@@ -69,6 +69,52 @@ przyklad-korekta-1	99Z-0000	przyklad-2027	czynsz-2027-01	agency	clear-declaratio
 ```
 
 Aplikacja zapisuje `declare` po deklaracji najemcy i `confirm` po potwierdzeniu wpływu przez właściciela. Przy błędnym zdarzeniu dopisz wiersz z nowym `eventId`, właściwymi `propertyId`, `tenancyId` i `paymentId`, rolą `agency`, bieżącym czasem UTC oraz krótkim powodem. Użyj `clear-declaration` dla deklaracji najemcy i `clear-confirmation` dla potwierdzenia właściciela. Każda korekta dotyczy wyłącznie swojego rodzaju zdarzenia. Wcześniejsze wiersze zachowaj do wglądu agencji.
+
+### Opcjonalna migracja PROPERTY-RENTAL-07
+
+**Rozpocznij dopiero po wdrożeniu tej wersji.** Zachowaj prywatną kopię arkusza i sprawdź, czy zakończyły się zapisy. Bez migracji nadal działają dotychczasowe dokumenty, harmonogram, pełne deklaracje i potwierdzenia. Właściciel ma trzy zakładki. Nowe przyciski dokumentów bez przypisanych plików pokazują „Dokument w przygotowaniu”. Nie potrzeba nowych zakładek arkusza, zmiennych środowiska ani uprawnień konta usługi.
+
+Wklej każdą linię nagłówków jednocześnie do wskazanego zakresu w pierwszym wierszu. W razie potrzeby powiększ siatkę arkusza. Zostaw dalsze kolumny puste. Zachowaj wszystkie dotychczasowe wiersze i kolejność kolumn. Nowe kolumny ustaw jako zwykły tekst. Nie rozciągaj na nie formuł. Wiersze finansowe muszą tworzyć ciągłą tabelę, bez pustych wierszy wewnątrz, sum i dopisków pod tabelą.
+
+#### Dokumenty i ustawienia najmu
+
+W `Tenancies` pozostaw A–P. Jeśli masz tylko A–N, dodaj najpierw oba nagłówki O–P opisane wyżej. Wklej w **Q1:U1** poniższy wiersz.
+
+```tsv
+ownerRentalAgreementUrl	ownerHandoverProtocolUrl	ownerHandoverPhotosUrl	paymentDay	utilitiesFrom
+```
+
+- W aktywnym wierszu danego najmu Q oznacza umowę najmu, R protokół zdawczo-odbiorczy, a S zdjęcia z przekazania lokalu. Przygotuj osobne pliki dla właściciela, zgodne z opisanym wyżej formatem linku Drive. Zachowaj ograniczony dostęp wyłącznie dla właściwych osób. Nie kopiuj adresów z O–P. Portal odrzuca ten sam identyfikator pliku w różnych rolach, najmach lub zbiorach dokumentów. Zmiany widać po odświeżeniu.
+- W T wpisz dzień płatności od `1` do `31`. W krótszym miesiącu formularz podpowie ostatni dostępny dzień. W U podaj datę początku rozliczania zużycia wody i energii w formacie `YYYY-MM-DD`. Dla pilota `01U-1126` z okresem od 1 grudnia 2026 do 30 listopada 2027 domyślne wartości to `10` i `2026-11-28`. Dla pozostałych umów puste T pozostawia termin do wpisania, a puste U stosuje datę początku najmu. Ustawienia i dokumenty można dodać niezależnie od zmian finansowych.
+- W zakładce **Agencja** pozostają umowa pośrednictwa, harmonogram prowizji i folder właściciela. W **Nieruchomości** znajdziesz dotychczasowe archiwum zdjęć właściciela i usterki bieżącego najmu. Nie przypisuj archiwum ogólnego do S.
+
+#### Opłaty zmienne i wpłaty częściowe
+
+1. W `PaymentEvents` pozostaw A–H, wklej w **I1:J1** poniższy wiersz.
+
+```tsv
+amountPln	version
+```
+
+2. W `Payments` pozostaw A–G, wklej w **H1:R1** poniższy wiersz.
+
+```tsv
+kind	periodFrom	periodTo	documentUrl	reference	changeId	action	at	reason	previousVersion	role
+```
+
+3. **Pozostaw nowe pola historycznych wierszy puste.** Po dodaniu obu pełnych nagłówków odśwież obie strefy. Właściciel zobaczy „Dodaj płatność”, a najemca pole kwoty przy zobowiązaniach z dostępnym saldem. Porównaj istniejące kwoty czynszu i rat kaucji, historię wpłat oraz rozliczenia agencji z kopią. Nie dodawaj fikcyjnych danych do arkusza produkcyjnego. Przy jednym rozszerzonym nagłówku pozostaje dotychczasowa obsługa pełnych wpłat. Niepełny zestaw kolumn w pojedynczej zakładce powoduje błąd odczytu.
+
+**Zasady rozliczenia.** Formularz nie tworzy czynszu ani rat kaucji. Dla czynszu okres tytułu przelewu wynika z miesiąca terminu. Wprowadź osobną pozycję dla każdego zobowiązania. Opłaty administracyjne obejmują zaliczki na wodę. Stosuj rzeczywiste rozliczenie zarządcy, bez ponownego naliczania wody i bez kwoty z ogłoszenia. Przy energii wpisz rzeczywiste daty od i do, także dla okresu wielomiesięcznego. Sprawdź sugerowany termin i dostosuj go do dokumentu i umowy. Internet i inne opłaty wymagają odrębnego uzgodnienia stron. Nic nie jest naliczane automatycznie.
+
+Wymagany jest prywatny plik Drive dla opłat administracyjnych, energii oraz każdej dopłaty i nadpłaty. Właściciel odpowiada za właściwy dokument. Ustaw dostęp ogólny **Ograniczony**, przyznaj odczyt wyłącznie upoważnionym osobom, w tym obojgu uprawnionym najemcom, i sprawdź konta oraz uprawnienia odziedziczone. Portal sprawdza adres i znane konflikty plików. Nie sprawdza listy uprawnień w Drive i jej nie zmienia.
+
+- W `Payments` właściciel dopisuje wersje z kategorią `administrative`, `electricity`, `internet` albo `other`. W H `charge` oznacza opłatę, `supplement` dopłatę, a `credit` nadpłatę. I zawiera `YYYY-MM` dla okresu miesięcznego. Dla energii I i J zawierają daty `YYYY-MM-DD` włącznie. K to link do dokumentu, L to numer rozliczenia wymagany przy dopłacie i nadpłacie. Przy nadpłacie F zawiera datę rozliczenia. Kwota jest dodatnia, bez oznaczenia wpłaty, zwrotu lub automatycznego potrącenia.
+- Dla tej samej kategorii unikaj pokrywających się okresów. Starsze opłaty miesięczne bez okresu są przypisane do miesiąca terminu. Odrębną dopłatę lub nadpłatę dla danego okresu oznacz własnym numerem i dokumentem. Tytuł przelewu portal wylicza z rodzaju opłaty i okresu.
+- C pozostaje stałym identyfikatorem płatności. Każda wersja ma własne M. Dla `create` M jest równe C. W N zapisuje się `create`, `edit` lub `cancel`, w O czas serwera UTC, w P wymagany powód korekty lub anulowania, w Q identyfikator poprzedniej wersji, w R `owner`. Każda wersja zachowuje pełne dane pozycji. Po pierwszej deklaracji lub potwierdzeniu edycja i anulowanie pozostają zablokowane również po korekcie zdarzenia przez agencję.
+- W `PaymentEvents` nowe deklaracje i potwierdzenia zawierają w I kwotę pojedynczej operacji w PLN, w J wersję widoczną przy wysłaniu formularza. Kolejna wersja to identyfikator zdarzenia. Wcześniejsze `declare` i `confirm` z pustymi I–J oznaczają pełną kwotę. W korektach agencji pozostaw I–J puste. Cofnięcie deklaracji nie cofa potwierdzonych wpływów. Obie osoby korzystają ze wspólnego dostępu najemcy, który nie identyfikuje autora deklaracji. Każdy przelew należy zgłosić osobno. Właściciel potwierdza tylko otrzymaną część zadeklarowanych kwot. Termin zaległości stosuje się do salda po potwierdzeniach.
+- Nie sortuj, nie usuwaj i nie nadpisuj wierszy historii. Podczas pracy portalu unikaj równoległych ręcznych zmian w tabelach finansowych. Blokada w Redis obejmuje operacje aplikacji danego najmu. Przy niepewnym wyniku ponów tę samą operację w tym samym formularzu. Dopóki arkusz nie pokaże ostatniego identyfikatora zapisu, kolejne zapisy finansowe tego najmu są wstrzymane na maksymalnie siedem dni. Przy utrzymującym się problemie agencja sprawdza obie tabele po identyfikatorach nieruchomości, najmu, płatności i operacji oraz porównuje kwoty i czas z dokumentami. Przed ponowieniem po wygaśnięciu blokady potwierdź brak wpisu. Nie dopisuj kopii.
+
+**Ograniczenia wycofania.** Poprzednia wersja aplikacji odrzuca nowe nagłówki. Przed pierwszym nowym zapisem finansowym można zachować prywatną kopię konfiguracji i przywrócić dokładne poprzednie nagłówki oraz szerokości danych, bez zmian historycznych wierszy. Po pierwszej nowej operacji nie wracaj do starego parsera ani kopii sprzed migracji. Utraciłbyś historię lub część kwoty mogłaby zostać uznana za całość. Zachowaj rozszerzony schemat i wszystkie zdarzenia. Ewentualna naprawa wymaga wersji zgodnej z tą historią oraz uzgodnienia sald z agencją.
 
 ### Renewals
 
@@ -149,7 +195,7 @@ Nagłówki bez wierszy rozliczeń dają komunikat „Brak rozliczeń do wyświet
 ## Sprawdzenie na produkcji bez zapisu fikcyjnych danych
 
 1. Otwórz polską kartę pilota w prywatnym oknie na telefonie i komputerze. Potwierdź dostęp do publicznego opisu, zdjęć, spaceru i formularza. Przed zalogowaniem sprawdź, czy widoczne są wyłącznie dane publiczne. Otwórz też inną ofertę i publiczne wersje EN oraz RU.
-2. Zaloguj się jako właściciel w jednym profilu przeglądarki, a jako najemca w drugim. Porównaj informację o najmie, kontakty do drugiej strony, harmonogram, stan przedłużenia i usterki z bieżącą konfiguracją. Potwierdź, że przyciski płatności odpowiadają rolom. Sprawdź katalog właściciela, katalog najemcy oraz otwieranie formularza z wybraną usługą bez wysyłania zgłoszenia. Na pilocie sprawdź pustą sekcję zdjęć właściciela, cenę 3D i indywidualną ofertę 2D.
+2. Zaloguj się jako właściciel w jednym profilu przeglądarki, a jako najemca w drugim. Porównaj informację o najmie, kontakty do drugiej strony, harmonogram, stan przedłużenia i usterki z bieżącą konfiguracją. Potwierdź, że przyciski płatności odpowiadają rolom. Sprawdź katalog właściciela, katalog najemcy oraz otwieranie formularza z wybraną usługą bez wysyłania zgłoszenia. Na pilocie sprawdź archiwum zdjęć właściciela, cenę 3D i indywidualną ofertę 2D.
 3. W sesji właściciela sprawdź **Rozliczenia z agencją**. Porównaj stan pusty albo rzeczywiste raty i pozycje jednorazowe z `AgencySettlements`. Sprawdź sumy wyłącznie dla tej zakładki, termin najbliższej płatności, historię wpływów i brak przycisków potwierdzania. W sesji najemcy i po wylogowaniu sekcja i jej dane mają być niedostępne.
 4. W sesji właściciela sprawdź dotychczasowe skróty i przycisk **Otwórz dokumenty**. W sesji najemcy sprawdź **Dokumentacja fotograficzna** i **Umowa najmu**. Każdy dostępny plik powinien otworzyć się w nowej karcie. Sprawdź też odnośniki do telefonu i adresu e-mail oraz podsumowanie wpłat potwierdzonych i najbliższy termin płatności. Wyloguj się i odśwież stronę. Sprawdź, czy prywatne informacje zostały ukryte.
 5. Pierwszą rzeczywistą deklarację płatności, usterkę, decyzję o przedłużeniu lub zapytanie o usługę potwierdź na podstawie właściwego wpisu w arkuszu. W przypadku rzeczywistego zgłoszenia dodatkowo zweryfikuj, że powiadomienie, o ile skonfigurowano Formspree, dotarło wyłącznie do agencji.

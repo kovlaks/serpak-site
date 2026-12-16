@@ -1,10 +1,12 @@
 const assert = require("node:assert/strict");
+const { randomUUID } = require("node:crypto");
 const { test } = require("node:test");
 const { catalogWorkbook, driveLinks, existingOffer, existingVideo, newOffer } = require("./property-catalog-fixtures.cjs");
 const { assertPrivate, formFields, mockPin, page, secondPin, signIn, startNext, submit } = require("./property-catalog-harness.cjs");
 const {
   agencyInstallments, agencyRecords, expiredTenantCookie, nextTenantDrive, nextTenantPin, nextTenancyId, nonSharedName, oldTenantName, ownerName,
   ownerEmail, rentalWorkbook, secondTenantEmail, tenantAgreement, tenantDrive, tenantEmail, tenantFolder, tenantName, tenantPin, tenancyId,
+  variableWorkbook,
 } = require("./rental-fixtures.cjs");
 
 const path = `/pl/oferta/${existingOffer}`;
@@ -12,7 +14,7 @@ const otherPath = `/pl/oferta/${newOffer}`;
 const ownerReport = "Fikcyjna prywatna aktualizacja pierwszej oferty.";
 const paymentId = "payment-1";
 const paymentDescription = "Przykładowy czynsz";
-const paidInFull = "Wpłata potwierdzona";
+const paidInFull = "Opłacono";
 const requestSuccess = "Dziękujemy za zgłoszenie. Nasz zespół skontaktuje się z Tobą.";
 const tenantPaymentHeading = /<span\b[^>]*\bdata-portal-title[^>]*>Harmonogram płatności<\/span>/;
 
@@ -411,8 +413,9 @@ test("separate cookies gate private contacts, approved services and role-specifi
   assertPrivate(owner.response);
   assertPrivate(tenant.response);
   assertClosedPortalSections(owner.html, [
-    "Rozliczenia z agencją", "Harmonogram płatności", "Dokumenty", "Informacje o najmie", "Dane najemców",
-    "Usterki i naprawy", "Przedłużenie najmu", "Raport właściciela", "Zdjęcia dla właściciela", "Dodatkowe usługi i wsparcie",
+    "Harmonogram płatności", "Dokumenty najmu", "Informacje o najmie", "Dane najemców", "Przedłużenie najmu",
+    "Rozliczenia z agencją", "Dokumenty współpracy", "Raport właściciela", "Dodatkowe usługi i wsparcie", "Kontakt z agencją",
+    "Usterki i naprawy", "Zdjęcia dla właściciela",
   ]);
   assertClosedPortalSections(tenant.html, [
     "Harmonogram płatności", "Dokumenty", "Informacje o najmie", "Dane właściciela", "Usterki i naprawy",
@@ -431,6 +434,10 @@ test("separate cookies gate private contacts, approved services and role-specifi
     "Indywidualna oferta dla tej nieruchomości.");
   assertAbsent(owner.html, ownerName, ownerEmail, tenantDrive, tenantAgreement, "Ubezpieczenie najemcy");
   assertTenantDocuments(tenant.html, tenantDrive, tenantAgreement);
+  const documents = owner.html.match(/<details[^>]+id="owner-rental-documents"[^>]*>[^]*?<\/details>/)?.[0];
+  assert.ok(documents);
+  assert.equal(documents.match(/Dokument w przygotowaniu/g)?.length, 3);
+  assert.equal(documents.match(/<button[^>]+disabled/g)?.length, 3);
   assertPresent(tenant.html, "Dane właściciela", ownerName, 'href="tel:+48000100001"', `href="mailto:${ownerEmail}"`,
     paymentDescription, "Czy chcesz przedłużyć najem mieszkania?", "Ubezpieczenie najemcy", "Poszukiwanie nowego mieszkania");
   assertAbsent(tenant.html, tenantName, tenantEmail, secondTenantEmail, driveLinks.existing, ownerReport,
@@ -659,7 +666,7 @@ test("owner and tenant payment submissions remain independent and idempotent und
   server.setRental(corrected);
   updated = await page(server, path, tenantCookie);
   const paymentRow = settlementRow(updated.html, paymentDescription);
-  assertPresent(paymentRow, "Płatność wysłana", "Termin płatności minął", "Deklaracja najemcy");
+  assertPresent(paymentRow, "Oczekuje na potwierdzenie", "Termin płatności minął", "Deklaracja najemcy");
   assertAbsent(paymentRow, paidInFull, "Potwierdzenie właściciela");
   assert.equal(server.readRental().PaymentEvents.length, 6);
 });
@@ -816,4 +823,262 @@ test("agency service overrides update the catalogue and server-side allowed sele
   });
   assertPresent(rejected, "Wybierz dostępną usługę.");
   assert.equal(server.readRental().ServiceRequests.length, 1);
+});
+
+function paymentForms(html, id) {
+  return (html.match(/<form\b[^>]*>[^]*?<\/form>/g) ?? []).filter((form) => form.includes(`value="${id}"`)).join("");
+}
+
+async function startVariablePortal(t) {
+  const rental = variableWorkbook({ offerId: existingOffer, otherOffer: newOffer });
+  const { server, signedOut } = await startPortal(t, { rental });
+  const ownerCookie = await login(server, signedOut, "owner");
+  const tenantCookie = await login(server, signedOut, "tenant");
+  const owner = async () => (await page(server, path, ownerCookie)).html;
+  const tenant = async () => (await page(server, path, tenantCookie)).html;
+  const dueOn = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10);
+  const bill = {
+    category: "administrative", kind: "charge", periodFrom: dueOn.slice(0, 7), periodTo: "", amountPln: "123,45",
+    dueOn, documentUrl: "https://drive.google.com/file/d/fictional-building-statement/view?usp=sharing",
+  };
+  const editor = await owner();
+  const create = (fields) => act(server, editor, ownerCookie, "create-payment", { ...bill, submissionId: randomUUID(), ...fields });
+  return { rental, server, signedOut, ownerCookie, tenantCookie, owner, tenant, bill, editor, create };
+}
+
+test("owner documents and variable charges are scoped to the authorized role and tenancy", async (t) => {
+  const { rental, server, signedOut, owner, tenant, ownerCookie, tenantCookie, bill, editor, create } = await startVariablePortal(t);
+  const documents = rental.Tenancies[2].slice(16, 19);
+  const tenantHtml = await tenant();
+  assertPresent(editor, "Dodaj płatność", ...documents);
+  assertAbsent(editor, tenantDrive, tenantAgreement);
+  assertPresent(editor, 'role="tablist"', 'id="owner-panel-rental"', 'id="owner-panel-agency"', 'id="owner-panel-property"');
+  const ownerRental = editor.match(/<details[^>]+id="owner-rental-documents"[^>]*>[^]*?<\/details>/)?.[0];
+  assert.ok(ownerRental);
+  assertPresent(ownerRental, "Umowa najmu", "Protokół zdawczo-odbiorczy", "Dokumentacja fotograficzna", ...documents);
+  assertAbsent(ownerRental, "Umowa pośrednictwa", "Harmonogram płatności (PDF)", "Dokumentacja fotograficzna (ZIP)");
+  assertAbsent(signedOut.html, ...documents, "Dodaj płatność");
+  assertAbsent(tenantHtml, ...documents, "Dodaj płatność", ownerReport, agencyRecords.paidDescription);
+  assertTenantDocuments(tenantHtml, tenantDrive, tenantAgreement);
+
+  await act(server, editor, undefined, "create-payment", bill);
+  await act(server, editor, tenantCookie, "create-payment", bill);
+  await act(server, tenantHtml, tenantCookie, "declare-payment", { ...bill, intent: "create-payment" });
+  for (const invalid of [
+    { tenancyId: nextTenancyId }, { category: "rent" }, { category: "deposit" }, { category: "internet", agreed: "" },
+    { amountPln: "0" }, { amountPln: "1.005" }, { amountPln: "1e2" }, { amountPln: "-1" },
+    { periodFrom: "2027-13" }, { dueOn: "2027-02-29" }, { documentUrl: "" }, { documentUrl: tenantFolder },
+    { dueOn: "1900-01-01" }, { category: "other", agreed: "" },
+    { documentUrl: tenantAgreement }, { documentUrl: documents[0] }, { documentUrl: tenantAgreement },
+    { documentUrl: bill.documentUrl.replace("google.com", "google.com.example.org") },
+    { kind: "supplement", reference: "" }, { kind: "credit", reference: "K1", documentUrl: "" },
+  ]) await create(invalid);
+  assert.deepEqual(server.readRental(), rental);
+
+  const electricity = {
+    category: "electricity", periodFrom: rental.Tenancies[2][20], periodTo: bill.dueOn,
+    documentUrl: "https://drive.google.com/file/d/fictional-electricity/view",
+  };
+  await create({ ...electricity, documentUrl: "" });
+  await create({ ...electricity, periodFrom: "2001-01-01" });
+  await create({ ...electricity, periodTo: rental.Tenancies[2][20], periodFrom: bill.dueOn });
+  assert.deepEqual(server.readRental(), rental);
+  await create({ ...electricity, transferTitle: "NIEPRAWIDŁOWY TYTUŁ" });
+  const date = (value) => value.split("-").reverse().join(".");
+  const title = `ENERGIA ELEKTRYCZNA ZA ${date(electricity.periodFrom)} – ${date(electricity.periodTo)}`;
+  for (const html of [await owner(), await tenant()]) {
+    assertPresent(html, title, electricity.documentUrl);
+    assertAbsent(html, "NIEPRAWIDŁOWY TYTUŁ");
+  }
+  for (const result of [await page(server, path), await page(server, otherPath, tenantCookie)]) {
+    assertAbsent(result.html, ...documents, electricity.documentUrl, title);
+  }
+
+  const payment = server.readRental().Payments.at(-1);
+  const cancel = { recordId: payment[2], version: payment[12], reason: "Błędny rachunek" };
+  await act(server, tenantHtml, tenantCookie, "declare-payment", { ...cancel, intent: "cancel-payment" });
+  assert.equal(server.readRental().Payments.length, rental.Payments.length + 1);
+  await act(server, paymentForms(await owner(), payment[2]), ownerCookie, "cancel-payment", cancel);
+  assert.deepEqual(server.readRental().Payments.slice(-2).map((row) => [row[2], row[13], row[15]]),
+    [[payment[2], "create", ""], [payment[2], "cancel", cancel.reason]]);
+  assert.equal(paymentForms(await tenant(), payment[2]), "");
+});
+
+test("corrections, concurrent partial transfers and confirmations keep exact balances and immutable history", async (t) => {
+  const { rental, server, ownerCookie, tenantCookie, owner, tenant, bill, create } = await startVariablePortal(t);
+  const submissionId = randomUUID();
+  server.setRental({ ...rental, requestFailure: { kind: "append-response", tab: "Payments" } });
+  await create({ submissionId });
+  const committed = server.readRental();
+  const payment = committed.Payments.at(-1);
+  const id = payment[2];
+  assert.deepEqual(payment.slice(0, 3), [existingOffer, tenancyId, payment[12]]);
+  assert.equal(payment[17], "owner");
+  assert.ok(Math.abs(Date.now() - Date.parse(payment[14])) < 60_000);
+
+  // The write succeeded but the response was lost. Even a fresh form with a stale read must not duplicate it.
+  server.setRental(rental);
+  await create();
+  assert.deepEqual(server.readRental(), rental);
+  server.setRental(committed);
+  await create({ submissionId });
+  await create({ submissionId, amountPln: "999" });
+  await create({ amountPln: "999" });
+  assert.deepEqual(server.readRental(), committed);
+
+  const edit = paymentForms(await owner(), id);
+  const stale = paymentForms(await tenant(), id);
+  const correction = { ...bill, amountPln: "123.46", reason: "Błąd kwoty" };
+  await act(server, stale, tenantCookie, "declare-payment", { ...correction, intent: "edit-payment" });
+  await act(server, edit, ownerCookie, "edit-payment", { ...correction, recordId: paymentId });
+  assert.deepEqual(server.readRental(), committed);
+  await act(server, edit, ownerCookie, "edit-payment", correction);
+  const corrected = server.readRental();
+  assert.deepEqual(corrected.Payments.slice(0, -1), committed.Payments);
+  const change = corrected.Payments.at(-1);
+  assert.equal(change[13], "edit");
+  assert.deepEqual(change.slice(15, 17), [correction.reason, payment[12]]);
+  assert.equal(change[2], id);
+  assert.equal(change[6], "123.46");
+
+  const title = "OPŁATY ADMINISTRACYJNE ZA " + bill.periodFrom.split("-").reverse().join("/");
+  const initial = await tenant();
+  assertPresent(initial, title, bill.documentUrl, "123,46", "Termin płatności minął");
+  const declare = (html, amountPln, fields) => act(server, html, tenantCookie, "declare-payment", { amountPln, ...fields });
+  const form = paymentForms(initial, id);
+  await declare(stale, "1");
+  await declare(form, "123.47");
+  await declare(form, "1", { recordId: "other-payment" });
+  assert.deepEqual(server.readRental(), corrected);
+  await Promise.all([declare(form, "60,01"), declare(form, "60,01", { submissionId: randomUUID() })]);
+  await declare(form, "60,01");
+  const declared = server.readRental();
+  assert.equal(declared.PaymentEvents.length, 2);
+  const version = declared.PaymentEvents[1][0];
+  const waiting = await owner();
+  await declare(form, "1", { intent: "confirm-payment", version, submissionId: randomUUID() });
+  assertPresent(waiting, "Oczekuje na potwierdzenie", "Termin płatności minął");
+  assertAbsent(paymentForms(waiting, id), "edit-payment", "cancel-payment");
+  for (const intent of ["edit-payment", "cancel-payment"]) {
+    await act(server, edit, ownerCookie, "edit-payment", { ...correction, intent, version, submissionId: randomUUID() });
+  }
+  const confirm = (html, amountPln, fields) => act(server, paymentForms(html, id), ownerCookie, "confirm-payment", { amountPln, ...fields });
+  await confirm(waiting, "60.02");
+  assert.deepEqual(server.readRental(), declared);
+  await confirm(waiting, "60.01");
+  await confirm(waiting, "60.01", { submissionId: randomUUID() });
+  const partial = await tenant();
+  const row = settlementRow(partial, title);
+  assert.equal(summaryValue(row, "Zadeklarowano"), "60,01 zł");
+  assert.equal(summaryValue(row, "Potwierdzono"), "60,01 zł");
+  assert.equal(summaryValue(row, "Pozostało do zapłaty"), "63,45 zł");
+  assertPresent(row, "Oczekuje na płatność", "Termin płatności minął");
+  await declare(paymentForms(partial, id), "63.45");
+  const pending = await owner();
+  await Promise.all([confirm(pending, "63.45"), confirm(pending, "63.45", { submissionId: randomUUID() })]);
+  for (const html of [await owner(), await tenant()]) {
+    const paid = settlementRow(html, title);
+    assertPresent(paid, "Opłacono");
+    assertAbsent(paid, "Termin płatności minął", "confirm-payment", "declare-payment");
+    assert.equal(summaryValue(paid, "Pozostało do zapłaty"), "0 zł");
+  }
+  const final = server.readRental();
+  assert.deepEqual(final.PaymentEvents.slice(1).map((event) => [event[3], event[4], event[5], event[8]]), [
+    [id, "tenant", "declare", "60.01"], [id, "owner", "confirm", "60.01"],
+    [id, "tenant", "declare", "63.45"], [id, "owner", "confirm", "63.45"],
+  ]);
+  assert.deepEqual(final.Payments, corrected.Payments);
+  assert.deepEqual(final.AgencySettlements, rental.AgencySettlements);
+});
+
+test("documented supplements and credits are separate from receipts, including legacy full payments", async (t) => {
+  const { rental, server, bill, create, tenant, tenantCookie, owner } = await startVariablePortal(t);
+  const at = new Date().toISOString();
+  rental.PaymentEvents.push(
+    ["historical-declaration", existingOffer, tenancyId, paymentId, "tenant", "declare", at],
+    ["historical-receipt", existingOffer, tenancyId, paymentId, "owner", "confirm", at],
+  );
+  server.setRental(rental);
+  await create();
+  for (const [kind, amountPln] of [["supplement", "15.02"], ["credit", "13.21"]]) {
+    const adjustment = {
+      kind, amountPln, reference: `TEST-${kind}`, documentUrl: `https://drive.google.com/file/d/fictional-${kind}/view`,
+    };
+    await create(adjustment);
+    await create(adjustment);
+  }
+  for (const category of ["internet", "other"]) {
+    await create({ category, agreed: "yes", amountPln: "20", documentUrl: "" });
+  }
+  const result = server.readRental();
+  const added = result.Payments.slice(rental.Payments.length);
+  assert.deepEqual(added.map((row) => row[7]), ["charge", "supplement", "credit", "charge", "charge"]);
+  const credit = added[2][2];
+  const html = await tenant();
+  assert.equal(paymentForms(html, credit), "");
+  await act(server, html, tenantCookie, "declare-payment", { recordId: credit, version: credit, amountPln: "13.21" });
+  assert.deepEqual(server.readRental().PaymentEvents, rental.PaymentEvents);
+  for (const view of [html, await owner()]) {
+    assertPresent(view, "Nadpłata", "13,21", "DOPŁATA", "15,02", "INTERNET ZA", "INNA UZGODNIONA OPŁATA ZA");
+    assert.equal(summaryValue(view, "Wpłaty potwierdzone"), "1 · 2800 zł");
+    assert.equal(summaryValue(settlementRow(view, bill.documentUrl), "Pozostało do zapłaty"), "123,45 zł");
+  }
+});
+
+test("cleared declarations preserve partial receipts and permanently lock edits", async (t) => {
+  const { server, rental, create, tenantCookie, ownerCookie, tenant, owner } = await startVariablePortal(t);
+  const submissionId = randomUUID();
+  server.setRental({ ...rental, requestFailure: { kind: "append-rejected", tab: "Payments" } });
+  await create({ submissionId, amountPln: "100" });
+  assert.deepEqual(server.readRental(), rental);
+  await create({ submissionId, amountPln: "100" });
+  const id = server.readRental().Payments.at(-1)[2];
+  const edit = paymentForms(await owner(), id);
+  const declare = async (value) => act(server, paymentForms(await tenant(), id), tenantCookie,
+    "declare-payment", { amountPln: value });
+  const confirm = async (value) => act(server, paymentForms(await owner(), id), ownerCookie,
+    "confirm-payment", { amountPln: value });
+  await declare("80");
+  await confirm("60");
+  const history = server.readRental();
+  history.PaymentEvents.push(["clear-test", existingOffer, tenancyId, id, "agency", "clear-declaration",
+    new Date().toISOString(), "Test korekty"]);
+  server.setRental(history);
+  await act(server, edit, ownerCookie, "cancel-payment", { version: "clear-test", reason: "Test" });
+  await declare("40.01");
+  assert.deepEqual(server.readRental(), history);
+  await declare("40");
+  await confirm("40");
+  const result = server.readRental();
+  assert.deepEqual(result.PaymentEvents.slice(0, -2), history.PaymentEvents);
+  assert.equal(summaryValue(await tenant(), "Wpłaty potwierdzone"), "2 · 100 zł");
+  assert.equal(paymentForms(await owner(), id), "");
+});
+
+test("extended records stay protected when a Drive URL is later reused or a header is inconsistent", async (t) => {
+  const { server, create, tenant, owner, bill } = await startVariablePortal(t);
+  await create();
+  const saved = server.readRental();
+  const duplicate = structuredClone(saved);
+  duplicate.Tenancies[1][16] = bill.documentUrl.split("?")[0];
+  server.setRental(duplicate);
+  for (const html of [await tenant(), await owner()]) {
+    assertAbsent(html, "fictional-building-statement");
+    assertPresent(html, "OPŁATY ADMINISTRACYJNE ZA", "123,45");
+  }
+  for (const tab of ["PaymentEvents", "Payments", "Tenancies"]) {
+    const broken = structuredClone(saved);
+    broken[tab][0].pop();
+    server.setRental(broken);
+    assertAbsent(await tenant(), paymentDescription, bill.documentUrl);
+  }
+  const old = workbook();
+  for (const tab of ["PaymentEvents", "Payments"]) {
+    const staged = structuredClone(old);
+    staged[tab][0] = saved[tab][0];
+    server.setRental(staged);
+    const html = await owner();
+    assertPresent(html, paymentDescription);
+    assertAbsent(html, "Dodaj płatność");
+  }
 });

@@ -16,10 +16,14 @@ export const rentalTabs = {
 
 export type RentalTab = keyof typeof rentalTabs;
 export type RentalRows = Partial<Record<RentalTab, unknown>>;
-type RentalEventTab = "PaymentEvents" | "Renewals" | "Repairs" | "ServiceRequests";
+type RentalWriteTab = "Payments" | "PaymentEvents" | "Renewals" | "Repairs" | "ServiceRequests";
+
+export const tenantDocumentHeaders = [...rentalTabs.Tenancies, "tenantPhotoArchiveUrl", "tenantRentalAgreementUrl"];
 
 export const extendedRentalTabs: Partial<Record<RentalTab, readonly string[]>> = {
-  Tenancies: [...rentalTabs.Tenancies, "tenantPhotoArchiveUrl", "tenantRentalAgreementUrl"],
+  Tenancies: [...tenantDocumentHeaders, "ownerRentalAgreementUrl", "ownerHandoverProtocolUrl", "ownerHandoverPhotosUrl", "paymentDay", "utilitiesFrom"],
+  Payments: [...rentalTabs.Payments, "kind", "periodFrom", "periodTo", "documentUrl", "reference", "changeId", "action", "at", "reason", "previousVersion", "role"],
+  PaymentEvents: [...rentalTabs.PaymentEvents, "amountPln", "version"],
   TenancyContacts: [...rentalTabs.TenancyContacts, "email"],
 };
 
@@ -30,6 +34,8 @@ const requestOptions = {
   redirect: "error",
 } as const;
 let cachedAccessToken: { key: string; token: string; usableUntil: number } | undefined;
+
+export class RejectedRentalAppend extends Error {}
 
 function sheetError() {
   // Surface only a fixed error, never OAuth details, workbook URLs or row contents.
@@ -147,12 +153,14 @@ export async function connectRentalSheet() {
           throw sheetError();
         }
       },
-      async append(tab: RentalEventTab, row: readonly (string | number | boolean)[]) {
+      async append(tab: RentalWriteTab, row: readonly (string | number | boolean)[]) {
         try {
-          if (tab !== "PaymentEvents" && tab !== "Renewals" && tab !== "Repairs" && tab !== "ServiceRequests") {
+          if (tab !== "Payments" && tab !== "PaymentEvents" && tab !== "Renewals" && tab !== "Repairs" && tab !== "ServiceRequests") {
             throw sheetError();
           }
-          const column = finalColumn(rentalTabs[tab]);
+          const columns = row.length === rentalTabs[tab].length ? rentalTabs[tab] : extendedRentalTabs[tab];
+          if (!columns || row.length !== columns.length) throw sheetError();
+          const column = finalColumn(columns);
           const range = `${tab}!A1:${column}`;
           const url = `${valuesUrl}/${range}:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS`;
           const response = await fetch(url, {
@@ -162,12 +170,17 @@ export async function connectRentalSheet() {
             body: JSON.stringify({ majorDimension: "ROWS", values: [row] }),
             signal: AbortSignal.timeout(8_000),
           });
+          if ([400, 401, 403, 404, 429].includes(response.status)) {
+            if (response.status === 401 && cachedAccessToken?.token === token) cachedAccessToken = undefined;
+            throw new RejectedRentalAppend();
+          }
           requireSheetResponse(response, token);
           const { updates } = await response.json() as { updates?: { updatedRows?: unknown; updatedRange?: unknown } };
           const rowRange = new RegExp(`^(?:${tab}|'${tab}')!A([1-9][0-9]*):[A-Z]+\\1$`);
           if (updates?.updatedRows !== 1 || typeof updates.updatedRange !== "string" ||
             !rowRange.test(updates.updatedRange)) throw sheetError();
-        } catch {
+        } catch (error) {
+          if (error instanceof RejectedRentalAppend) throw error;
           throw sheetError();
         }
       },

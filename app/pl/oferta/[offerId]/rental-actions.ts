@@ -20,6 +20,7 @@ import {
   type RentalTenancy,
 } from "../../../../lib/rental-data";
 import { appendRentalEventOnce, RentalMutationError, withRentalMutation } from "../../../../lib/rental-mutation";
+import { changePayment } from "../../../../lib/rental-payment-actions";
 import { getRentalServices, type RentalRole } from "../../../../lib/rental-services";
 
 const unavailable = "Strefa najmu jest obecnie niedostępna.";
@@ -135,21 +136,9 @@ async function changeRental(
     return inquiryNotice(await notifyAgency(inquiry, tenancy));
   }
 
-  if (intent === "declare-payment" || intent === "confirm-payment") {
-    const declaration = intent === "declare-payment";
-    if (role !== (declaration ? "tenant" : "owner")) return { error: expiredAccess };
-    const paymentId = formData.get("recordId");
-    if (!isRentalRecordId(paymentId)) return { error: "Nie znaleziono płatności." };
-    if (await readRentalEvent("PaymentEvents", tenancy, eventId)) return done;
-    const { payments } = await readRentalData(tenancy, role);
-    const payment = payments.find(({ id }) => id === paymentId);
-    if (!payment) return { error: "Nie znaleziono płatności." };
-    if (declaration ? payment.tenantDeclaredAt : payment.ownerConfirmedAt) return done;
-
-    await appendRentalEventOnce("PaymentEvents", {
-      ...event, paymentId, role, action: declaration ? "declare" : "confirm",
-    }, tenancy);
-    return done;
+  if (intent === "declare-payment" || intent === "confirm-payment" || intent === "create-payment" ||
+      intent === "edit-payment" || intent === "cancel-payment") {
+    return changePayment(tenancy, role, intent, eventId, formData);
   }
 
   if (intent === "renew" || intent === "withdraw-renewal") {
