@@ -1,5 +1,6 @@
 import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
+import { homeRentalDemoData } from "./home-rental-demo-data";
 import { HomeRentalDemo } from "./HomeRentalDemo";
 import { HomeRentalTablet } from "./HomeRentalTablet";
 import { DemoOwnerSections, DemoRentalStatus } from "./owner-demo/DemoOwnerContent";
@@ -23,8 +24,6 @@ const copy = {
     widgetHeading: "Przetestuj panel właściciela",
     widgetInstruction: "Kliknij wybraną sekcję i sprawdź, jak działa Strefa Najmu.",
     demoTitle: "Strefa właściciela",
-    demoNote: "Wersja demonstracyjna · Przykładowe dane",
-    openDemo: null,
   },
   ru: {
     eyebrow: "ЛИЧНЫЙ КАБИНЕТ",
@@ -64,8 +63,8 @@ const copy = {
   },
 };
 
-function createDemoSettlement(commission: number): typeof demoOwnerData.settlement {
-  const { installments, next } = demoOwnerData.settlement;
+function createDemoSettlement(commission: number, base: typeof demoOwnerData.settlement): typeof demoOwnerData.settlement {
+  const { installments, next } = base;
   const totalGrosz = commission * 100;
   const monthlyGrosz = Math.round(totalGrosz / installments.length);
   const lastIndex = installments.length - 1;
@@ -88,7 +87,8 @@ function createDemoSettlement(commission: number): typeof demoOwnerData.settleme
 
 export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof typeof copy; commission?: number } = {}) {
   const text = copy[locale];
-  const settlementOverride = commission !== undefined ? createDemoSettlement(commission) : undefined;
+  const data = locale === "pl" ? homeRentalDemoData : demoOwnerData;
+  const settlementOverride = commission !== undefined ? createDemoSettlement(commission, data.settlement) : undefined;
   const inlinePointerOnNarrowScreens = locale === "ru";
   return (
     <section
@@ -140,13 +140,13 @@ export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof t
               <header>
                 <div className={demoStyles.widgetTitle}>
                   <p className="font-serif text-xl sm:text-2xl">{text.demoTitle}</p>
-                  {text.openDemo ? (
+                  {"openDemo" in text && (
                     <a className={demoStyles.demoBadge} href={`/${locale}/strefa-najmu/demo`} aria-label={text.openDemo}>DEMO</a>
-                  ) : <span className={demoStyles.demoBadge}>DEMO</span>}
+                  )}
                 </div>
-                <p className={demoStyles.demoNote}>{text.demoNote}</p>
+                {"demoNote" in text && <p className={demoStyles.demoNote}>{text.demoNote}</p>}
               </header>
-              <DemoRentalStatus locale={locale} />
+              <DemoRentalStatus locale={locale} rental={data.rental} />
               <div className={demoStyles.widgetSections}>
                 {locale === "pl" ? (
                   <HomeRentalDemo settlementOverride={settlementOverride} />
