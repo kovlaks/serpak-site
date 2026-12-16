@@ -1,39 +1,76 @@
 import { demoOwnerData } from "./owner-demo/demo-data";
 
+const daysToFindTenants = 6;
 const rental = {
   brokerageAgreementSignedOn: "2026-11-11",
   tenantsFoundOn: "2026-11-17",
-  durationLabel: "Najemcy znalezieni w 6 dni",
+  durationLabel: `Najemcy znalezieni w ${daysToFindTenants} dni`,
   agreementSignedOn: "2026-11-18",
   handoverOn: "2026-11-28",
   moveInOn: "2026-12-01",
 };
 
 const chronology = [
-  { date: rental.moveInOn, message: "Wprowadzenie się najemców do mieszkania." },
+  {
+    date: rental.moveInOn,
+    message: "Wprowadzenie się najemców do mieszkania.",
+    messageRu: "Заселение арендаторов в квартиру.",
+  },
   {
     date: rental.handoverOn,
     message: "Przekazanie mieszkania, sporządzenie protokołu zdawczo-odbiorczego i dokumentacji fotograficznej stanu lokalu.",
+    messageRu: "Передача квартиры, составление акта приёма-передачи и фотофиксация состояния недвижимости.",
   },
-  { date: rental.agreementSignedOn, message: "Podpisanie umowy najmu." },
+  {
+    date: rental.agreementSignedOn,
+    message: "Podpisanie umowy najmu.",
+    messageRu: "Подписание договора аренды.",
+  },
   {
     date: rental.tenantsFoundOn,
     viewingTime: "12:00",
     message: "piąta prezentacja nieruchomości. Znaleziono odpowiednich najemców.",
+    messageRu: "пятый показ недвижимости. Найдены подходящие арендаторы.",
   },
   {
     date: rental.tenantsFoundOn,
     message: "Opracowanie planu przygotowania i usprawnień mieszkania przed wydaniem najemcom.",
+    messageRu: "Разработка плана подготовки и улучшения квартиры перед передачей арендаторам.",
   },
-  { date: "2026-11-16", viewingTime: "10:00", message: "czwarta prezentacja nieruchomości." },
-  { date: "2026-11-13", viewingTime: "21:00", message: "trzecia prezentacja nieruchomości." },
-  { date: "2026-11-13", viewingTime: "17:30", message: "druga prezentacja nieruchomości." },
-  { date: "2026-11-13", viewingTime: "17:00", message: "pierwsza prezentacja nieruchomości." },
+  {
+    date: "2026-11-16",
+    viewingTime: "10:00",
+    message: "czwarta prezentacja nieruchomości.",
+    messageRu: "четвёртый показ недвижимости.",
+  },
+  {
+    date: "2026-11-13",
+    viewingTime: "21:00",
+    message: "trzecia prezentacja nieruchomości.",
+    messageRu: "третий показ недвижимости.",
+  },
+  {
+    date: "2026-11-13",
+    viewingTime: "17:30",
+    message: "druga prezentacja nieruchomości.",
+    messageRu: "второй показ недвижимости.",
+  },
+  {
+    date: "2026-11-13",
+    viewingTime: "17:00",
+    message: "pierwsza prezentacja nieruchomości.",
+    messageRu: "первый показ недвижимости.",
+  },
   {
     date: "2026-11-13",
     message: "Aktualizacja zdjęć i materiału wideo oraz pomyślna weryfikacja dokumentów nieruchomości.",
+    messageRu: "Обновление фотографий и видеоматериалов, успешная проверка документов на недвижимость.",
   },
-  { date: rental.brokerageAgreementSignedOn, message: "Podpisanie umowy pośrednictwa." },
+  {
+    date: rental.brokerageAgreementSignedOn,
+    message: "Podpisanie umowy pośrednictwa.",
+    messageRu: "Подписание договора с агентством недвижимости.",
+  },
 ];
 
 const viewings = chronology.flatMap(({ date, viewingTime }) =>
@@ -67,4 +104,16 @@ export const homeRentalDemoData = {
     { url: "/owner-demo/lazienka.webp", alt: "Łazienka" },
   ],
   documentationPhoto: { url: "/owner-demo/dokumentacja.webp", alt: "Dokumentacja stanu mieszkania" },
+};
+
+export const homeRentalDemoRuData = {
+  ...homeRentalDemoData,
+  rental: { ...rental, durationLabel: `Арендаторы найдены за ${daysToFindTenants} дней` },
+  statisticsSourceLabel: "Источник",
+  updatesTitle: "История работы",
+  updates: chronology.map(({ date, viewingTime, messageRu }) => ({
+    date,
+    message: viewingTime ? `${viewingTime} - ${messageRu}` : messageRu,
+  })),
+  documentationPhoto: { ...homeRentalDemoData.documentationPhoto, alt: "Фотофиксация состояния квартиры" },
 };

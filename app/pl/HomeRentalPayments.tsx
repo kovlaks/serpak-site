@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { billingPeriod, isVariableCategory, requiresStatement, transferTitle, variableCategories, type VariableCategory } from "../../lib/rental-payments";
+import { isVariableCategory, requiresStatement, variableCategories, type VariableCategory } from "../../lib/rental-payments";
 import { homeRentalDemoData } from "./home-rental-demo-data";
+import { homeRentalPaymentCopy } from "./home-rental-payments-copy";
 import PortalSection from "./oferta/[offerId]/PortalSection";
 import layout from "./oferta/[offerId]/payment-forms.module.css";
 import fields from "./oferta/[offerId]/property-inquiry-form.module.css";
@@ -18,10 +19,12 @@ export const demoTenancy = {
   deposit: 4800,
 };
 const today = "2027-01-05";
-const categories = { ...variableCategories, rent: "Czynsz najmu", deposit: "Kaucja" };
+const variableCategoryCodes = Object.keys(variableCategories) as VariableCategory[];
+type PaymentLocale = keyof typeof homeRentalPaymentCopy;
+type PaymentCopy = (typeof homeRentalPaymentCopy)[PaymentLocale];
 
 type Payment = {
-  category: keyof typeof categories;
+  category: keyof PaymentCopy["categories"];
   amountGrosz: number;
   dueOn: string;
   periodFrom?: string;
@@ -64,17 +67,17 @@ function readAmount(form: FormData) {
   return /^\d{1,8}(\.\d{1,2})?$/.test(value) ? Math.round(Number(value) * 100) : 0;
 }
 
-function AmountField({ maxGrosz }: { maxGrosz?: number }) {
+function AmountField({ label, maxGrosz }: { label: string; maxGrosz?: number }) {
   return (
     <label className={fields.field}>
-      <span>Kwota (PLN)</span>
+      <span>{label}</span>
       <input className={fields.control} name="amountPln" inputMode="decimal" placeholder="0,00" required
         defaultValue={maxGrosz && (maxGrosz / 100).toFixed(2).replace(".", ",")} />
     </label>
   );
 }
 
-function AddPayment({ payments, onAdd }: { payments: Payment[]; onAdd: (payment: Payment) => void }) {
+function AddPayment({ copy, payments, onAdd }: { copy: PaymentCopy; payments: Payment[]; onAdd: (payment: Payment) => void }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState<VariableCategory>("administrative");
   const [message, setMessage] = useState("");
@@ -88,61 +91,61 @@ function AddPayment({ payments, onAdd }: { payments: Payment[]; onAdd: (payment:
     const periodFrom = String(form.get("periodFrom"));
     const periodTo = String(form.get("periodTo") ?? "");
     const dueOn = String(form.get("dueOn"));
-    if (!amountGrosz) return setMessage("Wpisz dodatnią kwotę z dokładnością do grosza.");
-    if (electricity && periodTo < periodFrom) return setMessage("Sprawdź daty okresu rozliczeniowego.");
+    if (!amountGrosz) return setMessage(copy.invalidAmount);
+    if (electricity && periodTo < periodFrom) return setMessage(copy.invalidPeriod);
     if (payments.some((p) => p.category === category && p.periodFrom &&
       p.periodFrom <= (periodTo || periodFrom) && periodFrom <= (p.periodTo || p.periodFrom))) {
-      return setMessage("Ten okres jest już uwzględniony w harmonogramie.");
+      return setMessage(copy.duplicatePeriod);
     }
     onAdd({ category, amountGrosz, dueOn, periodFrom, periodTo, transactions: [] });
     setOpen(false);
-    setMessage("Dodano pozycję do harmonogramu na tej stronie.");
+    setMessage(copy.paymentAdded);
   }
 
   return (
     <div>
       <button type="button" className={styles.actionButton} aria-expanded={open} aria-controls="owner-demo-widget-editor"
         onClick={() => { setOpen(!open); setMessage(""); }}>
-        {open ? "Zwiń formularz" : "Dodaj płatność"}
+        {open ? copy.closeForm : copy.addPayment}
       </button>
       {open && (
         <form id="owner-demo-widget-editor" className={`${fields.form} ${fields.compact}`} onSubmit={add}>
           <div className={layout.grid}>
             <label className={fields.field}>
-              <span>Rodzaj płatności</span>
+              <span>{copy.category}</span>
               <select className={fields.control} value={category} onChange={(event) => {
                 setCategory(event.target.value as VariableCategory);
                 setMessage("");
               }}>
-                {Object.entries(variableCategories).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                {variableCategoryCodes.map((code) => <option key={code} value={code}>{copy.categories[code]}</option>)}
               </select>
             </label>
             <label className={fields.field}>
-              <span>Okres rozliczeniowy{electricity && " od"}</span>
+              <span>{electricity ? copy.periodStart : copy.period}</span>
               <input key={category} className={fields.control} type={electricity ? "date" : "month"} name="periodFrom" required
                 min={electricity ? startsOn : startsOn.slice(0, 7)} max={electricity ? endsOn : endsOn.slice(0, 7)}
                 defaultValue={electricity ? "2027-01-01" : "2027-02"} />
             </label>
             {electricity && (
               <label className={fields.field}>
-                <span>Okres rozliczeniowy do</span>
+                <span>{copy.periodEnd}</span>
                 <input className={fields.control} type="date" name="periodTo" required min={startsOn} max={endsOn} defaultValue="2027-01-31" />
               </label>
             )}
-            <AmountField />
+            <AmountField label={copy.amount} />
             <label className={fields.field}>
-              <span>Termin płatności</span>
+              <span>{copy.deadline}</span>
               <input className={fields.control} type="date" name="dueOn" required min={startsOn} defaultValue="2027-02-10" />
             </label>
             {requiresStatement(category, "charge") ? (
-              <p className={styles.muted}>Podgląd rozliczenia pojawi się przy tej opłacie.</p>
+              <p className={styles.muted}>{copy.statementAvailable}</p>
             ) : (
               <label className={layout.wide}>
-                <input type="checkbox" required /> Potwierdzam, że strony odrębnie uzgodniły tę opłatę.
+                <input type="checkbox" required /> {copy.acceptCharge}
               </label>
             )}
           </div>
-          <button type="submit" className={fields.submit}>Zapisz płatność</button>
+          <button type="submit" className={fields.submit}>{copy.savePayment}</button>
         </form>
       )}
       {message && <p role="status" className={open ? fields.error : fields.success}>{message}</p>}
@@ -150,7 +153,7 @@ function AddPayment({ payments, onAdd }: { payments: Payment[]; onAdd: (payment:
   );
 }
 
-function ConfirmPayment({ maxGrosz, onConfirm }: { maxGrosz: number; onConfirm: (amount: number) => void }) {
+function ConfirmPayment({ copy, maxGrosz, onConfirm }: { copy: PaymentCopy; maxGrosz: number; onConfirm: (amount: number) => void }) {
   const [error, setError] = useState(false);
   return (
     <form className={styles.actionForm} onSubmit={(event) => {
@@ -159,12 +162,12 @@ function ConfirmPayment({ maxGrosz, onConfirm }: { maxGrosz: number; onConfirm: 
       if (!amount || amount > maxGrosz) return setError(true);
       onConfirm(amount);
     }}>
-      <p className={styles.muted}>Wpisz kwotę do odnotowania w harmonogramie (do {price(maxGrosz)}).</p>
+      <p className={styles.muted}>{copy.confirmPrompt(price(maxGrosz))}</p>
       <div className={layout.receipt}>
-        <AmountField maxGrosz={maxGrosz} />
-        <button type="submit" className={styles.actionButton}>Oznacz wpłatę w harmonogramie</button>
+        <AmountField label={copy.amount} maxGrosz={maxGrosz} />
+        <button type="submit" className={styles.actionButton}>{copy.confirmPayment}</button>
       </div>
-      {error && <p role="alert" className={fields.error}>Wpisz dodatnią kwotę do {price(maxGrosz)} z dokładnością do grosza.</p>}
+      {error && <p role="alert" className={fields.error}>{copy.invalidConfirmation(price(maxGrosz))}</p>}
     </form>
   );
 }
@@ -187,7 +190,9 @@ export function useHomeRentalPayments() {
   return { payments, setPayments, schedule, upcoming, nextOutstanding };
 }
 
-export function HomeRentalPayments({ payments, setPayments, schedule, upcoming }: ReturnType<typeof useHomeRentalPayments>) {
+export function HomeRentalPayments({ payments, setPayments, schedule, upcoming, locale = "pl" }:
+  ReturnType<typeof useHomeRentalPayments> & { locale?: PaymentLocale }) {
+  const copy = homeRentalPaymentCopy[locale];
   const receipts = schedule.flatMap(({ transactions }) => transactions.filter(({ action }) => action === "confirm"));
   const total = receipts.reduce((sum, entry) => sum + entry.amountGrosz, 0);
 
@@ -198,60 +203,60 @@ export function HomeRentalPayments({ payments, setPayments, schedule, upcoming }
   }
 
   return (
-    <PortalSection id="owner-demo-widget-payments" title="Harmonogram płatności" icon="payments" headingLevel={5}>
-      <p className={styles.intro}>Stan na <DemoDate value={today} />. Zmiany w harmonogramie znikną po odświeżeniu strony.</p>
-      <AddPayment payments={payments} onAdd={(payment) =>
+    <PortalSection id="owner-demo-widget-payments" title={copy.heading} icon="payments" headingLevel={5}>
+      <p className={styles.intro}>{copy.asOf} <DemoDate value={today} />. {copy.localChanges}</p>
+      <AddPayment copy={copy} payments={payments} onAdd={(payment) =>
         setPayments((current) => [...current, payment].sort((a, b) => a.dueOn.localeCompare(b.dueOn)))} />
       <dl className={styles.summary} aria-live="polite">
-        <div><dt>Wpłaty potwierdzone</dt><dd>{receipts.length} · {price(total)}</dd></div>
+        <div><dt>{copy.confirmedPayments}</dt><dd>{receipts.length} · {price(total)}</dd></div>
         <div>
-          <dt>Najbliższy termin płatności</dt>
-          <dd>{upcoming ? <><DemoDate value={upcoming.dueOn} /> · {price(upcoming.remaining)}</> : "Brak"}</dd>
+          <dt>{copy.nextDeadline}</dt>
+          <dd>{upcoming ? <><DemoDate value={upcoming.dueOn} /> · {price(upcoming.remaining)}</> : copy.noDeadline}</dd>
         </div>
       </dl>
       <ul className={styles.list}>
         {schedule.map(({ category, amountGrosz, dueOn, periodFrom, periodTo = "", declared, confirmed, pending, remaining, transactions }, index) => {
-          const period = periodFrom && billingPeriod(periodFrom, periodTo);
-          const title = periodFrom && isVariableCategory(category) ? transferTitle(category, periodFrom, periodTo, "charge")
-            : category === "rent" ? `CZYNSZ NAJMU ZA ${billingPeriod(dueOn.slice(0, 7), "")}` : "";
+          const period = periodFrom && copy.billingPeriod(periodFrom, periodTo);
+          const title = periodFrom && isVariableCategory(category) ? copy.variableTransferTitle(category, periodFrom, periodTo)
+            : category === "rent" ? copy.rentTransferTitle(dueOn.slice(0, 7)) : "";
           return (
             <li className={styles.entry} key={`${category}-${periodFrom ?? dueOn}`}>
               <div className={styles.entryHeader}>
-                <strong>{categories[category]}</strong>
+                <strong>{copy.categories[category]}</strong>
                 <span className={styles.amount}>{price(amountGrosz)}</span>
               </div>
               <p className={styles.muted}>
-                {period && <>Okres rozliczeniowy {period} · </>}Termin płatności <DemoDate value={dueOn} />
+                {period && <>{copy.period} {period} · </>}{copy.deadline} <DemoDate value={dueOn} />
               </p>
               {requiresStatement(category, "charge") && (
                 <details>
-                  <summary className={styles.referenceLink}>Dokument rozliczeniowy</summary>
+                  <summary className={styles.referenceLink}>{copy.statement}</summary>
                   <div className={styles.callout}>
-                    <strong>Rozliczenie · {categories[category]}</strong>
-                    <p>Okres rozliczeniowy {period}</p>
-                    <p>Należność · {price(amountGrosz)}</p>
+                    <strong>{copy.statementHeading} · {copy.categories[category]}</strong>
+                    <p>{copy.period} {period}</p>
+                    <p>{copy.due} · {price(amountGrosz)}</p>
                   </div>
                 </details>
               )}
-              {title && <p>Tytuł przelewu: <strong>{title}</strong></p>}
+              {title && <p>{copy.transferTitle}: <strong>{title}</strong></p>}
               <div className={styles.badges}>
                 <span className={styles.badge} data-tone={!remaining ? "positive" : undefined}>
-                  {!remaining ? "Opłacono" : pending ? "Oczekuje na potwierdzenie" : "Oczekuje na płatność"}
+                  {!remaining ? copy.paid : pending ? copy.pendingConfirmation : copy.pendingPayment}
                 </span>
-                {remaining > 0 && dueOn < today && <span className={styles.badge} data-tone="due">Termin płatności minął</span>}
+                {remaining > 0 && dueOn < today && <span className={styles.badge} data-tone="due">{copy.overdue}</span>}
               </div>
               <dl className={styles.facts}>
-                <div><dt>Należność</dt><dd>{price(amountGrosz)}</dd></div>
-                <div><dt>Zadeklarowano</dt><dd>{price(declared)}</dd></div>
-                <div><dt>Potwierdzono</dt><dd>{price(confirmed)}</dd></div>
-                <div><dt>Pozostało do zapłaty</dt><dd>{price(remaining)}</dd></div>
+                <div><dt>{copy.due}</dt><dd>{price(amountGrosz)}</dd></div>
+                <div><dt>{copy.declared}</dt><dd>{price(declared)}</dd></div>
+                <div><dt>{copy.confirmed}</dt><dd>{price(confirmed)}</dd></div>
+                <div><dt>{copy.outstanding}</dt><dd>{price(remaining)}</dd></div>
               </dl>
               {transactions.map(({ action, amountGrosz, at }, i) => (
                 <p className={styles.muted} key={i}>
-                  {action === "declare" ? "Deklaracja najemcy" : "Potwierdzenie właściciela"} · {price(amountGrosz)} · <DemoDate value={at} />
+                  {action === "declare" ? copy.tenantDeclaration : copy.ownerConfirmation} · {price(amountGrosz)} · <DemoDate value={at} />
                 </p>
               ))}
-              {pending > 0 && <ConfirmPayment key={pending} maxGrosz={pending} onConfirm={(amount) => confirm(index, amount)} />}
+              {pending > 0 && <ConfirmPayment key={pending} copy={copy} maxGrosz={pending} onConfirm={(amount) => confirm(index, amount)} />}
             </li>
           );
         })}
