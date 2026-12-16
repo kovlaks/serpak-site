@@ -15,6 +15,7 @@ const pl = {
   asOf: "Stan na",
   localChanges: "Zmiany w harmonogramie znikną po odświeżeniu strony.",
   amount: "Kwota (PLN)",
+  decimalSeparator: ",",
   invalidAmount: "Wpisz dodatnią kwotę z dokładnością do grosza.",
   invalidPeriod: "Sprawdź daty okresu rozliczeniowego.",
   duplicatePeriod: "Ten okres jest już uwzględniony w harmonogramie.",
@@ -72,6 +73,7 @@ const ru: typeof pl = {
   asOf: "По состоянию на",
   localChanges: "Изменения в графике сбросятся при обновлении страницы.",
   amount: "Сумма (PLN)",
+  decimalSeparator: ",",
   invalidAmount: "Введите положительную сумму с точностью до гроша.",
   invalidPeriod: "Проверьте даты расчётного периода.",
   duplicatePeriod: "Этот период уже есть в графике.",
@@ -107,4 +109,66 @@ const ru: typeof pl = {
   ownerConfirmation: "Подтверждение собственника",
 };
 
-export const homeRentalPaymentCopy = { pl, ru };
+const enCategories = {
+  rent: "Rent",
+  deposit: "Security Deposit",
+  administrative: "Building Administration Fees",
+  electricity: "Electricity",
+  internet: "Internet",
+  other: "Other Agreed Charges",
+};
+
+const englishMonthFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+const englishDayFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+function englishBillingPeriod(from: string, to: string) {
+  if (!to) return englishMonthFormat.format(new Date(`${from}-01T00:00:00Z`));
+  return `${englishDayFormat.format(new Date(`${from}T00:00:00Z`))} – ${englishDayFormat.format(new Date(`${to}T00:00:00Z`))}`;
+}
+
+const en: typeof pl = {
+  categories: enCategories,
+  billingPeriod: englishBillingPeriod,
+  rentTransferTitle: (month) => `${enCategories.rent} for ${englishBillingPeriod(month, "")}`,
+  variableTransferTitle: (category, from, to) => `${enCategories[category]} for ${englishBillingPeriod(from, to)}`,
+  heading: "Payment Schedule",
+  asOf: "As of",
+  localChanges: "Changes to the schedule reset when you refresh the page.",
+  amount: "Amount (PLN)",
+  decimalSeparator: ".",
+  invalidAmount: "Enter a positive amount with up to two decimal places.",
+  invalidPeriod: "Check the start and end dates of the billing period.",
+  duplicatePeriod: "This billing period is already in the schedule.",
+  paymentAdded: "Added to the schedule on this page.",
+  closeForm: "Close Form",
+  addPayment: "Add Payment",
+  category: "Payment Type",
+  period: "Billing Period",
+  periodStart: "Billing Period Start",
+  periodEnd: "Billing Period End",
+  deadline: "Payment Due Date",
+  statementAvailable: "The supporting document preview will appear with this charge.",
+  acceptCharge: "I confirm that both parties agreed to this charge separately.",
+  savePayment: "Save Payment",
+  confirmPrompt: (max) => `Enter the amount to record in the schedule (up to ${max}).`,
+  confirmPayment: "Record Payment in Schedule",
+  invalidConfirmation: (max) => `Enter a positive amount up to ${max} with up to two decimal places.`,
+  confirmedPayments: "Confirmed Payments",
+  nextDeadline: "Next Payment Due",
+  noDeadline: "None",
+  statement: "Supporting Document",
+  statementHeading: "Charge Breakdown",
+  transferTitle: "Payment Reference",
+  paid: "Paid",
+  pendingConfirmation: "Awaiting Confirmation",
+  pendingPayment: "Awaiting Payment",
+  overdue: "Overdue",
+  due: "Amount Due",
+  declared: "Reported",
+  confirmed: "Confirmed",
+  outstanding: "Remaining Balance",
+  tenantDeclaration: "Payment Reported by Tenant",
+  ownerConfirmation: "Payment Confirmed by Owner",
+};
+
+export const homeRentalPaymentCopy = { pl, ru, en };
