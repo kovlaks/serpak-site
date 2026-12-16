@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { RentalPayment } from "../../../../lib/rental-data";
-import { isVariableCategory, requiresStatement, transferTitle, variableCategories, type PaymentKind, type VariableCategory } from "../../../../lib/rental-payments";
+import { billingPeriod, isVariableCategory, requiresStatement, transferTitle, variableCategories, type PaymentKind, type VariableCategory } from "../../../../lib/rental-payments";
 import { Feedback, FormFields, SubmitButton, useRentalForm, type FormIdentity } from "./RentalForms";
 import styles from "./rental-portal.module.css";
 import fields from "./property-inquiry-form.module.css";
@@ -59,7 +59,12 @@ export function PaymentAmountForm({ action, tenancyId, initialSubmissionId, inte
   );
 }
 
+export type EditorHandle = { open: (category: "administrative" | "electricity") => void };
+
 type EditorProps = FormIdentity & {
+  ref?: Ref<EditorHandle>;
+  month?: string;
+  onSelectMonth?: (month: string) => void;
   payment?: RentalPayment;
   today: string;
   startsOn?: string;
@@ -68,14 +73,14 @@ type EditorProps = FormIdentity & {
   paymentDay?: number;
 };
 
-function initialDraft(today: string, payment?: RentalPayment) {
+function initialDraft(month: string, payment?: RentalPayment) {
   const { variable } = payment ?? {};
   const category: VariableCategory = isVariableCategory(payment?.category) ? payment.category : "administrative";
   const kind: PaymentKind = variable?.kind ?? "charge";
   return {
     category,
     kind,
-    periodFrom: variable?.periodFrom ?? today.slice(0, 7),
+    periodFrom: variable?.periodFrom ?? month,
     periodTo: variable?.periodTo ?? "",
     amount: payment ? pln(payment.amountGrosz) : "",
     dueOn: payment?.dueOn,
@@ -121,13 +126,18 @@ function CancelPaymentForm({ action, tenancyId, initialSubmissionId, payment }: 
   );
 }
 
-export function PaymentEditor({ payment, today, startsOn, endsOn, utilitiesFrom, paymentDay, ...identity }: EditorProps) {
+export function PaymentEditor({ payment, today, startsOn, endsOn, utilitiesFrom, paymentDay,
+  ref, month = today.slice(0, 7), onSelectMonth, ...identity }: EditorProps) {
   const id = useId();
   const [panel, setPanel] = useState<"editor" | "cancel" | null>(null);
-  const [draft, setDraft] = useState(() => initialDraft(today, payment));
+  const draftMonth = useRef(month);
+  const [draft, setDraft] = useState(() => initialDraft(month, payment));
   const [showSuccess, setShowSuccess] = useState(true);
+  const [createdMonth, setCreatedMonth] = useState("");
   const { state, dispatch, submissionId, formRef, pending } = useRentalForm(identity.action, identity.initialSubmissionId, () => {
-    setDraft(initialDraft(today, payment));
+    if (!payment) setCreatedMonth(dueOn.slice(0, 7));
+    draftMonth.current = month;
+    setDraft(initialDraft(month, payment));
     setPanel(null);
     setShowSuccess(true);
   });
@@ -137,11 +147,40 @@ export function PaymentEditor({ payment, today, startsOn, endsOn, utilitiesFrom,
   const earliest = electricity || (category === "administrative" && kind !== "charge") ? utilitiesFrom ?? startsOn : startsOn;
   const requiresDocument = requiresStatement(category, kind);
   const dueOn = draft.dueOn ?? (credit ? today : suggestedDueOn(electricity ? periodTo : periodFrom, paymentDay));
+
+  function periodFor(category: VariableCategory) {
+    if (category !== "electricity") return { periodFrom: month, periodTo: "" };
+    const start = utilitiesFrom ?? startsOn;
+    const end = suggestedDueOn(month, 31);
+    return {
+      periodFrom: start?.startsWith(month) ? start : `${month}-01`,
+      periodTo: endsOn?.startsWith(month) ? endsOn : end,
+    };
+  }
+
+  useImperativeHandle(ref, () => ({
+    open(category) {
+      if (pending) return;
+      draftMonth.current = month;
+      setDraft({ ...initialDraft(month), category, ...periodFor(category) });
+      setShowSuccess(false);
+      setPanel("editor");
+      requestAnimationFrame(() => formRef.current?.querySelector("select")?.focus());
+    },
+  }));
+
   return (
-    <div>
+    <div className={payment ? undefined : layout.creator}>
       <div className={styles.badges}>
         <button type="button" className={styles.actionButton} aria-controls={id} aria-expanded={panel === "editor"} disabled={pending}
-          onClick={() => { setShowSuccess(false); setPanel(panel === "editor" ? null : "editor"); }}>
+          onClick={() => {
+            if (!payment && !panel && draftMonth.current !== month) {
+              draftMonth.current = month;
+              setDraft(initialDraft(month));
+            }
+            setShowSuccess(false);
+            setPanel(panel === "editor" ? null : "editor");
+          }}>
           {panel === "editor" ? "Zwiń formularz" : payment ? "Popraw pozycję" : "Dodaj płatność"}
         </button>
         {payment && (
@@ -151,7 +190,16 @@ export function PaymentEditor({ payment, today, startsOn, endsOn, utilitiesFrom,
           </button>
         )}
       </div>
-      {showSuccess && state.ok && <Feedback state={state} success={payment ? "Zapisano korektę." : "Dodano płatność do harmonogramu."} />}
+      {showSuccess && state.ok && (
+        <div className={styles.badges}>
+          <Feedback state={state} success={payment ? "Zapisano korektę." : "Dodano płatność do harmonogramu."} />
+          {onSelectMonth && createdMonth && createdMonth !== month && (
+            <button type="button" className={styles.actionButton} onClick={() => onSelectMonth(createdMonth)}>
+              Pokaż płatność · {billingPeriod(createdMonth, "")}
+            </button>
+          )}
+        </div>
+      )}
       {payment && (
         <div id={`${id}-cancel`} hidden={panel !== "cancel"}>
           <CancelPaymentForm {...identity} payment={payment} />
@@ -169,7 +217,7 @@ export function PaymentEditor({ payment, today, startsOn, endsOn, utilitiesFrom,
                   const next = event.target.value as VariableCategory;
                   const changePeriod = (next === "electricity") !== electricity;
                   setDraft({ ...draft, category: next, agreed: false,
-                    periodFrom: changePeriod ? "" : periodFrom, periodTo: changePeriod ? "" : periodTo });
+                    ...(changePeriod ? { ...periodFor(next), dueOn: undefined } : {}) });
                 }}>
                 {Object.entries(variableCategories).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
               </select>

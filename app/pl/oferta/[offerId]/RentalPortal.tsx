@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { OwnerDocumentLink } from "../../../../lib/owner-document-links";
 import { readRentalData, rentalToday, type RentalTenancy } from "../../../../lib/rental-data";
 import { formatRentalPrice, getRentalServices, type RentalRole, type RentalService } from "../../../../lib/rental-services";
 import { availableAmount, missingStatement } from "../../../../lib/rental-ledger";
 import { billingPeriod, isVariableCategory, transferTitle, variableCategories } from "../../../../lib/rental-payments";
 import OwnerPortalTabs from "./OwnerPortalTabs";
+import PaymentDashboard, { TransferTitle } from "./PaymentDashboard";
+import dashboard from "./payment-dashboard.module.css";
 import { PaymentAmountForm, PaymentEditor } from "./PaymentForms";
 import PortalSection from "./PortalSection";
 import { RentalMutation, RepairForm, ServiceInquiryForm, ServiceInquiryProvider, ServiceShortcut } from "./RentalForms";
@@ -78,110 +80,210 @@ function RentalContacts({ id, role, contacts }: { id: string; role: RentalRole; 
   );
 }
 
-const paymentCategories = { ...variableCategories, rent: "Czynsz najmu", deposit: "Kaucja" };
-
-function RentalPayments({ id, role, payments, today, totalConfirmedGrosz, enabled, paymentDay, startsOn, endsOn, utilitiesFrom, ...form }: ActionProps & {
-  id: string;
+type Payment = RentalData["payments"][number];
+type ScheduleProps = ActionProps & Pick<RentalTenancy, "paymentDay" | "startsOn" | "endsOn" | "utilitiesFrom"> & {
   role: RentalRole;
-  payments: RentalData["payments"];
   today: string;
-  totalConfirmedGrosz: number;
   enabled: boolean;
-} & Pick<RentalTenancy, "paymentDay" | "startsOn" | "endsOn" | "utilitiesFrom">) {
+};
+
+const changeLabels = {
+  create: "Dodano pozycję",
+  edit: "Skorygowano pozycję",
+  cancel: "Anulowano pozycję",
+  "clear-declaration": "Cofnięto deklarację",
+  "clear-confirmation": "Cofnięto potwierdzenie",
+};
+
+function isCharge(payment: Payment) {
+  return !payment.cancelled && payment.variable?.kind !== "credit";
+}
+
+function PaymentRow({ payment, role, today, enabled, paymentDay, startsOn, endsOn, utilitiesFrom, ...form }:
+  ScheduleProps & { payment: Payment }) {
+  const { id, description, category, dueOn, amountGrosz, declaredGrosz, confirmedGrosz, pendingGrosz,
+    variable, cancelled, version, transactions, changes } = payment;
   const owner = role === "owner";
-  const editor = { ...form, paymentDay, today, startsOn, endsOn, utilitiesFrom };
-  const charges = payments.filter(({ cancelled, variable }) => !cancelled && variable?.kind !== "credit");
+  const intent = owner ? "confirm-payment" : "declare-payment";
+  const credit = variable?.kind === "credit";
+  const remaining = amountGrosz - confirmedGrosz;
+  const state = remaining === 0 ? "paid" : confirmedGrosz ? "partial" : pendingGrosz ? "pending" : "unpaid";
+  const maxGrosz = availableAmount(payment, !owner);
+  const title = variable && isVariableCategory(category)
+    ? transferTitle(category, variable.periodFrom, variable.periodTo, variable.kind)
+    : category === "rent" ? `CZYNSZ NAJMU ZA ${billingPeriod(dueOn.slice(0, 7), "")}` : "";
+  const label = category === "rent" ? "Czynsz najmu" : category === "administrative" ? variableCategories.administrative : description;
+  return (
+    <li className={dashboard.row}>
+      <details>
+        <summary>
+          <span className={dashboard.name}>
+            {category === "deposit" && (
+              <span className={dashboard.circle} data-state={state} aria-hidden="true"
+                style={remaining > 0 ? {
+                  "--confirmed": `${100 * confirmedGrosz / amountGrosz}%`,
+                  "--covered": `${100 * (confirmedGrosz + pendingGrosz) / amountGrosz}%`,
+                } as CSSProperties : undefined}>
+                {state === "paid" && <svg viewBox="0 0 16 16"><path d="m3 8 3 3 7-7" /></svg>}
+              </span>
+            )}
+            {variable?.kind === "supplement" ? "Dopłata · " : ""}{label}
+          </span>
+          <span className={styles.amount}>
+            <span className="sr-only">{credit ? "Nadpłata" : "Należność"}: </span>{formatRentalPrice(amountGrosz)}
+          </span>
+          <span className={dashboard.due}>
+            <span className="sr-only">{credit ? "Data rozliczenia" : "Termin płatności"}: </span>
+            <RentalDate value={dueOn} compact />
+          </span>
+          <span className={dashboard.status}>
+            {cancelled || credit ? <span className={styles.badge}>{cancelled ? "Anulowano" : "Nadpłata"}</span> : (
+              <>
+                {state === "paid" && <span className={styles.badge} data-tone="positive">Opłacono</span>}
+                {state === "unpaid" && <span className={styles.badge}>Oczekuje na płatność</span>}
+                {state === "partial" && <span className={styles.badge}>Częściowo opłacono</span>}
+                {pendingGrosz > 0 && <span className={styles.badge} data-tone="due">Oczekuje na potwierdzenie</span>}
+                {remaining > 0 && dueOn < today && <span className={styles.badge} data-tone="due">Termin płatności minął</span>}
+              </>
+            )}
+          </span>
+          <svg className={dashboard.arrow} viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </summary>
+        <div className={dashboard.details}>
+          {description !== label && <strong>{description}</strong>}
+          {variable && <p>Okres rozliczeniowy: {billingPeriod(variable.periodFrom, variable.periodTo)}</p>}
+          {variable?.reference && <p>Numer rozliczenia: {variable.reference}</p>}
+          {!cancelled && variable?.documentUrl && (
+            <a className={styles.referenceLink} href={variable.documentUrl} target="_blank" rel="noopener noreferrer">Dokument rozliczeniowy</a>
+          )}
+          {!cancelled && missingStatement(payment) && (
+            <p className={styles.muted}>Dokument rozliczeniowy jest niedostępny. Skontaktuj się z agencją.</p>
+          )}
+          {!cancelled && credit && <p className={styles.muted}>Nadpłata do rozliczenia. Wpis nie oznacza zwrotu pieniędzy ani potrącenia z innych należności.</p>}
+          {isCharge(payment) && (
+            <>
+              <dl className={dashboard.figures}>
+                <div><dt>Zadeklarowano</dt><dd>{formatRentalPrice(declaredGrosz)}</dd></div>
+                <div><dt>Potwierdzono</dt><dd>{formatRentalPrice(confirmedGrosz)}</dd></div>
+                <div><dt>Pozostało do zapłaty</dt><dd>{formatRentalPrice(remaining)}</dd></div>
+                {pendingGrosz > 0 && (
+                  <>
+                    <div><dt>Oczekuje na potwierdzenie</dt><dd>{formatRentalPrice(pendingGrosz)}</dd></div>
+                    {!owner && <div><dt>Do przelania</dt><dd>{formatRentalPrice(availableAmount(payment, true))}</dd></div>}
+                  </>
+                )}
+              </dl>
+              {title && <TransferTitle key={title} title={title} />}
+              {transactions.length > 0 && (
+                <div>
+                  <h5>Historia wpłat</h5>
+                  {transactions.map((entry, index) => (
+                    <p className={styles.muted} key={index}>
+                      {entry.action === "declare" ? "Deklaracja najemcy" : "Potwierdzenie właściciela"} · {formatRentalPrice(entry.amountGrosz)} · <RentalDate value={entry.at} />
+                    </p>
+                  ))}
+                </div>
+              )}
+              {enabled ? maxGrosz > 0 && (owner || !missingStatement(payment)) && (
+                <PaymentAmountForm key={version} {...form} initialSubmissionId={randomUUID()} intent={intent}
+                  recordId={id} version={version} maxGrosz={maxGrosz} />
+              ) : !(owner ? confirmedGrosz : declaredGrosz) && (
+                <RentalMutation {...form} recordId={id} initialSubmissionId={randomUUID()} intent={intent}>
+                  {owner ? "Potwierdź otrzymanie wpłaty" : "Oznacz płatność jako wysłaną"}
+                </RentalMutation>
+              )}
+            </>
+          )}
+          {changes.length > 0 && (
+            <div>
+              <h5>Historia zmian</h5>
+              {changes.map((change, index) => (
+                <p className={styles.muted} key={index}>
+                  {changeLabels[change.action]}{change.amountGrosz !== undefined && ` · ${formatRentalPrice(change.amountGrosz)}`} · <RentalDate value={change.at} />
+                </p>
+              ))}
+            </div>
+          )}
+          {owner && enabled && variable && !payment.hasTransactions && !cancelled && (
+            <PaymentEditor key={version} {...form} {...{ today, startsOn, endsOn, utilitiesFrom, paymentDay }}
+              initialSubmissionId={randomUUID()} payment={payment} />
+          )}
+        </div>
+      </details>
+    </li>
+  );
+}
+
+function RentalPayments({ id, payments, totalConfirmedGrosz, depositGrosz, ...schedule }: ScheduleProps & {
+  id: string;
+  payments: Payment[];
+  totalConfirmedGrosz: number;
+  depositGrosz?: number;
+}) {
+  const { today, startsOn, endsOn, role, enabled, ...form } = schedule;
+  const charges = payments.filter(isCharge);
   const receiptCount = charges.reduce((count, { transactions }) =>
     count + transactions.filter((entry) => entry.action === "confirm").length, 0);
   const upcoming = charges.find(({ dueOn, amountGrosz, confirmedGrosz }) => dueOn >= today && confirmedGrosz < amountGrosz);
-  const nextAmount = upcoming && formatRentalPrice(upcoming.amountGrosz - upcoming.confirmedGrosz);
-  const intent = owner ? "confirm-payment" : "declare-payment";
+  const overdue = charges.reduce((sum, item) => item.dueOn < today ? sum + item.amountGrosz - item.confirmedGrosz : sum, 0);
+  const deposits = payments.filter((item) => item.category === "deposit");
+  const required = depositGrosz ?? deposits.reduce((sum, item) => sum + item.amountGrosz, 0);
+  const received = deposits.reduce((sum, item) => sum + item.confirmedGrosz, 0);
+  const renderRow = (payment: Payment) => <PaymentRow key={payment.id} payment={payment} {...schedule} />;
+
+  const byMonth = new Map<string, Payment[]>();
+  for (const payment of payments) {
+    if (payment.category === "deposit") continue;
+    const month = payment.dueOn.slice(0, 7);
+    const group = byMonth.get(month) ?? [];
+    group.push(payment);
+    byMonth.set(month, group);
+  }
+  const months = Array.from(byMonth, ([month, group]) => {
+    const billed = group.filter(isCharge);
+    return {
+      month,
+      amount: billed.reduce((sum, item) => sum + item.amountGrosz, 0),
+      confirmed: billed.reduce((sum, item) => sum + item.confirmedGrosz, 0),
+      pending: billed.reduce((sum, item) => sum + item.pendingGrosz, 0),
+      rows: group.map((item) => ({ id: item.id, category: item.category, charge: isCharge(item), content: renderRow(item) })),
+    };
+  });
+  const dates = [startsOn, endsOn, payments[0]?.dueOn, payments.at(-1)?.dueOn].filter((d): d is string => !!d);
+  if (!dates.length || (!!startsOn !== !!endsOn)) dates.push(today);
+  dates.sort();
+
   return (
     <PortalSection id={id} title="Harmonogram płatności" icon="payments"
-      summary={upcoming && <>Następna płatność: <RentalDate value={upcoming.dueOn} compact /> · {nextAmount}</>}>
-      {owner && enabled && <PaymentEditor {...editor} initialSubmissionId={randomUUID()} />}
-      {payments.length ? (
-        <>
-          <p className={styles.intro}>Przelewy odbywają się poza Strefą najmu. Saldo zmienia się po potwierdzeniu wpływu przez właściciela.
-            {enabled && " Każdy przelew wymaga osobnego zgłoszenia. Wspólny dostęp najemców nie pozwala ustalić, kto wysłał zgłoszenie."}</p>
-          <dl className={styles.summary}>
-            <div>
-              <dt>Wpłaty potwierdzone</dt>
-              <dd>{receiptCount} · {formatRentalPrice(totalConfirmedGrosz)}</dd>
-            </div>
-            <div>
-              <dt>Najbliższy termin płatności</dt>
-              <dd>{upcoming ? <><RentalDate value={upcoming.dueOn} /> · {nextAmount}</> : "Brak"}</dd>
-            </div>
+      summary={upcoming && <>Następna płatność: <RentalDate value={upcoming.dueOn} compact /> · {formatRentalPrice(upcoming.amountGrosz - upcoming.confirmedGrosz)}</>}>
+      <PaymentDashboard today={today} first={dates[0].slice(0, 7)} last={dates[dates.length - 1].slice(0, 7)} months={months}
+        editor={role === "owner" && enabled ? { ...form, today, startsOn, endsOn, initialSubmissionId: randomUUID() } : undefined}
+        overview={
+          <dl className={dashboard.totals}>
+            <div><dt>Wpłaty potwierdzone</dt><dd>{receiptCount} · {formatRentalPrice(totalConfirmedGrosz)}</dd></div>
+            <div><dt>Zaległości</dt><dd data-overdue={overdue > 0}>{formatRentalPrice(overdue)}</dd></div>
           </dl>
-          <ul className={styles.list}>
-            {payments.map((payment) => {
-              const { id: recordId, description, category, dueOn, amountGrosz, declaredGrosz, confirmedGrosz,
-                variable, cancelled, version, transactions } = payment;
-              const credit = variable?.kind === "credit";
-              const remaining = amountGrosz - confirmedGrosz;
-              const paid = remaining === 0;
-              const maxGrosz = availableAmount(payment, !owner);
-              const title = variable && isVariableCategory(category)
-                ? transferTitle(category, variable.periodFrom, variable.periodTo, variable.kind)
-                : category === "rent" ? `CZYNSZ NAJMU ZA ${billingPeriod(dueOn.slice(0, 7), "")}` : "";
-              return (
-                <li key={recordId} className={styles.entry}>
-                  <div className={styles.entryHeader}>
-                    <h4>{cancelled ? "Anulowano · " : credit ? "Nadpłata · " : variable?.kind === "supplement" ? "Dopłata · " : ""}{description}</h4>
-                    <span className={styles.amount}>{formatRentalPrice(amountGrosz)}</span>
-                  </div>
-                  <p className={styles.muted}>
-                    {variable ? <>Okres rozliczeniowy {billingPeriod(variable.periodFrom, variable.periodTo)}</> : paymentCategories[category]}
-                    {" · "}{credit ? "Data rozliczenia" : "Termin płatności"} <RentalDate value={dueOn} />
-                  </p>
-                  {variable?.reference && <p>Numer rozliczenia: {variable.reference}</p>}
-                  {!cancelled && variable?.documentUrl && (
-                    <a className={styles.referenceLink} href={variable.documentUrl} target="_blank" rel="noopener noreferrer">Dokument rozliczeniowy</a>
-                  )}
-                  {!cancelled && missingStatement(payment) && (
-                    <p className={styles.muted}>Dokument rozliczeniowy jest niedostępny. Skontaktuj się z agencją.</p>
-                  )}
-                  {!cancelled && credit && <p className={styles.muted}>Nadpłata do rozliczenia. Wpis nie oznacza zwrotu pieniędzy ani potrącenia z innych należności.</p>}
-                  {!cancelled && !credit && (
-                    <>
-                      {title && <p>Tytuł przelewu: <strong>{title}</strong></p>}
-                      <div className={styles.badges}>
-                        <span className={styles.badge} data-tone={paid ? "positive" : undefined}>
-                          {paid ? "Opłacono" : payment.pendingGrosz > 0 ? "Oczekuje na potwierdzenie" : "Oczekuje na płatność"}
-                        </span>
-                        {!paid && dueOn < today && <span className={styles.badge} data-tone="due">Termin płatności minął</span>}
-                      </div>
-                      <dl className={styles.facts}>
-                        <div><dt>Należność</dt><dd>{formatRentalPrice(amountGrosz)}</dd></div>
-                        <div><dt>Zadeklarowano</dt><dd>{formatRentalPrice(declaredGrosz)}</dd></div>
-                        <div><dt>Potwierdzono</dt><dd>{formatRentalPrice(confirmedGrosz)}</dd></div>
-                        <div><dt>Pozostało do zapłaty</dt><dd>{formatRentalPrice(remaining)}</dd></div>
-                      </dl>
-                      {transactions.map((entry, index) => (
-                        <p className={styles.muted} key={index}>
-                          {entry.action === "declare" ? "Deklaracja najemcy" : "Potwierdzenie właściciela"} · {formatRentalPrice(entry.amountGrosz)} · <RentalDate value={entry.at} />
-                        </p>
-                      ))}
-                      {enabled ? maxGrosz > 0 && (owner || !missingStatement(payment)) && (
-                        <PaymentAmountForm key={version} {...form} initialSubmissionId={randomUUID()} intent={intent}
-                          recordId={recordId} version={version} maxGrosz={maxGrosz} />
-                      ) : !(owner ? confirmedGrosz : declaredGrosz) && (
-                        <RentalMutation {...form} recordId={recordId} initialSubmissionId={randomUUID()} intent={intent}>
-                          {owner ? "Potwierdź otrzymanie wpłaty" : "Oznacz płatność jako wysłaną"}
-                        </RentalMutation>
-                      )}
-                    </>
-                  )}
-                  {owner && enabled && variable && !payment.hasTransactions && !cancelled && (
-                    <PaymentEditor key={version} {...editor} initialSubmissionId={randomUUID()} payment={payment} />
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </>
-      ) : <p className={styles.muted}>Harmonogram płatności nie został jeszcze udostępniony.</p>}
+        }
+        deposit={deposits.length || required ? (
+          <section aria-label="Kaucja" className={dashboard.deposit}>
+            <div className={dashboard.depositHeader}>
+              <h4>Kaucja</h4>
+              <dl className={dashboard.breakdown}>
+                <div><dt>Wymagana kaucja</dt><dd>{formatRentalPrice(required)}</dd></div>
+                <div><dt>Potwierdzono</dt><dd>{formatRentalPrice(received)}</dd></div>
+              </dl>
+              {received >= required && deposits.every((payment) => payment.confirmedGrosz === payment.amountGrosz) &&
+                <span className={styles.badge} data-tone="positive">Kaucja wpłacona w całości</span>}
+            </div>
+            {deposits.length ? <ol>{deposits.map(renderRow)}</ol> : <p className={styles.muted}>Brak harmonogramu rat.</p>}
+          </section>
+        ) : null}
+      />
+      <p className={styles.muted}>
+        {payments.length ? "Przelewy odbywają się poza Strefą najmu. Saldo zmienia się po potwierdzeniu wpływu przez właściciela."
+          : "Harmonogram płatności nie został jeszcze udostępniony."}
+        {enabled && " Każdy przelew wymaga osobnego zgłoszenia. Wspólny dostęp najemców nie pozwala ustalić, kto wysłał zgłoszenie."}
+      </p>
     </PortalSection>
   );
 }
@@ -428,7 +530,7 @@ export default async function RentalPortal({ offerId, role, tenancy, agency, rep
     <>
       <RentalPayments {...form} id={id("payments")} role={role} payments={data.payments} today={today}
         enabled={data.variablePaymentsEnabled} totalConfirmedGrosz={data.totalConfirmedGrosz} paymentDay={tenancy.paymentDay} startsOn={tenancy.startsOn}
-        endsOn={tenancy.endsOn} utilitiesFrom={tenancy.utilitiesFrom} />
+        endsOn={tenancy.endsOn} utilitiesFrom={tenancy.utilitiesFrom} depositGrosz={tenancy.depositGrosz} />
       {role === "owner"
         ? <RentalDocuments id={id("documents")} role={role} documents={data.ownerDocuments} />
         : <RentalDocuments id={id("documents")} role={role} documents={data.tenantDocuments} />}

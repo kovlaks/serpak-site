@@ -48,13 +48,19 @@ export type RentalRepair = {
 
 export type RentalRenewal = { interested: boolean; reportedAt?: string; withdrawnAt?: string };
 
+type PaymentChange = {
+  action: "create" | "edit" | "cancel" | "clear-declaration" | "clear-confirmation";
+  at: string;
+  amountGrosz?: number;
+};
+
 export type RentalData = {
   ownerDocuments?: { rentalAgreementUrl?: string; handoverProtocolUrl?: string; handoverPhotosUrl?: string };
   variablePaymentsEnabled: boolean;
   totalConfirmedGrosz: number;
   tenantDocuments?: { photoArchiveUrl?: string; rentalAgreementUrl?: string };
   contacts: { name: string; phone: string; email?: string }[];
-  payments: RentalPayment[];
+  payments: (RentalPayment & { changes: PaymentChange[] })[];
   repairs: RentalRepair[];
   renewal: RentalRenewal;
   serviceOverrides: RentalServiceOverride[];
@@ -421,6 +427,21 @@ function readServices(rows: RentalRows, tenancy: RentalTenancy, role: RentalRole
   return [...overrides.values()];
 }
 
+// Only project display fields from validated, tenancy-scoped writes. Previous files
+// and private correction notes must never become part of the portal history.
+function portalPayments({ payments, writes }: ReturnType<typeof paymentBook>) {
+  const history = new Map<string, PaymentChange[]>();
+  for (const { paymentId, action, at, amountPln } of writes.values()) {
+    if (typeof paymentId !== "string" || typeof at !== "string" ||
+        (action !== "create" && action !== "edit" && action !== "cancel" &&
+         action !== "clear-declaration" && action !== "clear-confirmation")) continue;
+    const changes = history.get(paymentId) ?? [];
+    changes.push({ action, at, amountGrosz: readMoney(amountPln) ?? undefined });
+    history.set(paymentId, changes);
+  }
+  return payments.map((payment) => ({ ...payment, changes: history.get(payment.id) ?? [] }));
+}
+
 export function parseRentalData(rows: RentalRows, tenancy: RentalTenancy, role: RentalRole): RentalData {
   if (!isRole(role)) throw invalidWorkbook();
   const book = paymentBook(rows, tenancy);
@@ -430,7 +451,7 @@ export function parseRentalData(rows: RentalRows, tenancy: RentalTenancy, role: 
     variablePaymentsEnabled: book.enabled,
     totalConfirmedGrosz: book.confirmedGrosz,
     contacts: readContacts(rows, tenancy, role),
-    payments: book.payments,
+    payments: portalPayments(book),
     renewal: readRenewal(rows, tenancy),
     repairs: readRepairs(rows, tenancy),
     serviceOverrides: readServices(rows, tenancy, role),
