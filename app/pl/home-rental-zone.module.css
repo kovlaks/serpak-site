@@ -65,6 +65,87 @@
   min-width: 0;
 }
 
+.widget[data-compact] .widgetSections > div > [data-portal-section] > summary + div {
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.widget[data-compact] .widgetSections :is(summary, button, input, select, textarea):focus-visible {
+  outline-color: var(--ink);
+}
+
+.document > summary {
+  width: 100%;
+}
+
+.settlements {
+  display: grid;
+  min-width: 0;
+  gap: inherit;
+  container-type: inline-size;
+}
+
+.settlements ol[role="list"] {
+  --marker-size: clamp(0.75rem, calc(100cqi / 12 - 0.25rem), 1.25rem);
+}
+
+@container (max-width: 21rem) {
+  .settlements dl {
+    grid-template-columns: 1fr;
+  }
+
+  .settlements dl > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.5rem;
+  }
+}
+
+/* The tablet can be narrower than the mobile layout in the two-column homepage. */
+@container (max-width: 24rem) {
+  .settlements table,
+  .settlements tbody {
+    display: block;
+  }
+
+  .settlements thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .settlements tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 0.75rem;
+    padding-block: 0.55rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .settlements tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .settlements td > span[aria-hidden] {
+    display: block;
+  }
+}
+
+.gallery li {
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.gallery li button {
+  max-width: 100%;
+}
+
 @media (min-width: 768px) {
   .tabletFrame {
     --bezel: 7px;
@@ -74,6 +155,11 @@
   .widget {
     height: 45.5rem;
     padding-block: 1rem;
+  }
+
+  .widget[data-compact] {
+    height: auto;
+    max-height: 45.5rem;
   }
 
   .widgetSections {
@@ -125,5 +211,9 @@
 @media (min-width: 1024px) {
   .widget {
     height: 44.5rem;
+  }
+
+  .widget[data-compact] {
+    max-height: 44.5rem;
   }
 }

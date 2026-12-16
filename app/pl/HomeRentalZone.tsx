@@ -1,5 +1,6 @@
 import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
+import { HomeRentalDemo } from "./HomeRentalDemo";
 import { HomeRentalTablet } from "./HomeRentalTablet";
 import { DemoOwnerSections, DemoRentalStatus } from "./owner-demo/DemoOwnerContent";
 import { demoOwnerData } from "./owner-demo/demo-data";
@@ -135,7 +136,7 @@ export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof t
             {text.widgetInstruction}
           </p>
           <HomeRentalTablet>
-            <div className={demoStyles.widget}>
+            <div className={demoStyles.widget} data-compact={locale === "pl" || undefined}>
               <header>
                 <div className={demoStyles.widgetTitle}>
                   <p className="font-serif text-xl sm:text-2xl">{text.demoTitle}</p>
@@ -147,7 +148,11 @@ export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof t
               </header>
               <DemoRentalStatus locale={locale} />
               <div className={demoStyles.widgetSections}>
-                <DemoOwnerSections compact locale={locale} settlementOverride={settlementOverride} />
+                {locale === "pl" ? (
+                  <HomeRentalDemo settlementOverride={settlementOverride} />
+                ) : (
+                  <DemoOwnerSections compact locale={locale} settlementOverride={settlementOverride} />
+                )}
               </div>
             </div>
           </HomeRentalTablet>

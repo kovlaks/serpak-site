@@ -30,13 +30,13 @@ const finalInstallmentLabels = {
   en: "final instalment",
 };
 
-function formatZloty(amount: number) {
+export function formatZloty(amount: number) {
   const [whole, grosz] = amount.toFixed(Number.isInteger(amount) ? 0 : 2).split(".");
   const zlotys = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
   return `${zlotys}${grosz ? `,${grosz}` : ""}\u00a0zł`;
 }
 
-function DemoDate({ value }: { value: string }) {
+export function DemoDate({ value }: { value: string }) {
   return <time dateTime={value}>{value.split("-").reverse().join(".")}</time>;
 }
 
@@ -106,7 +106,7 @@ function DemoInstallmentSchedule({ installments, copy }: {
   );
 }
 
-function DemoSettlements({ data, headingLevel, locale, settlementOverride }: {
+export function DemoSettlements({ data, headingLevel, locale, settlementOverride }: {
   data: DemoData;
   headingLevel: 3 | 5;
   locale: DemoLocale;
@@ -197,7 +197,7 @@ function DemoDocuments({ documents, locale }: { documents: DemoData["documents"]
   );
 }
 
-function DemoReport({ data, id, headingLevel, locale }: {
+export function DemoReport({ data, id, headingLevel, locale }: {
   data: DemoData;
   id: string;
   headingLevel: 3 | 5;
@@ -349,7 +349,7 @@ const photoCopy = {
   },
 };
 
-function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData["photos"]; compact: boolean; locale: DemoLocale }) {
+export function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData["photos"]; compact: boolean; locale: DemoLocale }) {
   const copy = locale === "pl" ? undefined : photoCopy[locale];
   const cards = locale === "pl" ? undefined : photos.map(({ url }) => {
     const card = photoCards[url];
