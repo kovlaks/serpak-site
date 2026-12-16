@@ -1,10 +1,9 @@
 import { Button } from "../../components/layout/Button";
 import { Container } from "../../components/layout/Container";
-import { homeRentalDemoData, homeRentalDemoRuData } from "./home-rental-demo-data";
+import { homeRentalDemoDataByLocale } from "./home-rental-demo-data";
 import { HomeRentalDemo } from "./HomeRentalDemo";
 import { HomeRentalTablet } from "./HomeRentalTablet";
-import { DemoOwnerSections, DemoRentalStatus } from "./owner-demo/DemoOwnerContent";
-import { demoOwnerData } from "./owner-demo/demo-data";
+import { DemoRentalStatus } from "./owner-demo/DemoOwnerContent";
 import homeStyles from "./home.module.css";
 import demoStyles from "./home-rental-zone.module.css";
 
@@ -56,12 +55,12 @@ const copy = {
     widgetHeading: "Try the Owner Portal",
     widgetInstruction: "Select a section to see how the Rental Portal works.",
     demoTitle: "Owner Portal",
-    demoNote: "Demonstration version · Sample data",
-    openDemo: "DEMO — open the full Owner Portal demonstration",
   },
 };
 
-function createDemoSettlement(commission: number, base: typeof demoOwnerData.settlement): typeof demoOwnerData.settlement {
+type HomeSettlement = typeof homeRentalDemoDataByLocale.pl.settlement;
+
+function createDemoSettlement(commission: number, base: HomeSettlement): HomeSettlement {
   const { installments, next } = base;
   const totalGrosz = commission * 100;
   const monthlyGrosz = Math.round(totalGrosz / installments.length);
@@ -85,7 +84,7 @@ function createDemoSettlement(commission: number, base: typeof demoOwnerData.set
 
 export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof typeof copy; commission?: number } = {}) {
   const text = copy[locale];
-  const data = locale === "ru" ? homeRentalDemoRuData : locale === "pl" ? homeRentalDemoData : demoOwnerData;
+  const data = homeRentalDemoDataByLocale[locale];
   const settlementOverride = commission !== undefined ? createDemoSettlement(commission, data.settlement) : undefined;
   const inlinePointerOnNarrowScreens = locale === "ru";
   return (
@@ -134,23 +133,15 @@ export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof t
             {text.widgetInstruction}
           </p>
           <HomeRentalTablet>
-            <div className={demoStyles.widget} data-compact={locale !== "en" || undefined}>
+            <div className={demoStyles.widget} data-compact>
               <header>
                 <div className={demoStyles.widgetTitle}>
                   <p className="font-serif text-xl sm:text-2xl">{text.demoTitle}</p>
-                  {"openDemo" in text && (
-                    <a className={demoStyles.demoBadge} href={`/${locale}/strefa-najmu/demo`} aria-label={text.openDemo}>DEMO</a>
-                  )}
                 </div>
-                {"demoNote" in text && <p className={demoStyles.demoNote}>{text.demoNote}</p>}
               </header>
-              <DemoRentalStatus locale={locale} rental={data.rental} />
+              <DemoRentalStatus locale={locale} presentationLocale={locale} rental={data.rental} />
               <div className={demoStyles.widgetSections}>
-                {locale !== "en" ? (
-                  <HomeRentalDemo locale={locale} settlementOverride={settlementOverride} />
-                ) : (
-                  <DemoOwnerSections compact locale={locale} settlementOverride={settlementOverride} />
-                )}
+                <HomeRentalDemo locale={locale} settlementOverride={settlementOverride} />
               </div>
             </div>
           </HomeRentalTablet>

@@ -58,21 +58,17 @@ const samplePayments: Payment[] = [
   },
 ];
 
-function price(grosz: number) {
-  return formatZloty(grosz / 100);
-}
-
 function readAmount(form: FormData) {
   const value = String(form.get("amountPln")).replace(",", ".");
   return /^\d{1,8}(\.\d{1,2})?$/.test(value) ? Math.round(Number(value) * 100) : 0;
 }
 
-function AmountField({ label, maxGrosz }: { label: string; maxGrosz?: number }) {
+function AmountField({ copy, maxGrosz }: { copy: PaymentCopy; maxGrosz?: number }) {
   return (
     <label className={fields.field}>
-      <span>{label}</span>
-      <input className={fields.control} name="amountPln" inputMode="decimal" placeholder="0,00" required
-        defaultValue={maxGrosz && (maxGrosz / 100).toFixed(2).replace(".", ",")} />
+      <span>{copy.amount}</span>
+      <input className={fields.control} name="amountPln" inputMode="decimal" placeholder={`0${copy.decimalSeparator}00`} required
+        defaultValue={maxGrosz && (maxGrosz / 100).toFixed(2).replace(".", copy.decimalSeparator)} />
     </label>
   );
 }
@@ -132,7 +128,7 @@ function AddPayment({ copy, payments, onAdd }: { copy: PaymentCopy; payments: Pa
                 <input className={fields.control} type="date" name="periodTo" required min={startsOn} max={endsOn} defaultValue="2027-01-31" />
               </label>
             )}
-            <AmountField label={copy.amount} />
+            <AmountField copy={copy} />
             <label className={fields.field}>
               <span>{copy.deadline}</span>
               <input className={fields.control} type="date" name="dueOn" required min={startsOn} defaultValue="2027-02-10" />
@@ -153,7 +149,9 @@ function AddPayment({ copy, payments, onAdd }: { copy: PaymentCopy; payments: Pa
   );
 }
 
-function ConfirmPayment({ copy, maxGrosz, onConfirm }: { copy: PaymentCopy; maxGrosz: number; onConfirm: (amount: number) => void }) {
+function ConfirmPayment({ copy, maxGrosz, maxAmount, onConfirm }: {
+  copy: PaymentCopy; maxGrosz: number; maxAmount: string; onConfirm: (amount: number) => void;
+}) {
   const [error, setError] = useState(false);
   return (
     <form className={styles.actionForm} onSubmit={(event) => {
@@ -162,12 +160,12 @@ function ConfirmPayment({ copy, maxGrosz, onConfirm }: { copy: PaymentCopy; maxG
       if (!amount || amount > maxGrosz) return setError(true);
       onConfirm(amount);
     }}>
-      <p className={styles.muted}>{copy.confirmPrompt(price(maxGrosz))}</p>
+      <p className={styles.muted}>{copy.confirmPrompt(maxAmount)}</p>
       <div className={layout.receipt}>
-        <AmountField label={copy.amount} maxGrosz={maxGrosz} />
+        <AmountField copy={copy} maxGrosz={maxGrosz} />
         <button type="submit" className={styles.actionButton}>{copy.confirmPayment}</button>
       </div>
-      {error && <p role="alert" className={fields.error}>{copy.invalidConfirmation(price(maxGrosz))}</p>}
+      {error && <p role="alert" className={fields.error}>{copy.invalidConfirmation(maxAmount)}</p>}
     </form>
   );
 }
@@ -195,6 +193,7 @@ export function HomeRentalPayments({ payments, setPayments, schedule, upcoming, 
   const copy = homeRentalPaymentCopy[locale];
   const receipts = schedule.flatMap(({ transactions }) => transactions.filter(({ action }) => action === "confirm"));
   const total = receipts.reduce((sum, entry) => sum + entry.amountGrosz, 0);
+  const price = (grosz: number) => formatZloty(grosz / 100, locale);
 
   function confirm(index: number, amountGrosz: number) {
     setPayments((current) => current.map((payment, i) => i !== index ? payment : {
@@ -204,14 +203,14 @@ export function HomeRentalPayments({ payments, setPayments, schedule, upcoming, 
 
   return (
     <PortalSection id="owner-demo-widget-payments" title={copy.heading} icon="payments" headingLevel={5}>
-      <p className={styles.intro}>{copy.asOf} <DemoDate value={today} />. {copy.localChanges}</p>
+      <p className={styles.intro}>{copy.asOf} <DemoDate value={today} locale={locale} />. {copy.localChanges}</p>
       <AddPayment copy={copy} payments={payments} onAdd={(payment) =>
         setPayments((current) => [...current, payment].sort((a, b) => a.dueOn.localeCompare(b.dueOn)))} />
       <dl className={styles.summary} aria-live="polite">
         <div><dt>{copy.confirmedPayments}</dt><dd>{receipts.length} · {price(total)}</dd></div>
         <div>
           <dt>{copy.nextDeadline}</dt>
-          <dd>{upcoming ? <><DemoDate value={upcoming.dueOn} /> · {price(upcoming.remaining)}</> : copy.noDeadline}</dd>
+          <dd>{upcoming ? <><DemoDate value={upcoming.dueOn} locale={locale} /> · {price(upcoming.remaining)}</> : copy.noDeadline}</dd>
         </div>
       </dl>
       <ul className={styles.list}>
@@ -226,7 +225,7 @@ export function HomeRentalPayments({ payments, setPayments, schedule, upcoming, 
                 <span className={styles.amount}>{price(amountGrosz)}</span>
               </div>
               <p className={styles.muted}>
-                {period && <>{copy.period} {period} · </>}{copy.deadline} <DemoDate value={dueOn} />
+                {period && <>{copy.period} {period} · </>}{copy.deadline} <DemoDate value={dueOn} locale={locale} />
               </p>
               {requiresStatement(category, "charge") && (
                 <details>
@@ -253,10 +252,11 @@ export function HomeRentalPayments({ payments, setPayments, schedule, upcoming, 
               </dl>
               {transactions.map(({ action, amountGrosz, at }, i) => (
                 <p className={styles.muted} key={i}>
-                  {action === "declare" ? copy.tenantDeclaration : copy.ownerConfirmation} · {price(amountGrosz)} · <DemoDate value={at} />
+                  {action === "declare" ? copy.tenantDeclaration : copy.ownerConfirmation} · {price(amountGrosz)} · <DemoDate value={at} locale={locale} />
                 </p>
               ))}
-              {pending > 0 && <ConfirmPayment key={pending} copy={copy} maxGrosz={pending} onConfirm={(amount) => confirm(index, amount)} />}
+              {pending > 0 && <ConfirmPayment key={pending} copy={copy} maxGrosz={pending} maxAmount={price(pending)}
+                onConfirm={(amount) => confirm(index, amount)} />}
             </li>
           );
         })}

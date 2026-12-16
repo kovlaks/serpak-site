@@ -24,28 +24,33 @@ const updateDateFormats = {
   ru: new Intl.DateTimeFormat("ru-RU", updateDateOptions),
   en: new Intl.DateTimeFormat("en-GB", updateDateOptions),
 };
+const englishDateFormat = new Intl.DateTimeFormat("en-GB", { ...updateDateOptions, day: "numeric" });
 const finalInstallmentLabels = {
   pl: "ostatnia rata",
   ru: "последний платёж",
   en: "final instalment",
 };
 
-export function formatZloty(amount: number) {
+export function formatZloty(amount: number, locale?: DemoLocale) {
   const [whole, grosz] = amount.toFixed(Number.isInteger(amount) ? 0 : 2).split(".");
-  const zlotys = whole.replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+  const zlotys = whole.replace(/\B(?=(\d{3})+(?!\d))/g, locale === "en" ? "," : "\u00a0");
+  if (locale === "en") return `PLN ${zlotys}${grosz ? `.${grosz}` : ""}`;
   return `${zlotys}${grosz ? `,${grosz}` : ""}\u00a0zł`;
 }
 
-export function DemoDate({ value }: { value: string }) {
-  return <time dateTime={value}>{value.split("-").reverse().join(".")}</time>;
+export function DemoDate({ value, locale }: { value: string; locale?: DemoLocale }) {
+  const text = locale === "en" ? englishDateFormat.format(new Date(value)) : value.split("-").reverse().join(".");
+  return <time dateTime={value}>{text}</time>;
 }
 
-export function DemoRentalStatus({ rental = demoOwnerData.rental, locale = "pl" }: {
-  rental?: typeof demoOwnerData.rental & { status?: string };
+export function DemoRentalStatus({ rental = demoOwnerData.rental, locale = "pl", presentationLocale }: {
+  rental?: typeof demoOwnerData.rental & { status?: string; brokerageAgreementLabel?: string };
   locale?: DemoLocale;
+  presentationLocale?: DemoLocale;
 }) {
   const copy = demoCopy[locale];
-  const { brokerageAgreementSignedOn, tenantsFoundOn, durationLabel, status = copy.rented } = rental;
+  const { brokerageAgreementSignedOn, tenantsFoundOn, durationLabel,
+    status = copy.rented, brokerageAgreementLabel = copy.brokerageAgreement } = rental;
 
   return (
     <div className={`${styles.rentalStatus} ${propertyStyles.rentalStatus}`}>
@@ -55,13 +60,13 @@ export function DemoRentalStatus({ rental = demoOwnerData.rental, locale = "pl" 
       </div>
       <div className={propertyStyles.rentalDates}>
         <dl>
-          <dt>{copy.brokerageAgreement}</dt>
-          <dd><DemoDate value={brokerageAgreementSignedOn} /></dd>
+          <dt>{brokerageAgreementLabel}</dt>
+          <dd><DemoDate value={brokerageAgreementSignedOn} locale={presentationLocale} /></dd>
         </dl>
         <span className={propertyStyles.rentalDateArrow} aria-hidden="true">→</span>
         <dl>
           <dt>{copy.tenantsFound}</dt>
-          <dd><DemoDate value={tenantsFoundOn} /></dd>
+          <dd><DemoDate value={tenantsFoundOn} locale={presentationLocale} /></dd>
         </dl>
       </div>
     </div>
@@ -72,9 +77,10 @@ function installmentStatus(paid: boolean, copy: DemoCopy) {
   return paid ? copy.paid : copy.pending;
 }
 
-function DemoInstallmentSchedule({ installments, copy }: {
+function DemoInstallmentSchedule({ installments, copy, presentationLocale }: {
   installments: DemoData["settlement"]["installments"];
   copy: DemoCopy;
+  presentationLocale?: DemoLocale;
 }) {
   return (
     <table className={settlementStyles.schedule} role="table" aria-label={copy.schedule}>
@@ -92,9 +98,12 @@ function DemoInstallmentSchedule({ installments, copy }: {
             <td role="cell"><span className={settlementStyles.mobileLabel} aria-hidden="true">{copy.installment}</span>{number}</td>
             <td role="cell">
               <span className={settlementStyles.mobileLabel} aria-hidden="true">{copy.dueDate}</span>
-              <DemoDate value={dueOn} />
+              <DemoDate value={dueOn} locale={presentationLocale} />
             </td>
-            <td role="cell"><span className={settlementStyles.mobileLabel} aria-hidden="true">{copy.amount}</span>{formatZloty(amount)}</td>
+            <td role="cell">
+              <span className={settlementStyles.mobileLabel} aria-hidden="true">{copy.amount}</span>
+              {formatZloty(amount, presentationLocale)}
+            </td>
             <td role="cell">
               <span className={settlementStyles.mobileLabel} aria-hidden="true">{copy.status}</span>
               <span className={portalStyles.badge} data-tone={paid ? "positive" : undefined}>{installmentStatus(paid, copy)}</span>
@@ -106,19 +115,20 @@ function DemoInstallmentSchedule({ installments, copy }: {
   );
 }
 
-export function DemoSettlements({ data, headingLevel, locale, settlementOverride }: {
+export function DemoSettlements({ data, headingLevel, locale, settlementOverride, presentationLocale }: {
   data: DemoData;
   headingLevel: 3 | 5;
   locale: DemoLocale;
   settlementOverride?: CompactSettlement;
+  presentationLocale?: DemoLocale;
 }) {
   const copy = demoCopy[locale];
   const settlement = settlementOverride ?? data.settlement;
   const { installments, monthlyInstallment, total, paid, remaining, next } = settlement;
   const finalInstallment = installments[installments.length - 1];
-  const monthlyAmount = formatZloty(monthlyInstallment);
+  const monthlyAmount = formatZloty(monthlyInstallment, presentationLocale);
   const installmentSummary = settlementOverride && finalInstallment.amount !== monthlyInstallment
-    ? `${copy.installmentSummary(installments.length - 1, monthlyAmount)} + ${finalInstallmentLabels[locale]} ${formatZloty(finalInstallment.amount)}`
+    ? `${copy.installmentSummary(installments.length - 1, monthlyAmount)} + ${finalInstallmentLabels[locale]} ${formatZloty(finalInstallment.amount, presentationLocale)}`
     : copy.installmentSummary(installments.length, monthlyAmount);
   const Heading = `h${headingLevel}` as const;
 
@@ -127,7 +137,7 @@ export function DemoSettlements({ data, headingLevel, locale, settlementOverride
       <dl className={settlementStyles.nextPayment}>
         <div>
           <dt>{copy.nextPayment}</dt>
-          <dd><DemoDate value={next.dueOn} /><span>{formatZloty(next.amount)}</span></dd>
+          <dd><DemoDate value={next.dueOn} locale={presentationLocale} /><span>{formatZloty(next.amount, presentationLocale)}</span></dd>
         </div>
       </dl>
       <div className={styles.settlement}>
@@ -139,9 +149,9 @@ export function DemoSettlements({ data, headingLevel, locale, settlementOverride
           <span className={portalStyles.badge}>{"property" in data ? translateDemoLabel(data.property.packageName, locale) : copy.split}</span>
         </div>
         <dl className={settlementStyles.totals}>
-          <div><dt>{copy.total}</dt><dd>{formatZloty(total)}</dd></div>
-          <div><dt>{copy.paid}</dt><dd>{formatZloty(paid)}</dd></div>
-          <div><dt>{copy.remaining}</dt><dd>{formatZloty(remaining)}</dd></div>
+          <div><dt>{copy.total}</dt><dd>{formatZloty(total, presentationLocale)}</dd></div>
+          <div><dt>{copy.paid}</dt><dd>{formatZloty(paid, presentationLocale)}</dd></div>
+          <div><dt>{copy.remaining}</dt><dd>{formatZloty(remaining, presentationLocale)}</dd></div>
         </dl>
         <ol className={`${settlementStyles.progress} ${styles.progress}`} role="list" aria-label={copy.progress}>
           {installments.map(({ number, paid: isPaid }) => {
@@ -161,10 +171,10 @@ export function DemoSettlements({ data, headingLevel, locale, settlementOverride
           </summary>
           {"interest" in data.settlement && (
             <dl className={settlementStyles.instructions}>
-              <div><dt>{copy.interest}</dt><dd>{formatZloty(data.settlement.interest)}</dd></div>
+              <div><dt>{copy.interest}</dt><dd>{formatZloty(data.settlement.interest, presentationLocale)}</dd></div>
             </dl>
           )}
-          <DemoInstallmentSchedule installments={installments} copy={copy} />
+          <DemoInstallmentSchedule installments={installments} copy={copy} presentationLocale={presentationLocale} />
         </details>
       </div>
     </>
@@ -197,14 +207,15 @@ function DemoDocuments({ documents, locale }: { documents: DemoData["documents"]
   );
 }
 
-export function DemoReport({ data, id, headingLevel, locale }: {
+export function DemoReport({ data, id, headingLevel, locale, presentationLocale }: {
   data: DemoData & { statisticsSource?: string; statisticsSourceLabel?: string; updatesTitle?: string };
   id: string;
   headingLevel: 3 | 5;
   locale: DemoLocale;
+  presentationLocale?: DemoLocale;
 }) {
   const copy = demoCopy[locale];
-  const updateDateFormat = updateDateFormats[locale];
+  const updateDateFormat = presentationLocale === "en" ? englishDateFormat : updateDateFormats[locale];
   const { statisticsSource, statisticsSourceLabel = copy.statisticsSource } = data;
   return (
     <>
@@ -241,7 +252,7 @@ export function DemoReport({ data, id, headingLevel, locale }: {
           {data.viewings.map((viewing) => (
             <li key={`${viewing.date}T${viewing.time}`}>
               <div className={reportStyles.viewingHeader}>
-                <span><DemoDate value={viewing.date} /> · <time dateTime={viewing.time}>{viewing.time}</time></span>
+                <span><DemoDate value={viewing.date} locale={presentationLocale} /> · <time dateTime={viewing.time}>{viewing.time}</time></span>
                 <span className={reportStyles.status}>{translateDemoLabel(viewing.status, locale)}</span>
               </div>
               {"feedback" in viewing && <p className={reportStyles.entryText}>{translateDemoLabel(viewing.feedback, locale)}</p>}
@@ -257,7 +268,7 @@ export function DemoReport({ data, id, headingLevel, locale }: {
                 <time dateTime={`${update.date}T${update.time}`}>
                   {updateDateFormat.format(new Date(update.date))}, {update.time}
                 </time>
-              ) : <DemoDate value={update.date} />}
+              ) : <DemoDate value={update.date} locale={presentationLocale} />}
               <p className={reportStyles.entryText}>{translateDemoLabel(update.message, locale)}</p>
             </li>
           ))}
