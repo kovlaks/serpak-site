@@ -255,7 +255,12 @@ test("the Polish pilot keeps its rented status and surrounding offer content wit
   assert.ok(polishHome.html.includes(`</header><main>${hero}${lookup}`));
   assert.match(polishHome.html, /<footer\b[^>]*>[^]*?href="#numer-oferty"/);
   assert.match(polishHome.html, /Przetestuj panel właściciela/);
-  assert.match(polishHome.html, /<details\b[^>]*id="owner-demo-widget-settlements"[^>]*\bopen=""/);
+  const widget = polishHome.html.match(/<section\b[^>]*id="strefa-najmu"[^]*?<\/section>/)?.[0];
+  assert.ok(widget);
+  assert.doesNotMatch(widget, /<details\b[^>]*\bopen\b|Wpłaty bez potwierdzenia/);
+  for (const id of ["rental", "payments", "agency", "settlements", "property", "repairs"]) {
+    assert.ok(widget.includes(`id="owner-demo-widget-${id}"`), id);
+  }
   assert.ok(!polishHome.html.includes(`href="${demoPath}"`));
   assert.doesNotMatch(polishHome.html, /Otwórz pełną wersję demo/);
 
