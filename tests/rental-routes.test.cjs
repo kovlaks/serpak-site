@@ -78,7 +78,7 @@ function plain(markup) {
 }
 
 function summaryValue(section, field) {
-  return plain(section.match(new RegExp(`<dt>${field}<\\/dt><dd>([\\s\\S]*?)<\\/dd>`))?.[1] ?? "");
+  return plain(section.match(new RegExp(`<dt>${field}<\\/dt><dd\\b[^>]*>([\\s\\S]*?)<\\/dd>`))?.[1] ?? "");
 }
 
 function settlementRow(section, description) {
@@ -422,7 +422,7 @@ test("separate cookies gate private contacts, approved services and role-specifi
     "Przedłużenie najmu", "Dodatkowe usługi i wsparcie",
   ]);
   for (const { html } of [owner, tenant]) {
-    assertPresent(html, "Adres e-mail", "Wpłaty potwierdzone", "Najbliższy termin płatności");
+    assertPresent(html, "Adres e-mail", "Wpłaty potwierdzone", "Zaległości");
     assertAbsent(html, "Wpłaty bez potwierdzenia", tenantFolder, nonSharedName, oldTenantName,
       "hidden@example.org", "former@example.org", "other@example.org");
   }
@@ -647,7 +647,8 @@ test("owner and tenant payment submissions remain independent and idempotent und
     const current = await page(server, path, cookie);
     assertPresent(current.html, paidInFull, "Przykładowa kaucja");
     assert.equal(summaryValue(current.html, "Wpłaty potwierdzone"), "1 · 2800 zł");
-    assert.match(summaryValue(current.html, "Najbliższy termin płatności"), / · 3500 zł$/);
+    assert.equal(summaryValue(current.html, "Zaległości"), "0 zł");
+    assert.match(plain(current.html), /Następna płatność: [\d.]+ · 3500 zł/);
     assertAbsent(current.html, "Wpłaty bez potwierdzenia");
   }
 
@@ -666,8 +667,8 @@ test("owner and tenant payment submissions remain independent and idempotent und
   server.setRental(corrected);
   updated = await page(server, path, tenantCookie);
   const paymentRow = settlementRow(updated.html, paymentDescription);
-  assertPresent(paymentRow, "Oczekuje na potwierdzenie", "Termin płatności minął", "Deklaracja najemcy");
-  assertAbsent(paymentRow, paidInFull, "Potwierdzenie właściciela");
+  assertPresent(paymentRow, "Oczekuje na potwierdzenie", "Termin płatności minął", "Deklaracja najemcy", "Cofnięto potwierdzenie");
+  assertAbsent(paymentRow, paidInFull, "Potwierdzenie właściciela", "Fikcyjna korekta potwierdzenia.");
   assert.equal(server.readRental().PaymentEvents.length, 6);
 });
 
@@ -972,7 +973,7 @@ test("corrections, concurrent partial transfers and confirmations keep exact bal
   assert.equal(summaryValue(row, "Zadeklarowano"), "60,01 zł");
   assert.equal(summaryValue(row, "Potwierdzono"), "60,01 zł");
   assert.equal(summaryValue(row, "Pozostało do zapłaty"), "63,45 zł");
-  assertPresent(row, "Oczekuje na płatność", "Termin płatności minął");
+  assertPresent(row, "Częściowo opłacono", "Termin płatności minął");
   await declare(paymentForms(partial, id), "63.45");
   const pending = await owner();
   await Promise.all([confirm(pending, "63.45"), confirm(pending, "63.45", { submissionId: randomUUID() })]);
@@ -1022,6 +1023,115 @@ test("documented supplements and credits are separate from receipts, including l
     assertPresent(view, "Nadpłata", "13,21", "DOPŁATA", "15,02", "INTERNET ZA", "INNA UZGODNIONA OPŁATA ZA");
     assert.equal(summaryValue(view, "Wpłaty potwierdzone"), "1 · 2800 zł");
     assert.equal(summaryValue(settlementRow(view, bill.documentUrl), "Pozostało do zapłaty"), "123,45 zł");
+  }
+});
+
+test("the dashboard separates deposit installments and groups each active balance by its due month", async (t) => {
+  const rental = variableWorkbook({ offerId: existingOffer, otherOffer: newOffer });
+  const at = new Date().toISOString();
+  const [year, month] = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Warsaw" })
+    .format(new Date(at)).split("-").map(Number);
+  const due = (offset) => new Date(Date.UTC(year, month + offset, 0)).toISOString().slice(0, 10);
+  const period = (offset) => due(offset).slice(0, 7);
+  const start = `${period(-3)}-01`;
+  const tenancy = rental.Tenancies[2];
+  tenancy[4] = tenancy[20] = start;
+  tenancy[5] = due(2);
+  tenancy[8] = 1000;
+  rental.Payments = [rental.Payments[0]];
+  const scope = [existingOffer, tenancyId];
+  for (let i = -3; i <= 2; i++) {
+    rental.Payments.push([...scope, `rent${i}`, `Czynsz ${period(i)}`, "rent", due(i), 1000]);
+  }
+  for (let i = 1; i <= 4; i++) {
+    rental.Payments.push([...scope, `deposit${i}`, `Rata ${i}`, "deposit", due(i - 3), 100 * i]);
+  }
+  function bill(id, offset, amount, kind = "charge") {
+    const power = id === "power";
+    const row = [...scope, id, power ? "Energia elektryczna" : "Opłaty administracyjne",
+      power ? "electricity" : "administrative", due(offset), amount, kind,
+      power ? start : period(Math.min(offset, 2)), power ? due(-2) : "",
+      `https://drive.google.com/file/d/test-${id}/view`, kind === "charge" ? "" : id, id, "create", at, "", "", "owner"];
+    rental.Payments.push(row);
+    return row;
+  }
+  const cancelled = bill("cancelled", -1, 480);
+  rental.Payments.push([...cancelled.slice(0, 12), "void", "cancel", at, "Private correction note", "cancelled", "owner"]);
+  bill("admin1", -2, 100);
+  bill("admin2", -1, 123.45);
+  bill("power", -1, 55.55);
+  bill("extra", -1, 21.01, "supplement");
+  bill("credit", -1, 50, "credit");
+  bill("final", 3, 70);
+
+  const versions = new Map();
+  function transfer(id, declared, confirmed) {
+    for (const [role, action, amount] of [["tenant", "declare", declared], ["owner", "confirm", confirmed]]) {
+      if (!amount) continue;
+      const event = `event${rental.PaymentEvents.length}`;
+      rental.PaymentEvents.push([event, ...scope, id, role, action, at, "", amount, versions.get(id) ?? id]);
+      versions.set(id, event);
+    }
+  }
+  transfer("rent-3", 1000, 1000);
+  transfer("rent-1", 800.02, 500.01);
+  transfer("deposit1", 100, 100);
+  transfer("deposit2", 100, 100);
+  transfer("deposit3", 300, 0);
+
+  const { server, signedOut } = await startPortal(t, { rental });
+  const cookie = await login(server, signedOut, "tenant");
+  const { html } = await page(server, path, cookie);
+  assert.equal(summaryValue(html, "Wpłaty potwierdzone"), "4 · 1700,01 zł");
+  assert.equal(summaryValue(html, "Zaległości"), "1900 zł");
+  assertAbsent(html, "Dodaj rozliczenie", "Private correction note", "test-cancelled/view", "Kaucja wpłacona w całości");
+  const deposit = html.match(/<section\b[^>]*aria-label="Kaucja"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(deposit);
+  assert.equal(summaryValue(deposit, "Wymagana kaucja"), "1000 zł");
+  assert.equal(summaryValue(deposit, "Potwierdzono"), "200 zł");
+  assert.deepEqual([...deposit.matchAll(/data-state="([^"]+)"/g)].map(([, state]) => state),
+    ["paid", "partial", "pending", "unpaid"]);
+
+  const months = [...html.matchAll(/<section\b[^>]*data-payment-month="([^"]+)"[^>]*>[\s\S]*?<\/section>/g)];
+  assert.deepEqual(months.filter(([body]) => !/^<section\b[^>]*\shidden\b/.test(body)).map(([, key]) => key), [period(0)]);
+  const byMonth = (i) => months.find(([, key]) => key === period(i))?.[0] ?? "";
+  for (let i = -3; i <= 2; i++) assertPresent(byMonth(i), `Czynsz ${period(i)}`);
+  assert.equal(summaryValue(byMonth(-2), "Należności"), "1100 zł");
+  assert.equal(summaryValue(byMonth(3), "Należności"), "70 zł");
+  assert.equal(byMonth(0).match(/Brak rozliczenia/g)?.length, 2);
+  assert.equal(months.filter(([body]) => body.includes("test-power/view")).length, 1);
+  const previous = byMonth(-1);
+  const formatDate = (date) => date.split("-").reverse().join(".");
+  assertPresent(settlementRow(previous, "test-power/view"), `${formatDate(start)} – ${formatDate(due(-2))}`);
+  assert.doesNotMatch(deposit + previous, /<details\b[^>]*\sopen\b/);
+  assertPresent(previous, "test-power/view", "test-admin2/view", "test-extra/view", "Nadpłata", "Anulowano",
+    "Częściowo opłacono", "Oczekuje na potwierdzenie", "Termin płatności minął", "Historia wpłat", "Historia zmian");
+  assert.equal(summaryValue(previous, "Należności"), "1200,01 zł");
+  assert.equal(summaryValue(previous, "Potwierdzono"), "500,01 zł");
+  assert.equal(summaryValue(previous, "Do zapłaty"), "700 zł");
+  assert.equal(summaryValue(previous, "Oczekuje na potwierdzenie"), "300,01 zł");
+  assert.equal(summaryValue(previous, "Do przelania"), "399,99 zł");
+  assert.deepEqual([...previous.matchAll(/flex-grow:(\d+)/g)].map(([, value]) => Number(value)), [50001, 30001, 39999]);
+
+  transfer("deposit2", 100, 100);
+  transfer("deposit3", 0, 300);
+  transfer("deposit4", 400, 400);
+  server.setRental(rental);
+  const owner = await page(server, path, await login(server, signedOut, "owner"));
+  assertPresent(owner.html, "Kaucja wpłacona w całości", "Dodaj rozliczenie");
+  assert.equal(summaryValue(owner.html, "Zaległości"), "1800 zł");
+
+  // Undated contracts use the actual due range, even when it excludes today.
+  tenancy[4] = tenancy[5] = tenancy[20] = "";
+  rental.PaymentEvents = [rental.PaymentEvents[0]];
+  for (const [first, last, selected] of [[-19, -2, -2], [1, 3, 1]]) {
+    rental.Payments = [rental.Payments[0], ...[first, last].map((i) =>
+      [...scope, `rent${i}`, "Czynsz", "rent", due(i), 1000])];
+    server.setRental(rental);
+    const view = await page(server, path, cookie);
+    const options = view.html.match(/<select[^>]*aria-label="Miesiąc płatności"[^>]*>(.*?)<\/select>/s)[1];
+    assert.equal(options.match(/<option/g).length, last - first + 1);
+    assertPresent(options.match(/<option[^>]*selected[^>]*>/)[0], period(selected));
   }
 });
 

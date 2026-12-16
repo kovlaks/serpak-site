@@ -22,3 +22,20 @@
 .receipt label {
   width: min(100%, 11rem);
 }
+
+.creator {
+  display: contents;
+}
+
+.creator > div:not(:first-child) {
+  grid-column: 1 / -1;
+}
+
+.creator > div:first-child button {
+  background: #234a56;
+  color: #fffdfa;
+}
+
+.creator > div:first-child button:hover:not(:disabled) {
+  background: #0c2d3a;
+}
