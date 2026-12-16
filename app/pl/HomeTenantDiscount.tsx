@@ -1,5 +1,7 @@
+import { useState, type KeyboardEvent } from "react";
 import { Container } from "../../components/layout/Container";
 import styles from "./home.module.css";
+import widget from "./home-tenant-discount.module.css";
 
 const timeline = [
   {
@@ -61,11 +63,19 @@ const copy = {
   },
 };
 
+type DiscountCalculatorProps = {
+  monthlyInstallment: number;
+  totalMonths: number;
+  formatCurrency: (amount: number) => string;
+};
+
 export function HomeTenantDiscount({
   locale = "pl",
+  calculator,
   example = { rent: "3 600 zł", installments: "12 × 300 zł", discount: "900 zł" },
 }: {
   locale?: keyof typeof copy;
+  calculator?: DiscountCalculatorProps;
   example?: { rent: string; installments: string; discount: string };
 }) {
   const text = copy[locale];
@@ -81,34 +91,40 @@ export function HomeTenantDiscount({
         </div>
 
         <div className="min-w-0 rounded-2xl border border-[var(--home-border)] bg-[var(--home-panel)] p-4 sm:p-6 md:col-start-2 md:row-span-4 md:row-start-1">
-          <h3 className="font-serif text-2xl text-white">{text.example}</h3>
+          <h3 className="font-serif text-2xl text-white">{calculator ? "Oblicz swój rabat" : text.example}</h3>
           <div className={`mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm ${styles.sectionCopy}`}>
             <p>{text.rent} <strong className="whitespace-nowrap text-white">{example.rent}</strong></p>
             <p className="whitespace-nowrap font-semibold text-white">{example.installments}</p>
           </div>
-          <figure className="mt-4">
-            <div aria-hidden="true" className="grid grid-cols-6 gap-1.5 sm:gap-2">
-              {timeline.flatMap(({ months, color }) => months.map((month) => (
-                <span key={month} className={`flex h-9 items-center justify-center rounded-lg text-sm font-semibold tabular-nums sm:h-10 ${color}`}>
-                  {month}
-                </span>
-              )))}
-            </div>
-            <figcaption className="mt-4">
-              <ul role="list" className={`grid gap-1.5 text-sm ${styles.sectionCopy}`}>
-                {timeline.map(({ label, color }) => (
-                  <li key={label.pl} className="flex items-start gap-2">
-                    <span aria-hidden="true" className={`mt-1.5 size-2.5 shrink-0 rounded-sm ${color}`} />
-                    {label[locale]}
-                  </li>
-                ))}
-              </ul>
-            </figcaption>
-          </figure>
-          <dl className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--home-border)] pt-3">
-            <dt className="text-sm font-semibold text-white">{text.discount}</dt>
-            <dd className={`whitespace-nowrap ${styles.advantageValue}`}>{example.discount}</dd>
-          </dl>
+          {calculator ? (
+            <DiscountCalculator {...calculator} />
+          ) : (
+            <>
+              <figure className="mt-4">
+                <div aria-hidden="true" className="grid grid-cols-6 gap-1.5 sm:gap-2">
+                  {timeline.flatMap(({ months, color }) => months.map((month) => (
+                    <span key={month} className={`flex h-9 items-center justify-center rounded-lg text-sm font-semibold tabular-nums sm:h-10 ${color}`}>
+                      {month}
+                    </span>
+                  )))}
+                </div>
+                <figcaption className="mt-4">
+                  <ul role="list" className={`grid gap-1.5 text-sm ${styles.sectionCopy}`}>
+                    {timeline.map(({ label, color }) => (
+                      <li key={label.pl} className="flex items-start gap-2">
+                        <span aria-hidden="true" className={`mt-1.5 size-2.5 shrink-0 rounded-sm ${color}`} />
+                        {label[locale]}
+                      </li>
+                    ))}
+                  </ul>
+                </figcaption>
+              </figure>
+              <dl className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--home-border)] pt-3">
+                <dt className="text-sm font-semibold text-white">{text.discount}</dt>
+                <dd className={`whitespace-nowrap ${styles.advantageValue}`}>{example.discount}</dd>
+              </dl>
+            </>
+          )}
         </div>
 
         <a href={`/${locale}/najem-split#rabat`} className={`${styles.primaryButton} justify-self-start md:col-start-1 md:row-start-3 md:mt-5`}>
@@ -116,5 +132,141 @@ export function HomeTenantDiscount({
         </a>
       </Container>
     </section>
+  );
+}
+
+const [previous, departure, future] = timeline;
+const percent = new Intl.NumberFormat("pl-PL", { style: "percent", maximumFractionDigits: 1 });
+
+function monthRange(first: number, last: number) {
+  return first === last ? `Miesiąc ${first}` : `Miesiące ${first}–${last}`;
+}
+
+function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurrency }: DiscountCalculatorProps) {
+  const [selectedMonth, setSelectedMonth] = useState(9);
+  const [previewMonth, setPreviewMonth] = useState<number | null>(null);
+  const remaining = totalMonths - selectedMonth;
+  const discountFor = (month: number) => formatCurrency((totalMonths - month) * monthlyInstallment);
+  const discount = discountFor(selectedMonth);
+  const legend = [
+    selectedMonth > 1 && {
+      color: previous.color,
+      label: `${monthRange(1, selectedMonth - 1)} · Poprzedni najem`,
+    },
+    {
+      color: departure.color,
+      label: (
+        <>
+          Miesiąc <span className="inline-block min-w-[2ch] text-center tabular-nums">{selectedMonth}</span> · Wyprowadzka i poszukiwanie nowego najemcy
+        </>
+      ),
+    },
+    remaining > 0 && {
+      color: future.color,
+      label: `${monthRange(selectedMonth + 1, totalMonths)} · ${remaining === 1 ? "Przyszła rata" : "Przyszłe raty"}`,
+    },
+  ];
+
+  function handleMonthKey(event: KeyboardEvent<HTMLButtonElement>, month: number) {
+    if (event.key === "Escape") setPreviewMonth(null);
+
+    const nextMonth = {
+      ArrowLeft: month - 1,
+      ArrowRight: month + 1,
+      ArrowUp: month - 6,
+      ArrowDown: month + 6,
+      Home: 1,
+      End: totalMonths,
+    }[event.key];
+    if (nextMonth === undefined) return;
+
+    event.preventDefault();
+    const next = event.currentTarget.parentElement?.children[nextMonth - 1];
+    if (next instanceof HTMLButtonElement) next.focus();
+  }
+
+  return (
+    <>
+      <figure className="mt-4">
+        <p id="departure-instruction" className={`mb-2 flex items-start gap-2 text-sm ${styles.sectionCopy}`}>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="mt-1 size-4 shrink-0 text-amber-300"
+          >
+            <path d="M9 9 15 22l1.8-5.2L22 15 9 9ZM7 2v3M2 7h3m-1 5 2-2m4-4 2-2M3 3l2 2" />
+          </svg>
+          Wybierz miesiąc wyprowadzki najemcy.
+        </p>
+        <div
+          role="group"
+          aria-labelledby="departure-instruction"
+          className={`grid grid-cols-6 gap-1.5 sm:gap-2 ${widget.months}`}
+        >
+          {Array.from({ length: totalMonths }, (_, index) => {
+            const month = index + 1;
+            const period = month < selectedMonth ? previous : month === selectedMonth ? departure : future;
+            const tooltip = `Możliwy rabat: ${discountFor(month)}`;
+            return (
+              <button
+                key={month}
+                type="button"
+                aria-label={`Miesiąc ${month}`}
+                aria-pressed={month === selectedMonth}
+                aria-describedby={`discount-preview-${month}`}
+                className={`relative flex h-9 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold tabular-nums sm:h-10 ${period.color} ${widget.month}`}
+                onKeyDown={(event) => handleMonthKey(event, month)}
+                onClick={() => setSelectedMonth(month)}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setPreviewMonth(month);
+                }}
+                onPointerLeave={() => setPreviewMonth(null)}
+                onFocus={(event) => {
+                  if (event.currentTarget.matches(":focus-visible")) setPreviewMonth(month);
+                }}
+                onBlur={() => setPreviewMonth(null)}
+              >
+                {month}
+                <span
+                  role="tooltip"
+                  id={`discount-preview-${month}`}
+                  hidden={previewMonth !== month}
+                  className={`pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap rounded-lg bg-[var(--home-deep)] px-2.5 py-1.5 text-xs font-medium text-white shadow-lg ring-1 ring-amber-200/30 ${widget.tooltip}`}
+                >
+                  {tooltip}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <figcaption className="mt-4">
+          <ul role="list" className={`grid content-start gap-1.5 text-sm ${styles.sectionCopy} ${widget.legend}`}>
+            {legend.map((item) => item && (
+              <li key={item.color} className="flex items-start gap-2">
+                <span aria-hidden="true" className={`mt-1.5 size-2.5 shrink-0 rounded-sm ${item.color}`} />
+                <span>{item.label}</span>
+              </li>
+            ))}
+          </ul>
+        </figcaption>
+      </figure>
+      <dl aria-live="polite" aria-atomic="true" className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-[var(--home-border)] pt-3">
+        <dt className="text-sm font-semibold text-white">
+          {copy.pl.discount}
+          <span className={`mt-1 block whitespace-nowrap font-normal tabular-nums ${styles.sectionCopy}`}>
+            {remaining} × {formatCurrency(monthlyInstallment)}
+          </span>
+        </dt>
+        <dd className="whitespace-nowrap text-right text-sm tabular-nums">
+          <span key={discount} className={`block ${styles.advantageValue} ${widget.amount}`}>{discount}</span>
+          <span className={`mt-1 block ${styles.sectionCopy}`}>{percent.format(remaining / totalMonths)} prowizji</span>
+        </dd>
+      </dl>
+    </>
   );
 }

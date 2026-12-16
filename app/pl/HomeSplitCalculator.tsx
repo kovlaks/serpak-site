@@ -81,6 +81,7 @@ export function HomeCommissionSections({ locale, children }: { locale: keyof typ
       {children}
       <HomeTenantDiscount
         locale={locale}
+        calculator={locale === "pl" ? { monthlyInstallment: installment, totalMonths: installmentCount, formatCurrency } : undefined}
         example={{
           rent: formatCurrency(commission),
           installments: `${installmentCount} × ${formatCurrency(installment)}`,
