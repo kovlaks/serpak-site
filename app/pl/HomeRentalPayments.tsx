@@ -2,13 +2,21 @@
 
 import { useState, type FormEvent } from "react";
 import { billingPeriod, isVariableCategory, requiresStatement, transferTitle, variableCategories, type VariableCategory } from "../../lib/rental-payments";
+import { homeRentalDemoData } from "./home-rental-demo-data";
 import PortalSection from "./oferta/[offerId]/PortalSection";
 import layout from "./oferta/[offerId]/payment-forms.module.css";
 import fields from "./oferta/[offerId]/property-inquiry-form.module.css";
 import styles from "./oferta/[offerId]/rental-portal.module.css";
 import { DemoDate, formatZloty } from "./owner-demo/DemoOwnerContent";
 
-export const demoTenancy = { startsOn: "2026-11-15", endsOn: "2027-11-14", rent: 4800, adminFee: 650, deposit: 4800 };
+export const demoTenancy = {
+  startsOn: homeRentalDemoData.rental.moveInOn,
+  handedOverOn: homeRentalDemoData.rental.handoverOn,
+  endsOn: "2027-11-30",
+  rent: 4800,
+  adminFee: 650,
+  deposit: 4800,
+};
 const today = "2027-01-05";
 const categories = { ...variableCategories, rent: "Czynsz najmu", deposit: "Kaucja" };
 
@@ -23,10 +31,10 @@ type Payment = {
 
 const samplePayments: Payment[] = [
   {
-    category: "deposit", amountGrosz: demoTenancy.deposit * 100, dueOn: demoTenancy.startsOn,
+    category: "deposit", amountGrosz: demoTenancy.deposit * 100, dueOn: demoTenancy.handedOverOn,
     transactions: [
-      { action: "declare", amountGrosz: demoTenancy.deposit * 100, at: "2026-11-14" },
-      { action: "confirm", amountGrosz: demoTenancy.deposit * 100, at: "2026-11-15" },
+      { action: "declare", amountGrosz: demoTenancy.deposit * 100, at: demoTenancy.handedOverOn },
+      { action: "confirm", amountGrosz: demoTenancy.deposit * 100, at: demoTenancy.handedOverOn },
     ],
   },
   {
@@ -88,7 +96,7 @@ function AddPayment({ payments, onAdd }: { payments: Payment[]; onAdd: (payment:
     }
     onAdd({ category, amountGrosz, dueOn, periodFrom, periodTo, transactions: [] });
     setOpen(false);
-    setMessage("Dodano płatność do harmonogramu demonstracyjnego.");
+    setMessage("Dodano pozycję do harmonogramu na tej stronie.");
   }
 
   return (
@@ -127,7 +135,7 @@ function AddPayment({ payments, onAdd }: { payments: Payment[]; onAdd: (payment:
               <input className={fields.control} type="date" name="dueOn" required min={startsOn} defaultValue="2027-02-10" />
             </label>
             {requiresStatement(category, "charge") ? (
-              <p className={styles.muted}>Dokument rozliczeniowy · Dołączono przykładowe rozliczenie DEMO.</p>
+              <p className={styles.muted}>Podgląd rozliczenia pojawi się przy tej opłacie.</p>
             ) : (
               <label className={layout.wide}>
                 <input type="checkbox" required /> Potwierdzam, że strony odrębnie uzgodniły tę opłatę.
@@ -151,10 +159,10 @@ function ConfirmPayment({ maxGrosz, onConfirm }: { maxGrosz: number; onConfirm: 
       if (!amount || amount > maxGrosz) return setError(true);
       onConfirm(amount);
     }}>
-      <p className={styles.muted}>Potwierdź wyłącznie kwotę, która wpłynęła na konto (do {price(maxGrosz)}).</p>
+      <p className={styles.muted}>Wpisz kwotę do odnotowania w harmonogramie (do {price(maxGrosz)}).</p>
       <div className={layout.receipt}>
         <AmountField maxGrosz={maxGrosz} />
-        <button type="submit" className={styles.actionButton}>Potwierdź otrzymanie wpłaty</button>
+        <button type="submit" className={styles.actionButton}>Oznacz wpłatę w harmonogramie</button>
       </div>
       {error && <p role="alert" className={fields.error}>Wpisz dodatnią kwotę do {price(maxGrosz)} z dokładnością do grosza.</p>}
     </form>
@@ -171,25 +179,29 @@ function balance(payment: Payment) {
   return { ...payment, declared, confirmed, pending: declared - confirmed, remaining: payment.amountGrosz - confirmed };
 }
 
-export function HomeRentalPayments() {
+export function useHomeRentalPayments() {
   const [payments, setPayments] = useState(samplePayments);
   const schedule = payments.map(balance);
   const upcoming = schedule.find(({ remaining, dueOn }) => remaining > 0 && dueOn >= today);
+  const nextOutstanding = schedule.find(({ remaining }) => remaining > 0);
+  return { payments, setPayments, schedule, upcoming, nextOutstanding };
+}
+
+export function HomeRentalPayments({ payments, setPayments, schedule, upcoming }: ReturnType<typeof useHomeRentalPayments>) {
   const receipts = schedule.flatMap(({ transactions }) => transactions.filter(({ action }) => action === "confirm"));
   const total = receipts.reduce((sum, entry) => sum + entry.amountGrosz, 0);
 
   function confirm(index: number, amountGrosz: number) {
-    setPayments(payments.map((payment, i) => i !== index ? payment : {
+    setPayments((current) => current.map((payment, i) => i !== index ? payment : {
       ...payment, transactions: [...payment.transactions, { action: "confirm", amountGrosz, at: today }],
     }));
   }
 
   return (
     <PortalSection id="owner-demo-widget-payments" title="Harmonogram płatności" icon="payments" headingLevel={5}>
-      <p className={styles.intro}>DEMO · Przykładowe płatności na <DemoDate value={today} />. Zmiany znikną po odświeżeniu strony.
-        Przelewy odbywają się poza Strefą najmu. Saldo zmienia się po potwierdzeniu wpływu przez właściciela.</p>
+      <p className={styles.intro}>Stan na <DemoDate value={today} />. Zmiany w harmonogramie znikną po odświeżeniu strony.</p>
       <AddPayment payments={payments} onAdd={(payment) =>
-        setPayments([...payments, payment].sort((a, b) => a.dueOn.localeCompare(b.dueOn)))} />
+        setPayments((current) => [...current, payment].sort((a, b) => a.dueOn.localeCompare(b.dueOn)))} />
       <dl className={styles.summary} aria-live="polite">
         <div><dt>Wpłaty potwierdzone</dt><dd>{receipts.length} · {price(total)}</dd></div>
         <div>
@@ -215,7 +227,7 @@ export function HomeRentalPayments() {
                 <details>
                   <summary className={styles.referenceLink}>Dokument rozliczeniowy</summary>
                   <div className={styles.callout}>
-                    <strong>Rozliczenie DEMO · {categories[category]}</strong>
+                    <strong>Rozliczenie · {categories[category]}</strong>
                     <p>Okres rozliczeniowy {period}</p>
                     <p>Należność · {price(amountGrosz)}</p>
                   </div>

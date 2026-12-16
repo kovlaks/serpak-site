@@ -70,6 +70,50 @@
   padding: 0.5rem;
 }
 
+.widget[data-compact] .widgetSections > div > [data-portal-section] > summary > h4 > span:has(> .groupSummary) {
+  grid-column: 2 / -1;
+}
+
+.groupSummary,
+.groupDetails,
+.installmentProgress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.groupSummary {
+  justify-content: space-between;
+  font-size: 0.8125rem;
+}
+
+.groupDetails {
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.installmentProgress {
+  gap: 0.25rem;
+}
+
+.installmentMarker {
+  display: grid;
+  place-items: center;
+  width: 0.625rem;
+  height: 0.625rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: var(--muted);
+}
+
+.installmentMarker[data-paid] {
+  border-color: transparent;
+  color: #236641;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
 .widget[data-compact] .widgetSections :is(summary, button, input, select, textarea):focus-visible {
   outline-color: var(--ink);
 }

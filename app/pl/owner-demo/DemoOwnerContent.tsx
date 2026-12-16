@@ -198,13 +198,14 @@ function DemoDocuments({ documents, locale }: { documents: DemoData["documents"]
 }
 
 export function DemoReport({ data, id, headingLevel, locale }: {
-  data: DemoData;
+  data: DemoData & { statisticsSource?: string; statisticsSourceLabel?: string };
   id: string;
   headingLevel: 3 | 5;
   locale: DemoLocale;
 }) {
   const copy = demoCopy[locale];
   const updateDateFormat = updateDateFormats[locale];
+  const { statisticsSource, statisticsSourceLabel = copy.statisticsSource } = data;
   return (
     <>
       <PortalSection id={`${id}-statistics`} title={copy.statistics} icon="statistics" headingLevel={headingLevel}>
@@ -215,8 +216,8 @@ export function DemoReport({ data, id, headingLevel, locale }: {
                 <dt>{translateDemoLabel(label, locale)}</dt>
                 <dd>
                   {value}
-                  {index === 0 && "statisticsSource" in data && (
-                    <span className={reportStyles.metricSource}>{copy.statisticsSource}: {data.statisticsSource}</span>
+                  {index === 0 && statisticsSource && (
+                    <span className={reportStyles.metricSource}>{statisticsSourceLabel}: {statisticsSource}</span>
                   )}
                 </dd>
               </div>
@@ -251,7 +252,7 @@ export function DemoReport({ data, id, headingLevel, locale }: {
       <PortalSection id={`${id}-updates`} title={copy.updates} icon="updates" headingLevel={headingLevel}>
         <ul className={reportStyles.entries} role="list">
           {data.updates.map((update) => (
-            <li key={"time" in update ? `${update.date}T${update.time}` : update.date}>
+            <li key={"time" in update ? `${update.date}T${update.time}` : `${update.date}-${update.message}`}>
               {"time" in update ? (
                 <time dateTime={`${update.date}T${update.time}`}>
                   {updateDateFormat.format(new Date(update.date))}, {update.time}
@@ -349,7 +350,24 @@ const photoCopy = {
   },
 };
 
-export function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData["photos"]; compact: boolean; locale: DemoLocale }) {
+export function DemoPhotoCaptionCover({ url }: { url: string }) {
+  const card = photoCards[url];
+  if (!card) return null;
+
+  // Match the flat background behind the caption in the shared card artwork.
+  return (
+    <span className={styles.photoOverlay} aria-hidden="true">
+      <span style={{ backgroundColor: card.color, inset: "57% 26% 30%" }} />
+    </span>
+  );
+}
+
+export function DemoPhotoGallery({ photos, compact, locale, hideEmbeddedCaptions = false }: {
+  photos: DemoData["photos"];
+  compact: boolean;
+  locale: DemoLocale;
+  hideEmbeddedCaptions?: boolean;
+}) {
   const copy = locale === "pl" ? undefined : photoCopy[locale];
   const cards = locale === "pl" ? undefined : photos.map(({ url }) => {
     const card = photoCards[url];
@@ -361,18 +379,20 @@ export function DemoPhotoGallery({ photos, compact, locale }: { photos: DemoData
     const card = cards[index];
     return card ? { ...photo, alt: `${card.title} · ${copy.caption}` } : photo;
   }) : photos;
-  const overlays = copy && cards?.map((card) => card && (
-    <span className={compact ? styles.photoOverlay : `${styles.photoOverlay} ${styles.fullPhotoOverlay}`} aria-hidden="true">
-      <span style={{ backgroundColor: card.color }}>
-        <span className={card.longTitle ? styles.longPhotoOverlayTitle : styles.photoOverlayTitle}>{card.title}</span>
-        <span>{copy.caption}</span>
+  const overlays = hideEmbeddedCaptions
+    ? photos.map(({ url }) => <DemoPhotoCaptionCover key={url} url={url} />)
+    : copy && cards?.map((card) => card && (
+      <span className={compact ? styles.photoOverlay : `${styles.photoOverlay} ${styles.fullPhotoOverlay}`} aria-hidden="true">
+        <span style={{ backgroundColor: card.color }}>
+          <span className={card.longTitle ? styles.longPhotoOverlayTitle : styles.photoOverlayTitle}>{card.title}</span>
+          <span>{copy.caption}</span>
+        </span>
       </span>
-    </span>
-  ));
+    ));
 
   return (
     <div className={styles.gallery}>
-      <p className={portalStyles.intro}>{demoCopy[locale].galleryIntro}</p>
+      {!hideEmbeddedCaptions && <p className={portalStyles.intro}>{demoCopy[locale].galleryIntro}</p>}
       <PropertyPhotoCarousel
         photos={localizedPhotos}
         sizes={compact ? "(min-width: 48rem) 55vw, 90vw" : "(min-width: 80rem) 68rem, 90vw"}
