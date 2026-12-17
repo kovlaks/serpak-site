@@ -1,0 +1,63 @@
+.months .month[aria-pressed="true"] {
+  outline: 1px solid rgb(252 211 77 / 60%);
+  outline-offset: -1px;
+}
+
+.months .month:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--home-focus);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .months .month {
+    min-height: 2.75rem;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .months .month:hover {
+    z-index: 2;
+    outline: 1px solid var(--home-focus);
+    outline-offset: 1px;
+    box-shadow: 0 0 12px rgb(252 211 77 / 25%);
+  }
+}
+
+.month:nth-child(6n + 1) .tooltip,
+.month:nth-child(6n + 2) .tooltip {
+  left: 0;
+}
+
+.month:nth-child(6n + 5) .tooltip,
+.month:nth-child(6n + 6) .tooltip {
+  right: 0;
+}
+
+.legend {
+  /* Reserve the last row when the first or last month hides a category. */
+  grid-template-rows: auto auto minmax(1lh, auto);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .month {
+    transition: transform 150ms ease, background-color 180ms ease, color 180ms ease, box-shadow 150ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .month:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  .amount {
+    animation: reveal 200ms ease-out;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0.5;
+    transform: translateY(3px);
+  }
+}
