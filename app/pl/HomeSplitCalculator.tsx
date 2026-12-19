@@ -152,7 +152,7 @@ export function HomeSplitCalculator({
   const isPolishHomepage = locale === "pl" && !isDetail;
   const amountInput = (
     <>
-      <label className={`relative mt-3 flex min-h-12 cursor-text items-center justify-center gap-[16px] rounded-xl bg-sky-200 px-10 py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
+      <label className={`relative ${isPolishHomepage ? "mt-1.5" : "mt-3"} flex min-h-12 cursor-text items-center justify-center gap-[16px] rounded-xl bg-sky-200 px-10 py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
         <span className="sr-only">{isPolishHomepage ? "Miesięczny czynsz najmu" : text.soloLabel}</span>
         {/* Let the native input extend past the measured text without moving the currency label. */}
         <span className="relative min-h-[1lh] min-w-[1ch] overflow-visible">
@@ -189,7 +189,7 @@ export function HomeSplitCalculator({
         </svg>
       </label>
       {invalid && (
-        <p id="home-split-rent-error" className={`mt-2 text-sm ${isPolishHomepage ? "text-rose-800" : "text-rose-300"}`}>
+        <p id="home-split-rent-error" className="mt-2 text-sm text-rose-300">
           {isDetail ? detailValidation : text.validation}
         </p>
       )}
@@ -197,7 +197,7 @@ export function HomeSplitCalculator({
   );
 
   const amountSlider = (
-    <div className={isPolishHomepage ? "mt-3" : "mt-3 border-t border-[var(--home-border)] pt-2"}>
+    <div className={isPolishHomepage ? "mt-1" : "mt-3 border-t border-[var(--home-border)] pt-2"}>
       <div
         onPointerEnter={moveIndicator}
         onPointerMove={moveIndicator}
@@ -216,60 +216,90 @@ export function HomeSplitCalculator({
             setCommission(event.currentTarget.valueAsNumber);
             setDraft(null);
           }}
-          className={`block h-8 w-full min-w-0 cursor-pointer ${isPolishHomepage ? "accent-[var(--home-background)]" : "accent-amber-400 [color-scheme:dark]"}`}
+          className="block h-8 w-full min-w-0 cursor-pointer accent-amber-400 [color-scheme:dark]"
         />
         <span ref={indicatorRef} aria-hidden="true" className={homeStyles.commissionSliderIndicator} />
       </div>
-      <div className={`flex justify-between gap-2 text-xs ${isPolishHomepage ? "" : "text-neutral-200"}`} aria-hidden="true">
+      <div className="flex justify-between gap-2 text-xs text-neutral-200" aria-hidden="true">
         <span>{formatCurrency(minimumSliderRent)}</span>
         <span>{formatCurrency(maximumSliderRent)}</span>
       </div>
     </div>
   );
 
-  const panel = (
-    <div className={`mt-5 min-w-0 bg-[var(--home-panel)] p-4 text-white sm:mt-6 sm:p-6 ${homeStyles.panel}`}>
-      {isPolishHomepage ? (
-        <div className="border-b border-[var(--home-border)] pb-4">
-          <h3 className={paymentHeadingClass}>Najem Solo</h3>
-          <p className="mt-1 text-sm text-neutral-200">Płatność jednorazowa</p>
-          <p aria-live="polite" aria-atomic="true" className="mt-1 font-serif text-3xl leading-tight tabular-nums text-amber-300 sm:text-4xl">
-            {displayCurrency(commission)}
-          </p>
+  const installmentCards = (
+    <div aria-hidden="true" className={isPolishHomepage
+      ? "mt-2 grid grid-cols-6 gap-1 sm:gap-2 lg:grid-cols-12"
+      : `mt-3 grid grid-cols-12 gap-1 sm:grid-cols-6 sm:gap-2 lg:grid-cols-12 ${homeStyles.installmentGrid}`}>
+      {Array.from({ length: installmentCount }, (_, index) => (
+        <div key={index} className={`grid content-center gap-0.5 rounded-md bg-amber-300 ${isPolishHomepage ? "px-0.5 py-1 leading-tight" : "py-2"} text-center text-xs tabular-nums text-[var(--home-background)] sm:text-sm`}>
+          <span className={`opacity-75 ${homeStyles.installmentNumber}`}>{index + 1}</span>
+          <strong className={isPolishHomepage ? "whitespace-nowrap" : "max-sm:hidden"}>{displayAmount(hasDifferentFinal && index === installmentCount - 1 ? detailLastInstallment : installment)}</strong>
         </div>
+      ))}
+    </div>
+  );
+
+  const installmentSummary = (
+    <p aria-live="polite" aria-atomic="true" className={`font-serif ${isPolishHomepage ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"} leading-tight tabular-nums text-amber-300`}>
+      <span className="sr-only">{text.installments} </span>
+      {hasDifferentFinal ? `11 × ${displayCurrency(installment)} + ${displayCurrency(detailLastInstallment)}` : `${installmentCount} × ${displayCurrency(installment)}`}
+    </p>
+  );
+
+  const splitCta = <a href={`/${locale}/najem-split`} className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>{text.splitCta}</a>;
+
+  const panel = (
+    <div className={`${isPolishHomepage ? "mt-3 p-3 sm:p-4" : "mt-5 p-4 sm:mt-6 sm:p-6"} min-w-0 bg-[var(--home-panel)] text-white ${homeStyles.panel}`}>
+      {isPolishHomepage ? (
+        <>
+          <p aria-hidden="true" className={paymentHeadingClass}>MIESIĘCZNY CZYNSZ NAJMU</p>
+          {amountInput}
+          {amountSlider}
+
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--home-border)] pt-2">
+            <div>
+              <h3 className={paymentHeadingClass}>Najem Solo</h3>
+              <p className="text-sm text-neutral-200">Jednorazowo</p>
+            </div>
+            <p aria-live="polite" aria-atomic="true" className="font-serif text-2xl leading-tight tabular-nums text-amber-300 sm:text-3xl">
+              {displayCurrency(commission)}
+            </p>
+          </div>
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--home-border)] pt-2">
+            <div>
+              <h3 className={paymentHeadingClass}>Najem Split</h3>
+              <p className="text-sm text-neutral-200">12 miesięcznych rat</p>
+            </div>
+            {installmentSummary}
+          </div>
+          {installmentCards}
+
+          <div className="mt-3 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <p className="text-sm text-neutral-200">Ta sama prowizja. Bez dodatkowych kosztów rat.</p>
+            {splitCta}
+          </div>
+        </>
       ) : (
         <>
           <h3 className={paymentHeadingClass}>{text.soloHeading}</h3>
           {amountInput}
+          <h3 className={`mt-4 ${paymentHeadingClass}`}>{text.splitHeading}</h3>
+          {installmentCards}
+
+          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            {installmentSummary}
+            <p className="text-sm text-neutral-200/90">
+              <strong className="font-semibold text-amber-200">{text.interest}</strong> · {text.grossPrice}
+            </p>
+          </div>
+          {amountSlider}
+
+          {!isDetail && <div className="mt-4 flex flex-col items-center gap-1 lg:flex-row-reverse lg:justify-between">
+            {splitCta}
+          </div>}
         </>
       )}
-
-      <h3 className={`mt-4 ${paymentHeadingClass}`}>{isPolishHomepage ? "Najem Split" : text.splitHeading}</h3>
-      {isPolishHomepage && <p className="mt-1 text-sm text-neutral-200">12 miesięcznych rat</p>}
-      <div aria-hidden="true" className={`mt-3 grid grid-cols-12 gap-1 sm:grid-cols-6 sm:gap-2 lg:grid-cols-12 ${homeStyles.installmentGrid}`}>
-        {Array.from({ length: installmentCount }, (_, index) => (
-          <div key={index} className="grid content-center gap-0.5 rounded-md bg-amber-300 py-2 text-center text-xs tabular-nums text-[var(--home-background)] sm:text-sm">
-            <span className={`opacity-75 ${homeStyles.installmentNumber}`}>{index + 1}</span>
-            <strong className="max-sm:hidden">{displayAmount(hasDifferentFinal && index === installmentCount - 1 ? detailLastInstallment : installment)}</strong>
-          </div>
-        ))}
-      </div>
-
-      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p aria-live="polite" aria-atomic="true" className="font-serif text-3xl leading-tight tabular-nums text-amber-300 sm:text-4xl">
-          <span className="sr-only">{text.installments} </span>
-          {hasDifferentFinal ? `11 × ${displayCurrency(installment)} + ${displayCurrency(detailLastInstallment)}` : `${installmentCount} × ${displayCurrency(installment)}`}
-        </p>
-        <p className="text-sm text-neutral-200/90">
-          <strong className="font-semibold text-amber-200">{text.interest}</strong> · {text.grossPrice}
-        </p>
-      </div>
-
-      {!isPolishHomepage && amountSlider}
-
-      {!isDetail && <div className="mt-4 flex flex-col items-center gap-1 lg:flex-row-reverse lg:justify-between">
-        <a href={`/${locale}/najem-split`} className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>{text.splitCta}</a>
-      </div>}
     </div>
   );
 
@@ -279,39 +309,29 @@ export function HomeSplitCalculator({
     <section
       id="najem-split"
       aria-labelledby="home-split-title"
-      className={`scroll-mt-20 ${homeStyles.section} ${homeStyles.commissionSection}`}
+      className={`scroll-mt-20 ${isPolishHomepage ? "py-6 sm:py-8" : homeStyles.section} ${homeStyles.commissionSection}`}
     >
       <Container>
-        {isPolishHomepage && (
+        {isPolishHomepage ? (
           <>
-            <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-8">
-              <div>
-                <p className="text-xs font-semibold tracking-[0.14em]">KOSZTY WSPÓŁPRACY</p>
-                <h2 className={`mt-3 ${homeStyles.sectionHeading}`}>Ile kosztuje nasza usługa?</h2>
-                <p className="mt-2 text-sm sm:text-base">Jedna prowizja za kompleksową obsługę wynajmu mieszkania.</p>
-              </div>
-              <p>
-                <strong className="block font-serif text-5xl font-normal leading-none tabular-nums sm:text-6xl">100%</strong>
-                <span className="mt-1 block text-sm font-semibold">Jednomiesięcznego czynszu najmu</span>
-              </p>
-            </div>
-            <p className="mt-3 text-sm">Standardowa prowizja brutto obejmuje VAT. Podstawą jest bazowy czynsz najmu, bez opłat administracyjnych, mediów i innych opłat dodatkowych. Przy zmiennym czynszu podstawę obliczamy według średniej określonej w umowie.</p>
-
-            <div className="my-6 rounded-2xl bg-white/70 p-4 sm:p-6">
-              <h2 className={homeStyles.sectionHeading}>Oblicz koszt naszej usługi</h2>
-              <p className="mt-2 text-sm sm:text-base">Wpisz miesięczny czynsz najmu swojego mieszkania lub ustaw kwotę za pomocą suwaka.</p>
-              <p aria-hidden="true" className="mt-4 text-xs font-semibold tracking-wider">MIESIĘCZNY CZYNSZ NAJMU</p>
-              {amountInput}
-              {amountSlider}
-            </div>
+            <h2 id="home-split-title" className="font-serif text-2xl leading-tight sm:text-3xl">Koszt naszej usługi</h2>
+            <p className="mt-1 flex items-center gap-2">
+              <strong className="font-serif text-4xl font-normal leading-none tabular-nums sm:text-5xl">100%</strong>
+              <span className="min-w-0 text-sm font-semibold">Jednomiesięcznego czynszu najmu</span>
+            </p>
+            <h3 className="mt-3 font-serif text-xl leading-tight sm:text-2xl">Jedna usługa. Dwa sposoby płatności.</h3>
+            <p className="mt-1 text-sm">Podaj miesięczny czynsz najmu i sprawdź wysokość rat.</p>
+          </>
+        ) : (
+          <>
+            <p className="text-xs font-semibold tracking-[0.14em]">
+              {text.eyebrow}
+            </p>
+            <h2 id="home-split-title" className={`mt-3 ${homeStyles.sectionHeading}`}>
+              {text.heading}
+            </h2>
           </>
         )}
-        <p className="text-xs font-semibold tracking-[0.14em]">
-          {isPolishHomepage ? "JEDNA USŁUGA. DWA SPOSOBY PŁATNOŚCI." : text.eyebrow}
-        </p>
-        <h2 id="home-split-title" className={`mt-3 ${homeStyles.sectionHeading}`}>
-          {text.heading}
-        </h2>
 
         {panel}
       </Container>
