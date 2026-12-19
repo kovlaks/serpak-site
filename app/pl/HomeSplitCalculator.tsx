@@ -150,8 +150,8 @@ function HomeSplitCalculator({
 
           <label className={`relative mt-3 flex min-h-12 cursor-text items-center justify-center gap-[16px] rounded-xl bg-sky-200 px-10 py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
             <span className="sr-only">{text.soloLabel}</span>
-            {/* Let the Polish native input extend past the measured text without moving the currency label. */}
-            <span className={`relative min-h-[1lh] min-w-[1ch] ${locale === "pl" ? "overflow-visible" : "overflow-hidden"}`}>
+            {/* Let the native input extend past the measured text without moving the currency label. */}
+            <span className="relative min-h-[1lh] min-w-[1ch] overflow-visible">
               <span aria-hidden="true" className="invisible block whitespace-pre">
                 {amount}
               </span>
@@ -167,11 +167,7 @@ function HomeSplitCalculator({
                 }}
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? "home-split-rent-error" : undefined}
-                className={`absolute min-w-0 bg-transparent text-center ${homeStyles.commissionInput} ${
-                  locale === "pl"
-                    ? "inset-y-0 -left-[0.25em] w-[calc(100%_+_0.5em)] appearance-none rounded-none border-0 p-0"
-                    : "inset-0 w-full"
-                }`}
+                className={`absolute inset-y-0 -left-[0.25em] w-[calc(100%_+_0.5em)] min-w-0 appearance-none rounded-none border-0 bg-transparent p-0 text-center ${homeStyles.commissionInput}`}
               />
             </span>
             <span aria-hidden="true">zł</span>
