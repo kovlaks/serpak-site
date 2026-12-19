@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent } from "react";
 import { Container } from "../../components/layout/Container";
 import styles from "./home.module.css";
+import { detailCopy } from "./detail-commission-copy";
 import widget from "./home-tenant-discount.module.css";
 
 const timeline = [
@@ -67,6 +68,11 @@ type DiscountCalculatorProps = {
   monthlyInstallment: number;
   totalMonths: number;
   formatCurrency: (amount: number) => string;
+  detail?: {
+    locale: keyof typeof detailCopy;
+    schedule: number[];
+    previousPlan: "solo" | "split";
+  };
 };
 
 export function HomeTenantDiscount({
@@ -142,20 +148,39 @@ function monthRange(first: number, last: number) {
   return first === last ? `Miesiąc ${first}` : `Miesiące ${first}–${last}`;
 }
 
-function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurrency }: DiscountCalculatorProps) {
+export function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurrency, detail }: DiscountCalculatorProps) {
   const [selectedMonth, setSelectedMonth] = useState(9);
   const [previewMonth, setPreviewMonth] = useState<number | null>(null);
   const remaining = totalMonths - selectedMonth;
-  const discountFor = (month: number) => formatCurrency((totalMonths - month) * monthlyInstallment);
-  const discount = discountFor(selectedMonth);
+  const localized = detail ? detailCopy[detail.locale] : null;
+  const discountLabel = localized?.discount ?? "Możliwy rabat";
+  const discountAmount = (month: number) => detail
+    ? detail.schedule.slice(month).reduce((sum, value) => sum + value, 0)
+    : (totalMonths - month) * monthlyInstallment;
+  const discount = formatCurrency(discountAmount(selectedMonth));
+  const monthLabel = (month: number) => `${localized?.month ?? "Miesiąc"} ${month}`;
+  const monthLabels = (first: number, last: number) =>
+    localized ? (first === last ? monthLabel(first) : `${localized.months} ${first}–${last}`) : monthRange(first, last);
+  const oldRemaining = detail?.schedule.slice(selectedMonth) ?? [];
+  const newSchedule = detail?.schedule.slice(0, selectedMonth) ?? [];
+  const newTotal = newSchedule.reduce((sum, value) => sum + value, 0);
+  const formatSchedule = (schedule: number[]) => {
+    const positive = schedule.filter(value => value > 0);
+    if (!positive.length) return formatCurrency(0);
+    const first = positive[0];
+    const last = positive[positive.length - 1];
+    return first === last
+      ? `${positive.length} × ${formatCurrency(first)}`
+      : `${positive.length - 1} × ${formatCurrency(first)} + ${formatCurrency(last)}`;
+  };
   const legend = [
     selectedMonth > 1 && {
       color: previous.color,
-      label: `${monthRange(1, selectedMonth - 1)} · Poprzedni najem`,
+      label: `${monthLabels(1, selectedMonth - 1)} · ${localized?.past ?? "Poprzedni najem"}`,
     },
     {
       color: departure.color,
-      label: (
+      label: localized ? `${monthLabel(selectedMonth)} · ${localized.handover}` : (
         <>
           Miesiąc <span className="inline-block min-w-[2ch] text-center tabular-nums">{selectedMonth}</span> · Wyprowadzka i poszukiwanie nowego najemcy
         </>
@@ -163,7 +188,7 @@ function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurrency }:
     },
     remaining > 0 && {
       color: future.color,
-      label: `${monthRange(selectedMonth + 1, totalMonths)} · ${remaining === 1 ? "Przyszła rata" : "Przyszłe raty"}`,
+      label: `${monthLabels(selectedMonth + 1, totalMonths)} · ${localized?.future ?? (remaining === 1 ? "Przyszła rata" : "Przyszłe raty")}`,
     },
   ];
 
@@ -201,7 +226,7 @@ function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurrency }:
           >
             <path d="M9 9 15 22l1.8-5.2L22 15 9 9ZM7 2v3M2 7h3m-1 5 2-2m4-4 2-2M3 3l2 2" />
           </svg>
-          Wybierz miesiąc wyprowadzki najemcy.
+          {localized ? (detail?.previousPlan === "solo" ? localized.soloInstruction : localized.instruction) : "Wybierz miesiąc wyprowadzki najemcy."}
         </p>
         <div
           role="group"
@@ -211,12 +236,12 @@ function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurrency }:
           {Array.from({ length: totalMonths }, (_, index) => {
             const month = index + 1;
             const period = month < selectedMonth ? previous : month === selectedMonth ? departure : future;
-            const tooltip = `Możliwy rabat: ${discountFor(month)}`;
+            const tooltip = `${discountLabel}: ${formatCurrency(discountAmount(month))}`;
             return (
               <button
                 key={month}
                 type="button"
-                aria-label={`Miesiąc ${month}`}
+                aria-label={monthLabel(month)}
                 aria-pressed={month === selectedMonth}
                 aria-describedby={`discount-preview-${month}`}
                 className={`relative flex h-9 cursor-pointer items-center justify-center rounded-lg text-sm font-semibold tabular-nums sm:h-10 ${period.color} ${widget.month}`}
@@ -257,16 +282,30 @@ function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurrency }:
       </figure>
       <dl aria-live="polite" aria-atomic="true" className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-[var(--home-border)] pt-3">
         <dt className="text-sm font-semibold text-white">
-          {copy.pl.discount}
+          {discountLabel}
           <span className={`mt-1 block whitespace-nowrap font-normal tabular-nums ${styles.sectionCopy}`}>
-            {remaining} × {formatCurrency(monthlyInstallment)}
+            {detail ? formatSchedule(oldRemaining) : `${remaining} × ${formatCurrency(monthlyInstallment)}`}
           </span>
         </dt>
         <dd className="whitespace-nowrap text-right text-sm tabular-nums">
-          <span key={discount} className={`block ${styles.advantageValue} ${widget.amount}`}>{discount}</span>
-          <span className={`mt-1 block ${styles.sectionCopy}`}>{percent.format(remaining / totalMonths)} prowizji</span>
+          <span data-detail-discount={detail ? "" : undefined} key={discount} className={`block ${styles.advantageValue} ${widget.amount}`}>{discount}</span>
+          {!detail && <span className={`mt-1 block ${styles.sectionCopy}`}>{percent.format(remaining / totalMonths)} prowizji</span>}
         </dd>
       </dl>
+      {detail && localized && (
+        <div className="mt-4 space-y-3 border-t border-white/10 pt-3" aria-live="polite">
+          <p className="flex flex-wrap justify-between gap-2 text-sm text-white">
+            {localized.newCommission}
+            <strong data-detail-new-commission>{formatCurrency(newTotal)}</strong>
+          </p>
+          <div className="space-y-1 text-sm text-neutral-200">
+            <p>Najem Solo: {formatCurrency(newTotal)}</p>
+            <p>Najem Split: {formatSchedule(newSchedule)}</p>
+            <p>{detail.previousPlan === "solo" ? localized.soloSequence : localized.splitSequence}</p>
+          </div>
+          <p className="text-xs leading-relaxed text-neutral-300">{localized.note}</p>
+        </div>
+      )}
     </>
   );
 }

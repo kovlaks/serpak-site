@@ -4,6 +4,7 @@ import { useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { Container } from "../../components/layout/Container";
 import { HomeRentalZone } from "./HomeRentalZone";
 import { HomeTenantDiscount } from "./HomeTenantDiscount";
+import { detailAmount, parseDetailGrosze } from "./detail-commission-money";
 import homeStyles from "./home.module.css";
 
 const installmentCount = 12;
@@ -93,29 +94,46 @@ export function HomeCommissionSections({ locale, children }: { locale: keyof typ
   );
 }
 
-function HomeSplitCalculator({
+export function HomeSplitCalculator({
   locale,
   commission,
   installment,
   setCommission,
+  detailLastInstallment,
 }: {
   locale: keyof typeof copy;
   commission: number;
   installment: number;
   setCommission: (commission: number) => void;
+  detailLastInstallment?: number;
 }) {
   const text = copy[locale];
   const [draft, setDraft] = useState<string | null>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
 
-  const amount = draft ?? formatAmount(commission);
-  const invalid = draft !== null && draft.trim() !== "" && parseRent(draft) === null;
+  const isDetail = detailLastInstallment !== undefined;
+  const hasDifferentFinal = isDetail && detailLastInstallment !== installment;
+  const displayAmount = (value: number) => isDetail ? detailAmount(Math.round(value * 100), locale) : formatAmount(value);
+  const displayCurrency = (value: number) => `${displayAmount(value)}\u00a0zł`;
+  const parseValue = (value: string) => {
+    if (!isDetail) return parseRent(value);
+    const parsed = parseDetailGrosze(value);
+    return parsed === null ? null : parsed / 100;
+  };
+  const amount = draft ?? displayAmount(commission);
+  const invalid = draft !== null && draft.trim() !== "" && parseValue(draft) === null;
+  const detailValidation = {
+    pl: "Wpisz poprawną kwotę od 0 zł, z maksymalnie dwoma miejscami po przecinku.",
+    ru: "Введите сумму от 0 zł, не более двух знаков после запятой.",
+    en: "Enter a valid amount from 0 zł, using up to two decimal places.",
+  }[locale];
   // The range thumb uses 100 zł steps while the entered commission keeps its exact value.
-  const sliderRent = Math.round(commission / sliderStep) * sliderStep;
+  const roundedSliderRent = Math.round(commission / sliderStep) * sliderStep;
+  const sliderRent = isDetail ? Math.max(minimumSliderRent, Math.min(maximumSliderRent, roundedSliderRent)) : roundedSliderRent;
 
   function updateDraft(value: string) {
     setDraft(value);
-    const rent = parseRent(value);
+    const rent = parseValue(value);
     if (rent !== null) setCommission(rent);
   }
 
@@ -131,6 +149,109 @@ function HomeSplitCalculator({
     indicatorRef.current?.removeAttribute("data-visible");
   }
 
+  const panel = (
+    <div className={`mt-5 min-w-0 bg-[var(--home-panel)] p-4 text-white sm:mt-6 sm:p-6 ${homeStyles.panel}`}>
+      <h3 className={paymentHeadingClass}>{text.soloHeading}</h3>
+
+      <label className={`relative mt-3 flex min-h-12 cursor-text items-center justify-center gap-[16px] rounded-xl bg-sky-200 px-10 py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
+        <span className="sr-only">{text.soloLabel}</span>
+        {/* Let the native input extend past the measured text without moving the currency label. */}
+        <span className="relative min-h-[1lh] min-w-[1ch] overflow-visible">
+          <span aria-hidden="true" className="invisible block whitespace-pre">
+            {amount}
+          </span>
+          <input
+            id="home-split-rent"
+            type="text"
+            inputMode={isDetail ? "decimal" : "numeric"}
+            value={amount}
+            onChange={(event) => updateDraft(event.currentTarget.value)}
+            onBlur={() => setDraft(null)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") event.currentTarget.blur();
+            }}
+            aria-invalid={invalid || undefined}
+            aria-describedby={invalid ? "home-split-rent-error" : undefined}
+            className={`absolute inset-y-0 -left-[0.25em] w-[calc(100%_+_0.5em)] min-w-0 appearance-none rounded-none border-0 bg-transparent p-0 text-center ${homeStyles.commissionInput}`}
+          />
+        </span>
+        <span aria-hidden="true">zł</span>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="pointer-events-none absolute right-3.5 size-4 opacity-70"
+        >
+          <path d="m4 20 4.5-1 11-11a2 2 0 0 0-3.5-3.5l-11 11L4 20Zm10-13 3 3" />
+        </svg>
+      </label>
+      {invalid && (
+        <p id="home-split-rent-error" className="mt-2 text-sm text-rose-300">
+          {isDetail ? detailValidation : text.validation}
+        </p>
+      )}
+
+      <h3 className={`mt-4 ${paymentHeadingClass}`}>{text.splitHeading}</h3>
+      <div aria-hidden="true" className={`mt-3 grid grid-cols-12 gap-1 sm:grid-cols-6 sm:gap-2 lg:grid-cols-12 ${homeStyles.installmentGrid}`}>
+        {Array.from({ length: installmentCount }, (_, index) => (
+          <div key={index} className="grid content-center gap-0.5 rounded-md bg-amber-300 py-2 text-center text-xs tabular-nums text-[var(--home-background)] sm:text-sm">
+            <span className={`opacity-75 ${homeStyles.installmentNumber}`}>{index + 1}</span>
+            <strong className="max-sm:hidden">{displayAmount(hasDifferentFinal && index === installmentCount - 1 ? detailLastInstallment : installment)}</strong>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p aria-live="polite" aria-atomic="true" className="font-serif text-3xl leading-tight tabular-nums text-amber-300 sm:text-4xl">
+          <span className="sr-only">{text.installments} </span>
+          {hasDifferentFinal ? `11 × ${displayCurrency(installment)} + ${displayCurrency(detailLastInstallment)}` : `${installmentCount} × ${displayCurrency(installment)}`}
+        </p>
+        <p className="text-sm text-neutral-200/90">
+          <strong className="font-semibold text-amber-200">{text.interest}</strong> · {text.grossPrice}
+        </p>
+      </div>
+
+      <div className="mt-3 border-t border-[var(--home-border)] pt-2">
+        <div
+          onPointerEnter={moveIndicator}
+          onPointerMove={moveIndicator}
+          onPointerLeave={hideIndicator}
+          onPointerCancel={hideIndicator}
+        >
+          <input
+            type="range"
+            min={minimumSliderRent}
+            max={maximumSliderRent}
+            step={sliderStep}
+            value={sliderRent}
+            aria-label={text.sliderLabel}
+            aria-valuetext={formatCurrency(sliderRent)}
+            onChange={(event) => {
+              setCommission(event.currentTarget.valueAsNumber);
+              setDraft(null);
+            }}
+            className="block h-8 w-full min-w-0 cursor-pointer accent-amber-400 [color-scheme:dark]"
+          />
+          <span ref={indicatorRef} aria-hidden="true" className={homeStyles.commissionSliderIndicator} />
+        </div>
+        <div className="flex justify-between gap-2 text-xs text-neutral-200" aria-hidden="true">
+          <span>{formatCurrency(minimumSliderRent)}</span>
+          <span>{formatCurrency(maximumSliderRent)}</span>
+        </div>
+      </div>
+
+      {!isDetail && <div className="mt-4 flex flex-col items-center gap-1 lg:flex-row-reverse lg:justify-between">
+        <a href={`/${locale}/najem-split`} className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>{text.splitCta}</a>
+      </div>}
+    </div>
+  );
+
+  if (isDetail) return panel;
+
   return (
     <section
       id="najem-split"
@@ -145,104 +266,7 @@ function HomeSplitCalculator({
           {text.heading}
         </h2>
 
-        <div className={`mt-5 min-w-0 bg-[var(--home-panel)] p-4 text-white sm:mt-6 sm:p-6 ${homeStyles.panel}`}>
-          <h3 className={paymentHeadingClass}>{text.soloHeading}</h3>
-
-          <label className={`relative mt-3 flex min-h-12 cursor-text items-center justify-center gap-[16px] rounded-xl bg-sky-200 px-10 py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
-            <span className="sr-only">{text.soloLabel}</span>
-            {/* Let the native input extend past the measured text without moving the currency label. */}
-            <span className="relative min-h-[1lh] min-w-[1ch] overflow-visible">
-              <span aria-hidden="true" className="invisible block whitespace-pre">
-                {amount}
-              </span>
-              <input
-                id="home-split-rent"
-                type="text"
-                inputMode="numeric"
-                value={amount}
-                onChange={(event) => updateDraft(event.currentTarget.value)}
-                onBlur={() => setDraft(null)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") event.currentTarget.blur();
-                }}
-                aria-invalid={invalid || undefined}
-                aria-describedby={invalid ? "home-split-rent-error" : undefined}
-                className={`absolute inset-y-0 -left-[0.25em] w-[calc(100%_+_0.5em)] min-w-0 appearance-none rounded-none border-0 bg-transparent p-0 text-center ${homeStyles.commissionInput}`}
-              />
-            </span>
-            <span aria-hidden="true">zł</span>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="pointer-events-none absolute right-3.5 size-4 opacity-70"
-            >
-              <path d="m4 20 4.5-1 11-11a2 2 0 0 0-3.5-3.5l-11 11L4 20Zm10-13 3 3" />
-            </svg>
-          </label>
-          {invalid && (
-            <p id="home-split-rent-error" className="mt-2 text-sm text-rose-300">
-              {text.validation}
-            </p>
-          )}
-
-          <h3 className={`mt-4 ${paymentHeadingClass}`}>{text.splitHeading}</h3>
-          <div aria-hidden="true" className={`mt-3 grid grid-cols-12 gap-1 sm:grid-cols-6 sm:gap-2 lg:grid-cols-12 ${homeStyles.installmentGrid}`}>
-            {Array.from({ length: installmentCount }, (_, index) => (
-              <div key={index} className="grid content-center gap-0.5 rounded-md bg-amber-300 py-2 text-center text-xs tabular-nums text-[var(--home-background)] sm:text-sm">
-                <span className={`opacity-75 ${homeStyles.installmentNumber}`}>{index + 1}</span>
-                <strong className="max-sm:hidden">{formatAmount(installment)}</strong>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <p aria-live="polite" aria-atomic="true" className="font-serif text-3xl leading-tight tabular-nums text-amber-300 sm:text-4xl">
-              <span className="sr-only">{text.installments} </span>
-              {installmentCount} × {formatCurrency(installment)}
-            </p>
-            <p className="text-sm text-neutral-200/90">
-              <strong className="font-semibold text-amber-200">{text.interest}</strong> · {text.grossPrice}
-            </p>
-          </div>
-
-          <div className="mt-3 border-t border-[var(--home-border)] pt-2">
-            <div
-              onPointerEnter={moveIndicator}
-              onPointerMove={moveIndicator}
-              onPointerLeave={hideIndicator}
-              onPointerCancel={hideIndicator}
-            >
-              <input
-                type="range"
-                min={minimumSliderRent}
-                max={maximumSliderRent}
-                step={sliderStep}
-                value={sliderRent}
-                aria-label={text.sliderLabel}
-                aria-valuetext={formatCurrency(sliderRent)}
-                onChange={(event) => {
-                  setCommission(event.currentTarget.valueAsNumber);
-                  setDraft(null);
-                }}
-                className="block h-8 w-full min-w-0 cursor-pointer accent-amber-400 [color-scheme:dark]"
-              />
-              <span ref={indicatorRef} aria-hidden="true" className={homeStyles.commissionSliderIndicator} />
-            </div>
-            <div className="flex justify-between gap-2 text-xs text-neutral-200" aria-hidden="true">
-              <span>{formatCurrency(minimumSliderRent)}</span>
-              <span>{formatCurrency(maximumSliderRent)}</span>
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-col items-center gap-1 lg:flex-row-reverse lg:justify-between">
-            <a href={`/${locale}/najem-split`} className={`w-full lg:w-auto ${homeStyles.primaryButton}`}>{text.splitCta}</a>
-          </div>
-        </div>
+        {panel}
       </Container>
     </section>
   );

@@ -1,3 +1,4 @@
+import { NajemDetailDiscount, NajemDetailPayment, NajemDetailProvider } from "../../pl/NajemDetailWidgets";
 import type { Metadata } from "next";
 import { Container } from "../../../components/layout/Container";
 import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
@@ -56,12 +57,6 @@ const benefits = [
     title: "14 Days of Additional Support",
     description: "As-needed assistance with urgent matters at the start of the tenancy.",
   },
-];
-
-const paymentExample = [
-  ["Monthly base rent", "3 600 zł"],
-  ["Solo Plan commission", "3 600 zł including VAT"],
-  ["Number of payments", "1"],
 ];
 
 const discountExample = [
@@ -280,6 +275,7 @@ export default function NajemSoloPage() {
     <div lang="en" className="flex min-h-screen flex-col bg-[#0C2D3A] text-neutral-100">
       <SiteHeaderEn />
       <main className="mx-auto w-full max-w-6xl flex-1">
+        <NajemDetailProvider locale="en">
         <Container className="space-y-14 pb-20 pt-28 sm:space-y-20">
           <section className="rounded-3xl bg-gradient-to-r from-[#0F3A4D] via-[#0C2D3A] to-[#0C2D3A] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:p-12">
             <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
@@ -312,7 +308,7 @@ export default function NajemSoloPage() {
             </p>
           </section>
 
-          <section className={panelClass}>
+          <section id="calculator" className={panelClass}>
             <h2 className={headingClass}>Simple, Transparent Pricing</h2>
             <div className={`mt-5 max-w-3xl space-y-3 ${bodyClass}`}>
               <p>The standard commission is 100% of one month’s base rent. This amount includes VAT.</p>
@@ -320,14 +316,7 @@ export default function NajemSoloPage() {
               <p>We calculate the commission using only the base rent payable to the owner, excluding administrative charges, utilities and other additional fees. If the base rent varies, we use the average specified in the brokerage agreement.</p>
               <p>The agency earns the commission for successful brokerage once the lease agreement has been concluded and the property has actually been handed over to the tenant, on the terms set out in the brokerage agreement.</p>
             </div>
-            <dl className="mt-6 grid gap-3 sm:grid-cols-3">
-              {paymentExample.map(([label, amount]) => (
-                <div key={label} className={cardClass}>
-                  <dt className="text-sm text-neutral-200/90">{label}</dt>
-                  <dd className="mt-2 font-serif text-2xl text-white">{amount}</dd>
-                </div>
-              ))}
-            </dl>
+            <NajemDetailPayment />
           </section>
 
           <section className="space-y-6">
@@ -350,7 +339,7 @@ export default function NajemSoloPage() {
             </div>
           </section>
 
-          <section className="space-y-6">
+          <section id="rabat" className="space-y-6">
             <div className="max-w-3xl">
               <h2 className={headingClass}>Has Your Tenant Moved Out Early? You May Qualify for a Reduced Commission on Reletting.</h2>
               <div className={`mt-4 space-y-3 ${bodyClass}`}>
@@ -360,8 +349,9 @@ export default function NajemSoloPage() {
               </div>
             </div>
 
-            <div className={panelClass}>
-              <h3 className="font-serif text-2xl text-white">Example</h3>
+            <NajemDetailDiscount previousPlan="solo" />
+            <details className={panelClass}>
+              <summary className="cursor-pointer font-serif text-2xl text-white">Worked example for 4 800 zł</summary>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
                 <p>The base rent is <strong className="text-white">4 800 zł</strong> and the original standard commission is <strong className="text-white">4 800 zł including VAT</strong>. Each of the 12 accounting portions is worth <strong className="text-white">400 zł</strong>.</p>
                 <p>The tenant moves out after 8 months. The new tenant receives the keys one month later, after 9 of the 12 notional monthly periods have passed. Three future portions remain on the handover date.</p>
@@ -403,7 +393,7 @@ export default function NajemSoloPage() {
               <p className={`mt-4 text-sm ${bodyClass}`}>
                 This example assumes that the base rent stays the same, there are no overdue payments and the terms of the brokerage agreement are met.
               </p>
-            </div>
+            </details>
           </section>
 
           <section className={panelClass}>
@@ -519,6 +509,7 @@ export default function NajemSoloPage() {
             <p className={`mt-3 text-sm ${bodyClass}`}>Please mention “Solo Plan” in your message.</p>
           </section>
         </Container>
+        </NajemDetailProvider>
       </main>
       <SiteFooterEn />
     </div>
