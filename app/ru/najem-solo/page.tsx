@@ -65,9 +65,9 @@ const paymentExample = [
 ];
 
 const discountExample = [
-  ["Новая стандартная комиссия", "3 600 zł"],
-  ["Скидка", "900 zł"],
-  ["Новая комиссия после скидки", "2 700 zł"],
+  ["Новая стандартная комиссия", "4 800 zł"],
+  ["Скидка", "1 200 zł"],
+  ["Новая комиссия после скидки", "3 600 zł"],
 ];
 
 const discountConditions = [
@@ -86,6 +86,7 @@ const serviceScope: ({ title: string; points: string[] } | { title: string; para
       "Рекомендации по цене.",
       "Подготовка описания.",
       "Фотосъёмка.",
+      "Подготовка 2D-плана квартиры.",
       "Публикация объявлений.",
     ],
   },
@@ -362,8 +363,8 @@ export default function NajemSoloPage() {
             <div className={panelClass}>
               <h3 className="font-serif text-2xl text-white">Пример</h3>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
-                <p>Базовая арендная плата составляет <strong className="text-white">3 600 zł</strong>, а стандартная комиссия - <strong className="text-white">3 600 zł с НДС</strong>. Каждая из 12 расчётных частей равна <strong className="text-white">300 zł</strong>.</p>
-                <p>Арендатор съезжает через 8 месяцев. Поиск нового арендатора занимает ещё один месяц. К моменту передачи квартиры новому арендатору остаются 3 будущие части.</p>
+                <p>Базовая арендная плата составляет <strong className="text-white">4 800 zł</strong>, а стандартная комиссия - <strong className="text-white">4 800 zł с НДС</strong>. Каждая из 12 расчётных частей равна <strong className="text-white">400 zł</strong>.</p>
+                <p>Арендатор съезжает через 8 месяцев. Новый арендатор получает ключи через месяц, по окончании 9 из 12 условных расчётных периодов. На дату передачи остаются 3 будущие части.</p>
               </div>
               <figure className={`my-6 ${cardClass}`}>
                 <div aria-hidden="true" className="grid grid-cols-6 gap-1 sm:grid-cols-12 sm:gap-2">
@@ -384,7 +385,7 @@ export default function NajemSoloPage() {
                 </div>
                 <figcaption className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
                   <span className="text-neutral-100">Месяцы 1-8 · Предыдущая аренда</span>
-                  <span className="text-amber-100">Месяц 9 · Поиск арендатора</span>
+                  <span className="text-amber-100">Месяц 9 · поиск арендатора и передача ключей</span>
                   <span className="text-amber-300">Месяцы 10-12 · Части, учтённые в скидке</span>
                 </figcaption>
               </figure>
@@ -396,9 +397,9 @@ export default function NajemSoloPage() {
                   </div>
                 ))}
               </dl>
-              <p className={`mt-4 ${bodyClass}`}>Три будущие части по 300 zł дают <strong className="text-amber-300">900 zł скидки</strong>. Новая комиссия составляет <strong className="text-amber-300">2 700 zł вместо 3 600 zł</strong>.</p>
-              <p className="mt-3 font-serif text-xl text-white">Тариф Solo · Единовременный платёж 2 700 zł.</p>
-              <p className="mt-1 font-serif text-xl text-white">Тариф Split · 12 платежей по 225 zł согласно графику, предусмотренному договором.</p>
+              <p className={`mt-4 ${bodyClass}`}>Три будущие части по 400 zł дают <strong className="text-amber-300">1 200 zł скидки</strong>. Новая комиссия составляет <strong className="text-amber-300">3 600 zł вместо 4 800 zł</strong>.</p>
+              <p className="mt-3 font-serif text-xl text-white">Тариф Solo · Единовременный платёж 3 600 zł.</p>
+              <p className="mt-1 font-serif text-xl text-white">Тариф Split: 9 новых платежей по 400 zł. Предыдущая комиссия Solo была оплачена одним платежом, поэтому старых взносов к оплате нет.</p>
               <p className={`mt-4 text-sm ${bodyClass}`}>
                 В примере базовая арендная плата остаётся прежней, просроченных платежей нет и условия договора с агентством соблюдены.
               </p>

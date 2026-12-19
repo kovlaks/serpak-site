@@ -49,9 +49,9 @@ const heroBenefits = [
 ];
 
 const exampleAmounts = [
-  ["Nowa standardowa prowizja", "3 600 zł"],
-  ["Rabat", "900 zł"],
-  ["Nowa prowizja po rabacie", "2 700 zł"],
+  ["Nowa standardowa prowizja", "4 800 zł"],
+  ["Rabat", "1 200 zł"],
+  ["Nowa prowizja po rabacie", "3 600 zł"],
 ];
 
 const discountConditions = [
@@ -71,6 +71,7 @@ const serviceScope: ({ title: string; points: string[] } | { title: string; para
       "Doradztwo dotyczące ceny.",
       "Przygotowanie opisu.",
       "Wykonanie zdjęć.",
+      "Przygotowanie rzutu 2D.",
       "Publikacja ogłoszeń.",
     ],
   },
@@ -358,7 +359,7 @@ export default function NajemSplitPage() {
               <div className={`mt-4 space-y-3 ${bodyClass}`}>
                 <p>Życie potrafi zmienić plany. Najemca może zmienić pracę, wyjechać do innego miasta lub zakończyć najem wcześniej, niż przewidywano.</p>
                 <p>W obu modelach możesz uzyskać rabat na nową prowizję za ponowne wynajęcie tego samego mieszkania. Jego wartość odpowiada sumie przyszłych części wcześniejszych harmonogramów na dzień faktycznego przekazania mieszkania nowemu najemcy. Data przekazania jest również decydująca, gdy umowa najmu została podpisana wcześniej.</p>
-                <p>Podstawą obliczenia rabatu jest 12-miesięczny harmonogram każdej prowizji. W Najem Split stosujemy harmonogram rat, a jednorazowo opłaconą prowizję w Najem Solo dzielimy na 12 części wyłącznie na potrzeby obliczenia rabatu.</p>
+                <p>W Najem Split podstawą obliczenia rabatu są rzeczywiste harmonogramy rat. Jednorazowo opłaconą prowizję w Najem Solo dzielimy na 12 części wyłącznie na potrzeby obliczenia rabatu.</p>
                 <p>Wcześniejsze zakończenie najmu, pustostan, poszukiwanie najemcy i przygotowanie nowej umowy nie wstrzymują okresu rozliczeniowego ani harmonogramów płatności. Czas poszukiwania nowego najemcy wlicza się do okresu rozliczeniowego.</p>
                 <p>Rabat obniża wyłącznie nową prowizję. Wcześniejsze zobowiązania pozostają w mocy, a opłacona prowizja nie podlega zwrotowi.</p>
               </div>
@@ -366,9 +367,9 @@ export default function NajemSplitPage() {
             <div className={panelClass}>
               <h3 className="font-serif text-2xl text-white">Przykład</h3>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
-                <p>Bazowy czynsz najmu: <strong className="text-white">3 600 zł</strong>.</p>
-                <p>Pierwsza prowizja: <strong className="text-white">12 rat po 300 zł</strong>.</p>
-                <p>Najemca wyprowadza się po 8 miesiącach. Poszukiwanie nowego najemcy trwa kolejny miesiąc. W dniu faktycznego przekazania mieszkania nowemu najemcy pozostają 3 przyszłe raty po 300 zł, co daje 900 zł rabatu.</p>
+                <p>Bazowy czynsz najmu: <strong className="text-white">4 800 zł</strong>.</p>
+                <p>Pierwsza prowizja: <strong className="text-white">12 rat po 400 zł</strong>.</p>
+                <p>Najemca wyprowadza się po 8 miesiącach. Nowy najemca dostaje klucze miesiąc później, już po terminie 9. raty. Pozostają 3 przyszłe raty po 400 zł, co daje 1 200 zł rabatu.</p>
               </div>
               <figure className={`my-6 ${cardClass}`}>
                 <div aria-hidden="true" className="grid grid-cols-6 gap-1 sm:grid-cols-12 sm:gap-2">
@@ -389,7 +390,7 @@ export default function NajemSplitPage() {
                 </div>
                 <figcaption className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
                   <span className="text-neutral-100">Miesiące 1–8 · poprzedni najem</span>
-                  <span className="text-amber-100">Miesiąc 9 · poszukiwanie najemcy</span>
+                  <span className="text-amber-100">Miesiąc 9 · poszukiwanie i przekazanie kluczy</span>
                   <span className="text-amber-300">Miesiące 10–12 · 3 przyszłe raty</span>
                 </figcaption>
               </figure>
@@ -401,8 +402,8 @@ export default function NajemSplitPage() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-5 font-serif text-2xl text-amber-300">Najem Split · 12 nowych rat po 225 zł</p>
-              <p className="mt-2 font-serif text-xl text-white">Najem Solo · jednorazowa płatność 2 700 zł</p>
+              <p className="mt-5 font-serif text-2xl text-amber-300">Najem Split · najpierw 3 pozostałe raty starej prowizji po 400 zł, potem 9 nowych rat po 400 zł</p>
+              <p className="mt-2 font-serif text-xl text-white">Najem Solo · jednorazowa płatność 3 600 zł</p>
               <p className={`mt-3 text-sm ${bodyClass}`}>
                 Przykład zakłada niezmieniony bazowy czynsz najmu, brak zaległości w płatnościach oraz zawarcie odrębnej umowy pośrednictwa i spełnienie jej warunków. Wcześniejsze raty pozostają należne zgodnie z harmonogramem, a terminy nowych rat wynikają z umowy.
               </p>

@@ -63,9 +63,9 @@ const heroBenefits = [
 ];
 
 const exampleAmounts = [
-  ["New standard commission", "3 600 zł"],
-  ["Discount", "900 zł"],
-  ["New commission after discount", "2 700 zł"],
+  ["New standard commission", "4 800 zł"],
+  ["Discount", "1 200 zł"],
+  ["New commission after discount", "3 600 zł"],
 ];
 
 const discountConditions = [
@@ -85,6 +85,7 @@ const serviceScope: ({ title: string; points: string[] } | { title: string; para
       "Advice on the rental price.",
       "Drafting the listing description.",
       "Taking photographs.",
+      "Preparing a 2D floor plan.",
       "Publishing the listing.",
     ],
   },
@@ -374,7 +375,7 @@ export default function NajemSplitPage() {
               <div className={`mt-4 space-y-3 ${bodyClass}`}>
                 <p>A tenant may change jobs, move to another city or end the tenancy earlier than expected.</p>
                 <p>Under either payment option, you may qualify for a discount on the new commission when you relet the same property. We add up the value of the future portions from all applicable previous schedules as of the date the property is actually handed over to the new tenant. We use the handover date even if the new lease was signed earlier.</p>
-                <p>We base the discount on a 12-month schedule for each commission. For the Split Plan, we use the instalment schedule. For the Solo Plan, we divide the one-off commission into 12 notional monthly portions solely to calculate the discount.</p>
+                <p>For the Split Plan, the discount is based on the actual instalment schedules. For the Solo Plan, the one-off commission is divided into 12 notional portions solely to calculate the discount.</p>
                 <p>The accounting period and existing payment schedules continue even if the tenancy ends early, the property is vacant, a tenant search is under way or the new lease is being prepared. The time spent finding the next tenant counts towards the accounting period.</p>
                 <p>The discount reduces the new commission only. Previous obligations remain in force and any commission already paid is non-refundable.</p>
               </div>
@@ -382,9 +383,9 @@ export default function NajemSplitPage() {
             <div className={panelClass}>
               <h3 className="font-serif text-2xl text-white">Reletting Example</h3>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
-                <p>The monthly base rent is <strong className="text-white">3 600 zł</strong>.</p>
-                <p>The original commission of <strong className="text-white">3 600 zł</strong> is split into <strong className="text-white">12 instalments of 300 zł</strong>.</p>
-                <p>The tenant moves out after 8 months. Finding the next tenant takes another month. On the date the property is actually handed over to the new tenant, 3 future instalments of 300 zł remain, giving a discount of 900 zł.</p>
+                <p>The monthly base rent is <strong className="text-white">4 800 zł</strong>.</p>
+                <p>The original commission of <strong className="text-white">4 800 zł</strong> is split into <strong className="text-white">12 instalments of 400 zł</strong>.</p>
+                <p>The tenant moves out after 8 months. The new tenant receives the keys one month later, after the ninth instalment has fallen due. Three future instalments of 400 zł remain, giving a discount of 1 200 zł.</p>
               </div>
               <figure className={`my-6 ${cardClass}`}>
                 <div aria-hidden="true" className="grid grid-cols-6 gap-1 sm:grid-cols-12 sm:gap-2">
@@ -405,7 +406,7 @@ export default function NajemSplitPage() {
                 </div>
                 <figcaption className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
                   <span className="text-neutral-100">Months 1–8 · Previous Tenancy</span>
-                  <span className="text-amber-100">Month 9 · Tenant Search</span>
+                  <span className="text-amber-100">Month 9 · tenant search and key handover</span>
                   <span className="text-amber-300">Months 10–12 · Three Future Instalments</span>
                 </figcaption>
               </figure>
@@ -417,8 +418,8 @@ export default function NajemSplitPage() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-5 font-serif text-2xl text-amber-300">Split Plan · 12 new instalments of 225 zł</p>
-              <p className="mt-2 font-serif text-xl text-white">Solo Plan · One payment of 2 700 zł</p>
+              <p className="mt-5 font-serif text-2xl text-amber-300">Split Plan · first 3 remaining instalments of 400 zł on the old commission, then 9 new instalments of 400 zł</p>
+              <p className="mt-2 font-serif text-xl text-white">Solo Plan · One payment of 3 600 zł</p>
               <p className={`mt-3 text-sm ${bodyClass}`}>
                 This example assumes that the base rent stays the same, there are no overdue payments, and you sign a separate brokerage agreement and meet its terms. Previous instalments remain due according to their schedule. The new agreement sets the due dates for the new instalments.
               </p>

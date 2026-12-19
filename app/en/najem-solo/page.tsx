@@ -65,9 +65,9 @@ const paymentExample = [
 ];
 
 const discountExample = [
-  ["New standard commission", "3 600 zł"],
-  ["Discount", "900 zł"],
-  ["New commission after discount", "2 700 zł"],
+  ["New standard commission", "4 800 zł"],
+  ["Discount", "1 200 zł"],
+  ["New commission after discount", "3 600 zł"],
 ];
 
 const discountConditions = [
@@ -86,6 +86,7 @@ const serviceScope: ({ title: string; points: string[] } | { title: string; para
       "Advice on the rental price.",
       "Drafting the listing description.",
       "Taking photographs.",
+      "Preparing a 2D floor plan.",
       "Publishing the listing.",
     ],
   },
@@ -362,8 +363,8 @@ export default function NajemSoloPage() {
             <div className={panelClass}>
               <h3 className="font-serif text-2xl text-white">Example</h3>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
-                <p>The base rent is <strong className="text-white">3 600 zł</strong> and the original standard commission is <strong className="text-white">3 600 zł including VAT</strong>. Each of the 12 accounting portions is worth <strong className="text-white">300 zł</strong>.</p>
-                <p>The tenant moves out after 8 months. Finding the next tenant takes another month. On the day the property is handed over to the new tenant, 3 future portions remain.</p>
+                <p>The base rent is <strong className="text-white">4 800 zł</strong> and the original standard commission is <strong className="text-white">4 800 zł including VAT</strong>. Each of the 12 accounting portions is worth <strong className="text-white">400 zł</strong>.</p>
+                <p>The tenant moves out after 8 months. The new tenant receives the keys one month later, after 9 of the 12 notional monthly periods have passed. Three future portions remain on the handover date.</p>
               </div>
               <figure className={`my-6 ${cardClass}`}>
                 <div aria-hidden="true" className="grid grid-cols-6 gap-1 sm:grid-cols-12 sm:gap-2">
@@ -384,7 +385,7 @@ export default function NajemSoloPage() {
                 </div>
                 <figcaption className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
                   <span className="text-neutral-100">Months 1–8 · Previous tenancy</span>
-                  <span className="text-amber-100">Month 9 · Tenant search</span>
+                  <span className="text-amber-100">Month 9 · tenant search and key handover</span>
                   <span className="text-amber-300">Months 10–12 · Portions counted towards the discount</span>
                 </figcaption>
               </figure>
@@ -396,9 +397,9 @@ export default function NajemSoloPage() {
                   </div>
                 ))}
               </dl>
-              <p className={`mt-4 ${bodyClass}`}>The three remaining portions of 300 zł each give a <strong className="text-amber-300">900 zł discount</strong>. This reduces the new commission from <strong className="text-amber-300">3 600 zł to 2 700 zł</strong>.</p>
-              <p className="mt-3 font-serif text-xl text-white">Solo Plan · Single payment of 2 700 zł.</p>
-              <p className="mt-1 font-serif text-xl text-white">Split Plan · 12 instalments of 225 zł, according to the payment schedule set out in the agreement.</p>
+              <p className={`mt-4 ${bodyClass}`}>The three remaining portions of 400 zł each give a <strong className="text-amber-300">1 200 zł discount</strong>. This reduces the new commission from <strong className="text-amber-300">4 800 zł to 3 600 zł</strong>.</p>
+              <p className="mt-3 font-serif text-xl text-white">Solo Plan · Single payment of 3 600 zł.</p>
+              <p className="mt-1 font-serif text-xl text-white">Split Plan · 9 new instalments of 400 zł. The previous Solo commission was paid in one payment, so no old instalments remain due.</p>
               <p className={`mt-4 text-sm ${bodyClass}`}>
                 This example assumes that the base rent stays the same, there are no overdue payments and the terms of the brokerage agreement are met.
               </p>

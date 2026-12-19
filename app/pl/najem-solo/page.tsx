@@ -51,9 +51,9 @@ const paymentExample = [
 ];
 
 const discountExample = [
-  ["Nowa standardowa prowizja", "3 600 zł"],
-  ["Rabat", "900 zł"],
-  ["Nowa prowizja po rabacie", "2 700 zł"],
+  ["Nowa standardowa prowizja", "4 800 zł"],
+  ["Rabat", "1 200 zł"],
+  ["Nowa prowizja po rabacie", "3 600 zł"],
 ];
 
 const discountConditions = [
@@ -72,6 +72,7 @@ const serviceScope: ({ title: string; points: string[] } | { title: string; para
       "Doradztwo dotyczące ceny.",
       "Przygotowanie opisu.",
       "Wykonanie zdjęć.",
+      "Przygotowanie rzutu 2D.",
       "Publikacja ogłoszeń.",
     ],
   },
@@ -348,8 +349,8 @@ export default function NajemSoloPage() {
             <div className={panelClass}>
               <h3 className="font-serif text-2xl text-white">Przykład</h3>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
-                <p>Bazowy czynsz najmu wynosi <strong className="text-white">3 600 zł</strong>, a standardowa prowizja <strong className="text-white">3 600 zł brutto</strong>. Każda z 12 części rozliczeniowych ma wartość <strong className="text-white">300 zł</strong>.</p>
-                <p>Najemca wyprowadza się po 8 miesiącach. Poszukiwania trwają kolejny miesiąc. W dniu przekazania mieszkania nowemu najemcy pozostają 3 przyszłe części.</p>
+                <p>Bazowy czynsz najmu wynosi <strong className="text-white">4 800 zł</strong>, a standardowa prowizja <strong className="text-white">4 800 zł brutto</strong>. Każda z 12 części rozliczeniowych ma wartość <strong className="text-white">400 zł</strong>.</p>
+                <p>Najemca wyprowadza się po 8 miesiącach. Nowy najemca dostaje klucze miesiąc później, po upływie 9 z 12 umownych okresów rozliczeniowych. Na dzień przekazania pozostają 3 przyszłe części.</p>
               </div>
               <figure className={`my-6 ${cardClass}`}>
                 <div aria-hidden="true" className="grid grid-cols-6 gap-1 sm:grid-cols-12 sm:gap-2">
@@ -370,7 +371,7 @@ export default function NajemSoloPage() {
                 </div>
                 <figcaption className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold">
                   <span className="text-neutral-100">Miesiące 1–8 · Poprzedni najem</span>
-                  <span className="text-amber-100">Miesiąc 9 · Poszukiwanie najemcy</span>
+                  <span className="text-amber-100">Miesiąc 9 · poszukiwanie i przekazanie kluczy</span>
                   <span className="text-amber-300">Miesiące 10–12 · Części uwzględnione w rabacie</span>
                 </figcaption>
               </figure>
@@ -382,9 +383,9 @@ export default function NajemSoloPage() {
                   </div>
                 ))}
               </dl>
-              <p className={`mt-4 ${bodyClass}`}>Trzy przyszłe części po 300 zł dają <strong className="text-amber-300">900 zł rabatu</strong>. Nowa prowizja wynosi <strong className="text-amber-300">2 700 zł zamiast 3 600 zł</strong>.</p>
-              <p className="mt-3 font-serif text-xl text-white">Najem Solo · Jednorazowa płatność 2 700 zł.</p>
-              <p className="mt-1 font-serif text-xl text-white">Najem Split · 12 rat po 225 zł, zgodnie z harmonogramem określonym w umowie.</p>
+              <p className={`mt-4 ${bodyClass}`}>Trzy przyszłe części po 400 zł dają <strong className="text-amber-300">1 200 zł rabatu</strong>. Nowa prowizja wynosi <strong className="text-amber-300">3 600 zł zamiast 4 800 zł</strong>.</p>
+              <p className="mt-3 font-serif text-xl text-white">Najem Solo · Jednorazowa płatność 3 600 zł.</p>
+              <p className="mt-1 font-serif text-xl text-white">Najem Split · 9 nowych rat po 400 zł. Wcześniejsza prowizja Solo była opłacona jednorazowo, więc nie ma starych rat do spłaty.</p>
               <p className={`mt-4 text-sm ${bodyClass}`}>
                 Przykład zakłada niezmieniony bazowy czynsz najmu, brak zaległych płatności i spełnienie warunków umowy pośrednictwa.
               </p>
