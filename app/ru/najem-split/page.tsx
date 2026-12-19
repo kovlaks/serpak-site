@@ -4,7 +4,7 @@ import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../../components/layout/SiteHeaderPl";
 import { createSeoMetadata } from "../../seo";
 import { FaqAccordion } from "../landlord/FaqAccordion";
-import CommissionCalculator from "../../pl/najem-split/CommissionCalculator";
+import { NajemDetailDiscount, NajemDetailPayment, NajemDetailProvider } from "../../pl/NajemDetailWidgets";
 
 export const metadata: Metadata = {
   ...createSeoMetadata({
@@ -260,6 +260,7 @@ export default function NajemSplitPage() {
     <div className="flex min-h-screen flex-col bg-[#0C2D3A] text-neutral-100">
       <SiteHeaderPl locale="ru" />
       <main className="mx-auto w-full max-w-6xl flex-1">
+        <NajemDetailProvider locale="ru">
         <Container className="space-y-14 pb-20 pt-28 sm:space-y-20">
           <section className="rounded-3xl bg-gradient-to-r from-[#0F3A4D] via-[#0C2D3A] to-[#0C2D3A] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:p-12">
             <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
@@ -338,7 +339,7 @@ export default function NajemSplitPage() {
           <section id="kalkulator" className="scroll-mt-28 space-y-5">
             <h2 className={headingClass}>Рассчитайте свой ежемесячный платёж</h2>
             <p className={bodyClass}>Узнайте, какой будет стандартная комиссия по тарифу Split при вашей арендной плате.</p>
-            <CommissionCalculator locale="ru" />
+            <NajemDetailPayment />
           </section>
 
           <section className="grid gap-5 rounded-3xl bg-[#0A2530] p-6 ring-1 ring-white/10 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-8">
@@ -368,8 +369,9 @@ export default function NajemSplitPage() {
                 <p>Скидка уменьшает только новую комиссию. Предыдущие обязательства сохраняются, а оплаченная комиссия не возвращается.</p>
               </div>
             </div>
-            <div className={panelClass}>
-              <h3 className="font-serif text-2xl text-white">Пример</h3>
+            <NajemDetailDiscount previousPlan="split" />
+            <details className={panelClass}>
+              <summary className="cursor-pointer font-serif text-2xl text-white">Пример для 4 800 zł</summary>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
                 <p>Базовая арендная плата: <strong className="text-white">4 800 zł</strong>.</p>
                 <p>Первая комиссия: <strong className="text-white">12 платежей по 400 zł</strong>.</p>
@@ -411,7 +413,7 @@ export default function NajemSplitPage() {
               <p className={`mt-3 text-sm ${bodyClass}`}>
                 В примере предполагается, что базовая арендная плата остаётся прежней, просроченных платежей нет, а отдельный договор с агентством заключён и его условия выполнены. Предыдущие платежи остаются обязательными согласно графику, а сроки новых платежей определяются договором.
               </p>
-            </div>
+            </details>
           </section>
 
           <section className={panelClass}>
@@ -543,6 +545,7 @@ export default function NajemSplitPage() {
             </p>
           </section>
         </Container>
+        </NajemDetailProvider>
       </main>
       <SiteFooterPl locale="ru" />
     </div>

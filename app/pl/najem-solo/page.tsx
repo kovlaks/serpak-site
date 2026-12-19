@@ -1,3 +1,4 @@
+import { NajemDetailDiscount, NajemDetailPayment, NajemDetailProvider } from "../../pl/NajemDetailWidgets";
 import type { Metadata } from "next";
 import { Container } from "../../../components/layout/Container";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
@@ -42,12 +43,6 @@ const benefits = [
     title: "14 dni dodatkowego wsparcia",
     description: "Doraźna pomoc w pilnych sprawach związanych z rozpoczęciem najmu.",
   },
-];
-
-const paymentExample = [
-  ["Bazowy czynsz najmu", "3 600 zł"],
-  ["Prowizja Najem Solo", "3 600 zł brutto"],
-  ["Liczba płatności", "1"],
 ];
 
 const discountExample = [
@@ -266,6 +261,7 @@ export default function NajemSoloPage() {
     <div className="flex min-h-screen flex-col bg-[#0C2D3A] text-neutral-100">
       <SiteHeaderPl />
       <main className="mx-auto w-full max-w-6xl flex-1">
+        <NajemDetailProvider locale="pl">
         <Container className="space-y-14 pb-20 pt-28 sm:space-y-20">
           <section className="rounded-3xl bg-gradient-to-r from-[#0F3A4D] via-[#0C2D3A] to-[#0C2D3A] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:p-12">
             <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
@@ -298,7 +294,7 @@ export default function NajemSoloPage() {
             </p>
           </section>
 
-          <section className={panelClass}>
+          <section id="kalkulator" className={panelClass}>
             <h2 className={headingClass}>Proste i przejrzyste rozliczenie</h2>
             <div className={`mt-5 max-w-3xl space-y-3 ${bodyClass}`}>
               <p>Standardowa prowizja to 100% bazowego miesięcznego czynszu najmu. Kwota jest podana brutto i obejmuje VAT.</p>
@@ -306,14 +302,7 @@ export default function NajemSoloPage() {
               <p>Podstawą obliczenia prowizji jest wyłącznie czynsz należny właścicielowi, bez opłat administracyjnych, mediów i innych opłat dodatkowych.</p>
               <p>Wynagrodzenie za skuteczne pośrednictwo powstaje po zawarciu umowy najmu i faktycznym przekazaniu mieszkania, na warunkach określonych w umowie pośrednictwa.</p>
             </div>
-            <dl className="mt-6 grid gap-3 sm:grid-cols-3">
-              {paymentExample.map(([label, amount]) => (
-                <div key={label} className={cardClass}>
-                  <dt className="text-sm text-neutral-200/90">{label}</dt>
-                  <dd className="mt-2 font-serif text-2xl text-white">{amount}</dd>
-                </div>
-              ))}
-            </dl>
+            <NajemDetailPayment />
           </section>
 
           <section className="space-y-6">
@@ -336,7 +325,7 @@ export default function NajemSoloPage() {
             </div>
           </section>
 
-          <section className="space-y-6">
+          <section id="rabat" className="space-y-6">
             <div className="max-w-3xl">
               <h2 className={headingClass}>Najemca wyprowadził się wcześniej? Nie musisz płacić kolejnej pełnej prowizji.</h2>
               <div className={`mt-4 space-y-3 ${bodyClass}`}>
@@ -346,8 +335,9 @@ export default function NajemSoloPage() {
               </div>
             </div>
 
-            <div className={panelClass}>
-              <h3 className="font-serif text-2xl text-white">Przykład</h3>
+            <NajemDetailDiscount previousPlan="solo" />
+            <details className={panelClass}>
+              <summary className="cursor-pointer font-serif text-2xl text-white">Przykład dla 4 800 zł</summary>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
                 <p>Bazowy czynsz najmu wynosi <strong className="text-white">4 800 zł</strong>, a standardowa prowizja <strong className="text-white">4 800 zł brutto</strong>. Każda z 12 części rozliczeniowych ma wartość <strong className="text-white">400 zł</strong>.</p>
                 <p>Najemca wyprowadza się po 8 miesiącach. Nowy najemca dostaje klucze miesiąc później, po upływie 9 z 12 umownych okresów rozliczeniowych. Na dzień przekazania pozostają 3 przyszłe części.</p>
@@ -389,7 +379,7 @@ export default function NajemSoloPage() {
               <p className={`mt-4 text-sm ${bodyClass}`}>
                 Przykład zakłada niezmieniony bazowy czynsz najmu, brak zaległych płatności i spełnienie warunków umowy pośrednictwa.
               </p>
-            </div>
+            </details>
           </section>
 
           <section className={panelClass}>
@@ -505,6 +495,7 @@ export default function NajemSoloPage() {
             <p className={`mt-3 text-sm ${bodyClass}`}>W wiadomości napisz „Najem Solo”.</p>
           </section>
         </Container>
+        </NajemDetailProvider>
       </main>
       <SiteFooterPl />
     </div>

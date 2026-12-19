@@ -1,3 +1,4 @@
+import { NajemDetailDiscount, NajemDetailPayment, NajemDetailProvider } from "../../pl/NajemDetailWidgets";
 import type { Metadata } from "next";
 import { Container } from "../../../components/layout/Container";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
@@ -56,12 +57,6 @@ const benefits = [
     title: "14 дней дополнительной поддержки",
     description: "Помощь по мере необходимости в срочных вопросах, связанных с началом аренды.",
   },
-];
-
-const paymentExample = [
-  ["Базовая арендная плата", "3 600 zł"],
-  ["Комиссия по тарифу Solo", "3 600 zł с НДС"],
-  ["Количество платежей", "1"],
 ];
 
 const discountExample = [
@@ -280,6 +275,7 @@ export default function NajemSoloPage() {
     <div className="flex min-h-screen flex-col bg-[#0C2D3A] text-neutral-100">
       <SiteHeaderPl locale="ru" />
       <main className="mx-auto w-full max-w-6xl flex-1">
+        <NajemDetailProvider locale="ru">
         <Container className="space-y-14 pb-20 pt-28 sm:space-y-20">
           <section className="rounded-3xl bg-gradient-to-r from-[#0F3A4D] via-[#0C2D3A] to-[#0C2D3A] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:p-12">
             <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
@@ -312,7 +308,7 @@ export default function NajemSoloPage() {
             </p>
           </section>
 
-          <section className={panelClass}>
+          <section id="kalkulator" className={panelClass}>
             <h2 className={headingClass}>Простая и прозрачная оплата</h2>
             <div className={`mt-5 max-w-3xl space-y-3 ${bodyClass}`}>
               <p>Стандартная комиссия составляет 100% базовой арендной платы за месяц. Сумма указана с НДС.</p>
@@ -320,14 +316,7 @@ export default function NajemSoloPage() {
               <p>Комиссия рассчитывается только от арендной платы, причитающейся собственнику, без административных платежей, коммунальных услуг и других дополнительных платежей.</p>
               <p>Обязанность оплатить успешно оказанные посреднические услуги возникает после заключения договора аренды и фактической передачи квартиры на условиях, предусмотренных договором с агентством.</p>
             </div>
-            <dl className="mt-6 grid gap-3 sm:grid-cols-3">
-              {paymentExample.map(([label, amount]) => (
-                <div key={label} className={cardClass}>
-                  <dt className="text-sm text-neutral-200/90">{label}</dt>
-                  <dd className="mt-2 font-serif text-2xl text-white">{amount}</dd>
-                </div>
-              ))}
-            </dl>
+            <NajemDetailPayment />
           </section>
 
           <section className="space-y-6">
@@ -350,7 +339,7 @@ export default function NajemSoloPage() {
             </div>
           </section>
 
-          <section className="space-y-6">
+          <section id="rabat" className="space-y-6">
             <div className="max-w-3xl">
               <h2 className={headingClass}>Арендатор съехал раньше срока? Вам не обязательно снова платить полную комиссию.</h2>
               <div className={`mt-4 space-y-3 ${bodyClass}`}>
@@ -360,8 +349,9 @@ export default function NajemSoloPage() {
               </div>
             </div>
 
-            <div className={panelClass}>
-              <h3 className="font-serif text-2xl text-white">Пример</h3>
+            <NajemDetailDiscount previousPlan="solo" />
+            <details className={panelClass}>
+              <summary className="cursor-pointer font-serif text-2xl text-white">Пример для 4 800 zł</summary>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
                 <p>Базовая арендная плата составляет <strong className="text-white">4 800 zł</strong>, а стандартная комиссия - <strong className="text-white">4 800 zł с НДС</strong>. Каждая из 12 расчётных частей равна <strong className="text-white">400 zł</strong>.</p>
                 <p>Арендатор съезжает через 8 месяцев. Новый арендатор получает ключи через месяц, по окончании 9 из 12 условных расчётных периодов. На дату передачи остаются 3 будущие части.</p>
@@ -403,7 +393,7 @@ export default function NajemSoloPage() {
               <p className={`mt-4 text-sm ${bodyClass}`}>
                 В примере базовая арендная плата остаётся прежней, просроченных платежей нет и условия договора с агентством соблюдены.
               </p>
-            </div>
+            </details>
           </section>
 
           <section className={panelClass}>
@@ -519,6 +509,7 @@ export default function NajemSoloPage() {
             <p className={`mt-3 text-sm ${bodyClass}`}>В сообщении напишите «Тариф Solo».</p>
           </section>
         </Container>
+        </NajemDetailProvider>
       </main>
       <SiteFooterPl locale="ru" />
     </div>

@@ -3,7 +3,7 @@ import { Container } from "../../../components/layout/Container";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
 import { SiteHeaderPl } from "../../../components/layout/SiteHeaderPl";
 import { FaqAccordion } from "../landlord/FaqAccordion";
-import CommissionCalculator from "./CommissionCalculator";
+import { NajemDetailDiscount, NajemDetailPayment, NajemDetailProvider } from "../../pl/NajemDetailWidgets";
 
 export const metadata: Metadata = {
   title: "Najem Split - prowizja w 12 ratach | SERPAKOWSKI",
@@ -256,6 +256,7 @@ export default function NajemSplitPage() {
     <div className="flex min-h-screen flex-col bg-[#0C2D3A] text-neutral-100">
       <SiteHeaderPl />
       <main className="mx-auto w-full max-w-6xl flex-1">
+        <NajemDetailProvider locale="pl">
         <Container className="space-y-14 pb-20 pt-28 sm:space-y-20">
           <section className="rounded-3xl bg-gradient-to-r from-[#0F3A4D] via-[#0C2D3A] to-[#0C2D3A] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:p-12">
             <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
@@ -334,7 +335,7 @@ export default function NajemSplitPage() {
           <section id="kalkulator" className="scroll-mt-28 space-y-5">
             <h2 className={headingClass}>Oblicz swoją miesięczną ratę</h2>
             <p className={bodyClass}>Sprawdź, ile wyniesie standardowa prowizja w modelu Najem Split przy Twoim czynszu najmu.</p>
-            <CommissionCalculator />
+            <NajemDetailPayment />
           </section>
 
           <section className="grid gap-5 rounded-3xl bg-[#0A2530] p-6 ring-1 ring-white/10 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-8">
@@ -364,8 +365,9 @@ export default function NajemSplitPage() {
                 <p>Rabat obniża wyłącznie nową prowizję. Wcześniejsze zobowiązania pozostają w mocy, a opłacona prowizja nie podlega zwrotowi.</p>
               </div>
             </div>
-            <div className={panelClass}>
-              <h3 className="font-serif text-2xl text-white">Przykład</h3>
+            <NajemDetailDiscount previousPlan="split" />
+            <details className={panelClass}>
+              <summary className="cursor-pointer font-serif text-2xl text-white">Przykład dla 4 800 zł</summary>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
                 <p>Bazowy czynsz najmu: <strong className="text-white">4 800 zł</strong>.</p>
                 <p>Pierwsza prowizja: <strong className="text-white">12 rat po 400 zł</strong>.</p>
@@ -407,7 +409,7 @@ export default function NajemSplitPage() {
               <p className={`mt-3 text-sm ${bodyClass}`}>
                 Przykład zakłada niezmieniony bazowy czynsz najmu, brak zaległości w płatnościach oraz zawarcie odrębnej umowy pośrednictwa i spełnienie jej warunków. Wcześniejsze raty pozostają należne zgodnie z harmonogramem, a terminy nowych rat wynikają z umowy.
               </p>
-            </div>
+            </details>
           </section>
 
           <section className={panelClass}>
@@ -539,6 +541,7 @@ export default function NajemSplitPage() {
             </p>
           </section>
         </Container>
+        </NajemDetailProvider>
       </main>
       <SiteFooterPl />
     </div>

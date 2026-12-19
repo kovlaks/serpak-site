@@ -3,7 +3,7 @@ import { Container } from "../../../components/layout/Container";
 import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
 import { SiteHeaderEn } from "../../../components/layout/SiteHeaderEn";
 import { FaqAccordion } from "../../pl/landlord/FaqAccordion";
-import CommissionCalculator from "./CommissionCalculator";
+import { NajemDetailDiscount, NajemDetailPayment, NajemDetailProvider } from "../../pl/NajemDetailWidgets";
 
 const title = "Split Plan - 12 Interest-Free Instalments | SERPAKOWSKI";
 const description =
@@ -270,6 +270,7 @@ export default function NajemSplitPage() {
     <div lang="en" className="flex min-h-screen flex-col bg-[#0C2D3A] text-neutral-100">
       <SiteHeaderEn />
       <main className="mx-auto w-full max-w-6xl flex-1">
+        <NajemDetailProvider locale="en">
         <Container className="space-y-14 pb-20 pt-28 sm:space-y-20">
           <section className="rounded-3xl bg-gradient-to-r from-[#0F3A4D] via-[#0C2D3A] to-[#0C2D3A] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:p-12">
             <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
@@ -350,7 +351,7 @@ export default function NajemSplitPage() {
           <section id="calculator" className="scroll-mt-28 space-y-5">
             <h2 className={headingClass}>Calculate Your Monthly Instalment</h2>
             <p className={bodyClass}>See how much the standard Split Plan commission would be based on your monthly base rent.</p>
-            <CommissionCalculator />
+            <NajemDetailPayment />
           </section>
 
           <section className="grid gap-5 rounded-3xl bg-[#0A2530] p-6 ring-1 ring-white/10 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-8">
@@ -380,8 +381,9 @@ export default function NajemSplitPage() {
                 <p>The discount reduces the new commission only. Previous obligations remain in force and any commission already paid is non-refundable.</p>
               </div>
             </div>
-            <div className={panelClass}>
-              <h3 className="font-serif text-2xl text-white">Reletting Example</h3>
+            <NajemDetailDiscount previousPlan="split" />
+            <details className={panelClass}>
+              <summary className="cursor-pointer font-serif text-2xl text-white">Worked example for 4 800 zł</summary>
               <div className={`mt-3 space-y-2 ${bodyClass}`}>
                 <p>The monthly base rent is <strong className="text-white">4 800 zł</strong>.</p>
                 <p>The original commission of <strong className="text-white">4 800 zł</strong> is split into <strong className="text-white">12 instalments of 400 zł</strong>.</p>
@@ -423,7 +425,7 @@ export default function NajemSplitPage() {
               <p className={`mt-3 text-sm ${bodyClass}`}>
                 This example assumes that the base rent stays the same, there are no overdue payments, and you sign a separate brokerage agreement and meet its terms. Previous instalments remain due according to their schedule. The new agreement sets the due dates for the new instalments.
               </p>
-            </div>
+            </details>
           </section>
 
           <section className={panelClass}>
@@ -555,6 +557,7 @@ export default function NajemSplitPage() {
             </p>
           </section>
         </Container>
+        </NajemDetailProvider>
       </main>
       <SiteFooterEn />
     </div>
