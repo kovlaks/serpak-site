@@ -100,12 +100,14 @@ export function HomeSplitCalculator({
   installment,
   setCommission,
   detailLastInstallment,
+  wholeZlotySummary = false,
 }: {
   locale: keyof typeof copy;
   commission: number;
   installment: number;
   setCommission: (commission: number) => void;
   detailLastInstallment?: number;
+  wholeZlotySummary?: boolean;
 }) {
   const text = copy[locale];
   const [draft, setDraft] = useState<string | null>(null);
@@ -243,7 +245,11 @@ export function HomeSplitCalculator({
   const installmentSummary = (
     <p aria-live="polite" aria-atomic="true" className={`font-serif ${isPolishHomepage ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"} leading-tight tabular-nums text-amber-300`}>
       <span className="sr-only">{text.installments} </span>
-      {hasDifferentFinal ? `11 × ${displayCurrency(installment)} + ${displayCurrency(detailLastInstallment)}` : `${installmentCount} × ${displayCurrency(installment)}`}
+      {wholeZlotySummary
+        ? `${installmentCount} × ${displayCurrency(Math.round(commission / installmentCount))}`
+        : hasDifferentFinal
+          ? `11 × ${displayCurrency(installment)} + ${displayCurrency(detailLastInstallment)}`
+          : `${installmentCount} × ${displayCurrency(installment)}`}
     </p>
   );
 

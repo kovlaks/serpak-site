@@ -27,12 +27,13 @@ function useDetailCommission() {
   return context;
 }
 
-export function NajemDetailPayment() {
+export function NajemDetailPayment({ wholeZlotySummary = false }: { wholeZlotySummary?: boolean }) {
   const { total, setTotal, locale } = useDetailCommission();
   const schedule = detailSchedule(total);
   return (
     <div className={widgetTheme} data-najem-payment>
       <HomeSplitCalculator locale={locale} commission={total / 100} installment={schedule[0] / 100}
+        wholeZlotySummary={wholeZlotySummary}
         detailLastInstallment={schedule[detailInstallmentCount - 1] / 100}
         setCommission={value => setTotal(Math.round(value * 100))} />
     </div>

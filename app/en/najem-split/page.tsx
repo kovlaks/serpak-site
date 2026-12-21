@@ -351,7 +351,7 @@ export default function NajemSplitPage() {
           <section id="calculator" className="scroll-mt-28 space-y-5">
             <h2 className={headingClass}>Calculate Your Monthly Instalment</h2>
             <p className={bodyClass}>See how much the standard Split Plan commission would be based on your monthly base rent.</p>
-            <NajemDetailPayment />
+            <NajemDetailPayment wholeZlotySummary />
           </section>
 
           <section className="grid gap-5 rounded-3xl bg-[#0A2530] p-6 ring-1 ring-white/10 sm:p-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-8">
