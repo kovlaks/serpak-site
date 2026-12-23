@@ -72,11 +72,19 @@ export default function HomeHero({ locale = "pl" }: { locale?: keyof typeof copy
     <section id="homepage-hero" className={`relative isolate ${locale === "pl" ? "pb-6" : styles.localizedHero} sm:pb-8`}>
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className={`${styles.heroBackdrop} absolute inset-0`}>
-          <img
-            src="/Depositphotos_455695662_XL.jpg"
-            alt={imageAlt}
-            className={`${styles.heroImage} ${styles.polishHeroImage}`}
-          />
+          <picture className="contents">
+            <source
+              type="image/webp"
+              srcSet="/warsaw-hero-1856.webp 1856w, /warsaw-hero-2320.webp 2320w, /warsaw-hero-3712.webp 3712w, /warsaw-hero-4176.webp 4176w, /warsaw-hero-5568.webp 5568w"
+              sizes="(max-width: 639px) max(2000px, calc(180vh + 500px)), (max-width: 1023px) max(1800px, 100vw), max(1600px, 100vw)"
+            />
+            <img
+              src="/Depositphotos_455695662_XL.jpg"
+              alt={imageAlt}
+              className={`${styles.heroImage} ${styles.polishHeroImage}`}
+              fetchPriority="high"
+            />
+          </picture>
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#0C2D3A]/25 to-[#0C2D3A]" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#0C2D3A]/90 via-[#0C2D3A]/50 to-transparent" />
         </div>
