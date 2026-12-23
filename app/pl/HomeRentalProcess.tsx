@@ -176,7 +176,7 @@ export default function HomeRentalProcess({ locale = "pl" }: { locale?: keyof ty
                   hidden={!isOpen}
                   className="px-4 pb-4 xl:hidden"
                 >
-                  {isOpen && <StageActivities activities={activities} />}
+                  <StageActivities activities={activities} />
                 </div>
               </li>
             );
