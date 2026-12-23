@@ -23,7 +23,7 @@ export default function PrivacyPage() {
             <section>
               <h2 className="font-serif text-2xl text-white mb-3">1. Администратор данных</h2>
               <p>
-                Администратором персональных данных является Serhii Kovlak, ведущий деятельность под брендом SERPAKOWSKI Nieruchomości, адрес для корреспонденции: Złota 75A/7, 00-819 Warszawa, Polska, NIP: 1133184502, REGON: 543202915.
+                Администратором персональных данных является Serhii Kovlak, ведущий деятельность под брендом SERPAKOWSKI Nieruchomości, адрес для корреспонденции: Nowy Świat 33/13, 00-029 Warszawa, Polska, NIP: 1133184502, REGON: 543202915.
               </p>
               <p className="mt-3">Связаться с администратором можно:</p>
               <ul className="mt-2 list-disc pl-6 space-y-1">
