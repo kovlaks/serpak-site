@@ -8,8 +8,8 @@ const realEstateAgentSchema = {
   email: "kontakt@serpakowski.pl",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Złota 75A/7",
-    postalCode: "00-819",
+    streetAddress: "Nowy Świat 33/13",
+    postalCode: "00-029",
     addressLocality: "Warszawa",
     addressCountry: "PL",
   },

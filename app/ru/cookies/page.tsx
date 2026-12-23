@@ -33,7 +33,7 @@ export default function CookiesPolicyPage() {
             <section>
               <h2 className="font-serif text-2xl text-white mb-3">2. Кто использует cookies</h2>
               <p>
-                Администратором сайта является Serhii Kovlak, ведущий деятельность под брендом SERPAKOWSKI Nieruchomości, адрес для корреспонденции: Złota 75A/7, 00-819 Warszawa, Polska, NIP: 1133184502, REGON: 543202915.
+                Администратором сайта является Serhii Kovlak, ведущий деятельность под брендом SERPAKOWSKI Nieruchomości, адрес для корреспонденции: Nowy Świat 33/13, 00-029 Warszawa, Polska, NIP: 1133184502, REGON: 543202915.
               </p>
               <p className="mt-3">Контакт:</p>
               <ul className="mt-2 list-disc pl-6 space-y-1">
@@ -130,7 +130,7 @@ export default function CookiesPolicyPage() {
                 <br />
                 Телефон: +48 453 053 969
                 <br />
-                Адрес для корреспонденции: Złota 75A/7, 00-819 Warszawa, Polska
+                Адрес для корреспонденции: Nowy Świat 33/13, 00-029 Warszawa, Polska
                 <br />
                 Сфера деятельности: Warsaw, Poland / Варшава, Польша
               </p>
