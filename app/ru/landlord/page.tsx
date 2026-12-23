@@ -324,7 +324,9 @@ function SectionCard({ section, index }: { section: ContentSection; index: numbe
         <ul className="mt-5 grid gap-3 sm:grid-cols-2">
           {section.points.map((point) => (
             <li key={point} className="rounded-xl bg-[#0A2530] px-4 py-3 text-sm leading-relaxed text-neutral-100 ring-1 ring-white/10">
-              • {point}
+              • {section.eyebrow === "Договор и передача" && point === "подготовкой или согласованием договора аренды" ? (
+                <>подготовкой или согласованием <a href="/ru/umowa-najmu" className="underline underline-offset-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">договора аренды</a></>
+              ) : point}
             </li>
           ))}
         </ul>
