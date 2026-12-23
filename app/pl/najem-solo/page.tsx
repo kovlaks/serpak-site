@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     canonical: "https://www.serpakowski.pl/pl/najem-solo",
     languages: {
       pl: "https://www.serpakowski.pl/pl/najem-solo",
+      ru: "https://www.serpakowski.pl/ru/najem-solo",
       en: "https://www.serpakowski.pl/en/najem-solo",
     },
   },

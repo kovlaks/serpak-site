@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     canonical: "https://www.serpakowski.pl/pl/umowa-najmu",
     languages: {
       pl: "https://www.serpakowski.pl/pl/umowa-najmu",
+      ru: "https://www.serpakowski.pl/ru/umowa-najmu",
       en: "https://www.serpakowski.pl/en/umowa-najmu",
     },
   },
