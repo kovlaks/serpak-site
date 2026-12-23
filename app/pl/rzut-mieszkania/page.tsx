@@ -12,6 +12,7 @@ export const metadata: Metadata = {
     canonical: "https://www.serpakowski.pl/pl/rzut-mieszkania",
     languages: {
       pl: "https://www.serpakowski.pl/pl/rzut-mieszkania",
+      ru: "https://www.serpakowski.pl/ru/rzut-mieszkania",
       en: "https://www.serpakowski.pl/en/rzut-mieszkania",
     },
   },

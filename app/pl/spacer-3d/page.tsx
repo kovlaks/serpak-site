@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     canonical,
     languages: {
       pl: "https://www.serpakowski.pl/pl/spacer-3d",
+      ru: "https://www.serpakowski.pl/ru/spacer-3d",
       en: "https://www.serpakowski.pl/en/spacer-3d",
     },
   },

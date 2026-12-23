@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     canonical: "https://www.serpakowski.pl/pl/asystent-najmu",
     languages: {
       pl: "https://www.serpakowski.pl/pl/asystent-najmu",
+      ru: "https://www.serpakowski.pl/ru/asystent-najmu",
       en: "https://www.serpakowski.pl/en/asystent-najmu",
     },
   },
