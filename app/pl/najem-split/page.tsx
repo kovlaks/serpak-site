@@ -263,7 +263,10 @@ export default function NajemSplitPage() {
             <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-10">
               <div className="space-y-3">
                 <p className={eyebrowClass}>SERPAKOWSKI NIERUCHOMOŚCI</p>
-                <h1 className="font-serif text-4xl leading-tight text-white sm:text-5xl">Najem Split</h1>
+                <h1 className="font-serif text-4xl leading-tight text-white sm:text-5xl">
+                  <span className="block">Najem Split</span>{" "}
+                  <span className="mt-2 block font-sans text-base font-medium leading-snug text-white/90 sm:text-lg">Prowizja w 12 ratach bez odsetek</span>
+                </h1>
                 <p className="font-serif text-2xl text-white sm:text-3xl">Dzielimy prowizję. Nie jakość.</p>
               </div>
               <p className="self-center rounded-3xl bg-[#0A2530] p-5 text-lg font-semibold text-white ring-1 ring-amber-200/25 sm:p-6 lg:row-span-2">
