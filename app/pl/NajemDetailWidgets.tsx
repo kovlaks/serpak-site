@@ -21,7 +21,7 @@ export function NajemDetailProvider({ locale, children }: { locale: Locale; chil
   return <DetailCommission.Provider value={{ total, setTotal, locale }}>{children}</DetailCommission.Provider>;
 }
 
-function useDetailCommission() {
+export function useDetailCommission() {
   const context = useContext(DetailCommission);
   if (!context) throw new Error("Missing NajemDetailProvider");
   return context;

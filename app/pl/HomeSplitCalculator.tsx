@@ -144,12 +144,14 @@ export function HomeSplitCalculator({
   setCommission,
   detailLastInstallment,
   landlord,
+  split,
 }: {
   locale: keyof typeof copy;
   commission: number;
   installment: number;
   setCommission: (commission: number) => void;
   detailLastInstallment?: number;
+  split?: { inputLabel: string; sliderLabel: string; helper: string; inputRef: RefObject<HTMLInputElement | null> };
   landlord?: { heading: string; description: string; inputLabel: string; baseExclusion: string; payment: string; inputRef: RefObject<HTMLInputElement | null> };
 }) {
   const text = copy[locale];
@@ -199,8 +201,8 @@ export function HomeSplitCalculator({
   const isHomepage = !isDetail;
   const amountInput = (
     <>
-      <label className={`relative ${isHomepage ? "mt-1.5" : "mt-3"} flex min-h-12 cursor-text items-center justify-center gap-[16px] rounded-xl bg-sky-200 px-10 py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
-        <span className="sr-only">{isHomepage ? inputLabel : text.soloLabel}</span>
+      <label className={`relative ${isHomepage ? "mt-1.5" : "mt-3"} flex min-h-12 cursor-text items-center justify-center gap-[16px] rounded-xl bg-sky-200 ${split ? "px-2 sm:px-10" : "px-10"} py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
+        <span className="sr-only">{split?.inputLabel ?? (isHomepage ? inputLabel : text.soloLabel)}</span>
         {/* Let the native input extend past the measured text without moving the currency label. */}
         <span className="relative min-h-[1lh] min-w-[1ch] overflow-visible">
           <span aria-hidden="true" className="invisible block whitespace-pre">
@@ -208,7 +210,7 @@ export function HomeSplitCalculator({
           </span>
           <input
             id="home-split-rent"
-            ref={landlord?.inputRef}
+            ref={split?.inputRef ?? landlord?.inputRef}
             type="text"
             inputMode={isDetail ? "decimal" : "numeric"}
             value={amount}
@@ -218,7 +220,7 @@ export function HomeSplitCalculator({
               if (event.key === "Enter") event.currentTarget.blur();
             }}
             aria-invalid={invalid || undefined}
-            aria-describedby={invalid ? "home-split-rent-error" : undefined}
+            aria-describedby={split ? `split-rent-helper${invalid ? " home-split-rent-error" : ""}` : invalid ? "home-split-rent-error" : undefined}
             className={`absolute inset-y-0 -left-[0.25em] w-[calc(100%_+_0.5em)] min-w-0 appearance-none rounded-none border-0 bg-transparent p-0 text-center ${homeStyles.commissionInput}`}
           />
         </span>
@@ -231,7 +233,7 @@ export function HomeSplitCalculator({
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
-          className="pointer-events-none absolute right-3.5 size-4 opacity-70"
+          className={`pointer-events-none absolute right-3.5 size-4 opacity-70${split ? " hidden sm:block" : ""}`}
         >
           <path d="m4 20 4.5-1 11-11a2 2 0 0 0-3.5-3.5l-11 11L4 20Zm10-13 3 3" />
         </svg>
@@ -258,7 +260,7 @@ export function HomeSplitCalculator({
           max={maximumSliderRent}
           step={sliderStep}
           value={sliderRent}
-          aria-label={isHomepage ? homeText.slider : text.sliderLabel}
+          aria-label={split?.sliderLabel ?? (isHomepage ? homeText.slider : text.sliderLabel)}
           aria-valuetext={formatCurrency(sliderRent)}
           onChange={(event) => {
             setCommission(event.currentTarget.valueAsNumber);
@@ -348,6 +350,15 @@ export function HomeSplitCalculator({
           </div>}
         </>
       )}
+    </div>
+  );
+
+  if (split) return (
+    <div className="min-w-0 max-w-xl">
+      <p className={paymentHeadingClass} aria-hidden="true">{split.inputLabel}</p>
+      {amountInput}
+      <p id="split-rent-helper" className="mt-2 text-sm leading-relaxed text-neutral-200">{split.helper}</p>
+      {amountSlider}
     </div>
   );
 
