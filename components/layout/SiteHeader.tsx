@@ -43,7 +43,7 @@ export function SiteHeader() {
       <Container>
         <div className="flex h-16 items-center justify-between">
           <a href="/ru" className="flex items-center gap-3">
-            <img src="/logo.png" alt="SERPAKOWSKI Nieruchomości" className="h-12 w-12 rounded-full object-cover" />
+            <img src="/logo-header.png" alt="SERPAKOWSKI Nieruchomości" className="h-12 w-12 rounded-full object-cover" />
             <span className="font-serif whitespace-nowrap text-base sm:text-lg md:text-xl tracking-wide text-white">SERPAKOWSKI Nieruchomości</span>
           </a>
 

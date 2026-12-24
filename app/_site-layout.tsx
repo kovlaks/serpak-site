@@ -22,9 +22,9 @@ export const siteMetadata: Metadata = {
     card: "summary",
   },
   icons: {
-    icon: "/logo.png",
-    shortcut: "/logo.png",
-    apple: "/logo.png",
+    icon: { url: "/favicon-32.png", sizes: "32x32", type: "image/png" },
+    shortcut: { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+    apple: { url: "/apple-touch-icon-180.png", sizes: "180x180", type: "image/png" },
   },
 };
 

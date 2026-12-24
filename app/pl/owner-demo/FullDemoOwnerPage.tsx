@@ -15,7 +15,7 @@ export default function FullDemoOwnerPage({ locale = "pl", exitHref }: {
       <header className={propertyStyles.masthead}>
         <div className={`${propertyStyles.container} ${propertyStyles.mastheadInner}`}>
           <a className={propertyStyles.brand} href={`/${locale}`}>
-            <img src="/logo.png" alt="" width={42} height={42} />
+            <img src="/logo-header.png" alt="" width={42} height={42} />
             <span>SERPAKOWSKI <small>Nieruchomości</small></span>
           </a>
           <a className={propertyStyles.mastheadLink} href={exitHref}>{copy.exitDemo}</a>
