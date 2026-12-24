@@ -6,6 +6,7 @@ import styles from "./home.module.css";
 
 const copy = {
   pl: {
+    headingContext: "Wynajem mieszkań w Warszawie",
     headline: "Unikalne warunki dla właścicieli",
     slogans: [
       "Prowizja w 12 ratach",
@@ -17,6 +18,7 @@ const copy = {
     imageAlt: "Panorama Warszawy",
   },
   ru: {
+    headingContext: "Сдача квартир в Варшаве",
     headline: "Уникальные условия для собственников",
     slogans: [
       "Комиссия в 12 платежей",
@@ -28,6 +30,7 @@ const copy = {
     imageAlt: "Панорама Варшавы",
   },
   en: {
+    headingContext: "Apartment Letting in Warsaw",
     headline: "Exclusive Terms for Property Owners",
     slogans: [
       "Commission in 12 Instalments",
@@ -45,7 +48,7 @@ const sloganSlotClass = "col-start-1 row-start-1 self-center";
 const focusClass = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-300";
 
 export default function HomeHero({ locale = "pl" }: { locale?: keyof typeof copy }) {
-  const { headline, slogans, cta, imageAlt } = copy[locale];
+  const { headingContext, headline, slogans, cta, imageAlt } = copy[locale];
   const sloganCount = slogans.length;
   const [sloganIndex, setSloganIndex] = useState(0);
   const [isFading, setIsFading] = useState(false);
@@ -93,7 +96,10 @@ export default function HomeHero({ locale = "pl" }: { locale?: keyof typeof copy
       <Container className={styles.heroFirstScreen}>
         <div className="lg:-ml-4 xl:[margin-left:max(-3rem,calc(39rem_-_50vw))]">
           <h1 className={`${headlineClass} text-white`}>
-            {headline}
+            <span className="mb-2 block font-sans text-sm font-medium leading-snug tracking-wide text-white/90 sm:text-base lg:text-lg">
+              {headingContext}
+            </span>{" "}
+            <span className="block">{headline}</span>
           </h1>
           <div className={`${headlineClass} grid`}>
             <strong
