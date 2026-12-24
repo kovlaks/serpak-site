@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { Container } from "../../components/layout/Container";
 import { HomeRentalZone } from "./HomeRentalZone";
 import { HomeTenantDiscount } from "./HomeTenantDiscount";
@@ -111,9 +111,14 @@ function formatCurrency(zlotys: number) {
   return `${formatAmount(zlotys)}\u00a0zł`;
 }
 
-export function HomeCommissionSections({ locale, children }: { locale: keyof typeof copy; children: ReactNode }) {
+export function useHomepageCommission() {
   const [commission, setCommission] = useState(defaultRent);
   const installment = Math.round(commission / installmentCount);
+  return { commission, installment, setCommission };
+}
+
+export function HomeCommissionSections({ locale, children }: { locale: keyof typeof copy; children: ReactNode }) {
+  const { commission, installment, setCommission } = useHomepageCommission();
 
   return (
     <>
@@ -138,15 +143,18 @@ export function HomeSplitCalculator({
   installment,
   setCommission,
   detailLastInstallment,
+  landlord,
 }: {
   locale: keyof typeof copy;
   commission: number;
   installment: number;
   setCommission: (commission: number) => void;
   detailLastInstallment?: number;
+  landlord?: { heading: string; description: string; inputLabel: string; baseExclusion: string; payment: string; inputRef: RefObject<HTMLInputElement | null> };
 }) {
   const text = copy[locale];
   const homeText = homepageCopy[locale];
+  const inputLabel = landlord?.inputLabel ?? homeText.input;
   const [draft, setDraft] = useState<string | null>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
 
@@ -192,7 +200,7 @@ export function HomeSplitCalculator({
   const amountInput = (
     <>
       <label className={`relative ${isHomepage ? "mt-1.5" : "mt-3"} flex min-h-12 cursor-text items-center justify-center gap-[16px] rounded-xl bg-sky-200 px-10 py-2 font-serif text-2xl tabular-nums text-[var(--home-background)] sm:text-3xl ${homeStyles.commissionAmount}`}>
-        <span className="sr-only">{isHomepage ? homeText.input : text.soloLabel}</span>
+        <span className="sr-only">{isHomepage ? inputLabel : text.soloLabel}</span>
         {/* Let the native input extend past the measured text without moving the currency label. */}
         <span className="relative min-h-[1lh] min-w-[1ch] overflow-visible">
           <span aria-hidden="true" className="invisible block whitespace-pre">
@@ -200,6 +208,7 @@ export function HomeSplitCalculator({
           </span>
           <input
             id="home-split-rent"
+            ref={landlord?.inputRef}
             type="text"
             inputMode={isDetail ? "decimal" : "numeric"}
             value={amount}
@@ -292,7 +301,7 @@ export function HomeSplitCalculator({
     <div className={`${isHomepage ? "mt-3 p-3 sm:p-4" : "mt-5 p-4 sm:mt-6 sm:p-6"} min-w-0 bg-[var(--home-panel)] text-white ${homeStyles.panel}`}>
       {isHomepage ? (
         <>
-          <p aria-hidden="true" className={paymentHeadingClass}>{homeText.input.toLocaleUpperCase(locale)}</p>
+          <p aria-hidden="true" className={paymentHeadingClass}>{inputLabel.toLocaleUpperCase(locale)}</p>
           {amountInput}
           {amountSlider}
 
@@ -346,21 +355,31 @@ export function HomeSplitCalculator({
 
   return (
     <section
-      id="najem-split"
+      id={landlord ? "pricing" : "najem-split"}
+      tabIndex={landlord ? -1 : undefined}
       aria-labelledby="home-split-title"
-      className={`scroll-mt-20 py-6 sm:py-8 ${homeStyles.commissionSection}`}
+      className={`scroll-mt-20 py-6 sm:py-8 ${homeStyles.commissionSection}${landlord ? " rounded-3xl" : ""}`}
     >
       <Container>
-        <h2 id="home-split-title" className="font-serif text-2xl leading-tight sm:text-3xl">{homeText.heading}</h2>
+        {landlord && <div id="cost" className="scroll-mt-24" />}
+        {landlord ? (
+          <>
+            <h2 id="home-split-title" className="font-serif text-2xl leading-tight sm:text-3xl">{landlord.heading}</h2>
+            <p className="mt-2 text-sm leading-relaxed">{landlord.description}</p>
+            <h3 className="mt-4 font-serif text-2xl leading-tight sm:text-3xl">{homeText.heading}</h3>
+          </>
+        ) : <h2 id="home-split-title" className="font-serif text-2xl leading-tight sm:text-3xl">{homeText.heading}</h2>}
         <p className="mt-1 flex items-center gap-2">
           <strong className="font-serif text-4xl font-normal leading-none tabular-nums sm:text-5xl">100%</strong>
           <span className="min-w-0 text-sm font-semibold">{homeText.base}</span>
         </p>
         <p className="mt-1 text-sm">{homeText.payer}</p>
+        {landlord && <p className="mt-1 text-sm">{landlord.baseExclusion}</p>}
         <h3 className="mt-3 font-serif text-xl leading-tight sm:text-2xl">{homeText.paymentOptions}</h3>
-        <p className="mt-1 text-sm">{homeText.instruction}</p>
+        {!landlord && <p className="mt-1 text-sm">{homeText.instruction}</p>}
 
         {panel}
+        {landlord && <p className="mt-4 text-sm leading-relaxed">{landlord.payment}</p>}
       </Container>
     </section>
   );
