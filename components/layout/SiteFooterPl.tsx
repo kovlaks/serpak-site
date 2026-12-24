@@ -67,7 +67,7 @@ export function SiteFooterPl({
           <div className={homepage ? "col-span-2 lg:col-span-1" : undefined}>
             <div className="flex items-center gap-3">
               {homepage ? (
-                <img src="/logo.png" alt="" width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-white/15 shadow-[0_2px_8px_rgba(0,0,0,0.25)]" />
+                <img src="/logo-header.png" alt="" width={40} height={40} loading="lazy" className="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-white/15 shadow-[0_2px_8px_rgba(0,0,0,0.25)]" />
               ) : (
                 <div
                   aria-hidden="true"
