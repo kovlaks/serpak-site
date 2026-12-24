@@ -111,9 +111,23 @@ function formatCurrency(zlotys: number) {
   return `${formatAmount(zlotys)}\u00a0zł`;
 }
 
-export function HomeCommissionSections({ locale, children }: { locale: keyof typeof copy; children: ReactNode }) {
+function useHomepageCommission() {
   const [commission, setCommission] = useState(defaultRent);
   const installment = Math.round(commission / installmentCount);
+  return { commission, installment, setCommission };
+}
+
+export function LandlordCommissionCalculator({ locale, baseExclusion, payment }: {
+  locale: keyof typeof copy;
+  baseExclusion: string;
+  payment: string;
+}) {
+  const calculator = useHomepageCommission();
+  return <HomeSplitCalculator locale={locale} {...calculator} landlord={{ baseExclusion, payment }} />;
+}
+
+export function HomeCommissionSections({ locale, children }: { locale: keyof typeof copy; children: ReactNode }) {
+  const { commission, installment, setCommission } = useHomepageCommission();
 
   return (
     <>
@@ -138,12 +152,14 @@ export function HomeSplitCalculator({
   installment,
   setCommission,
   detailLastInstallment,
+  landlord,
 }: {
   locale: keyof typeof copy;
   commission: number;
   installment: number;
   setCommission: (commission: number) => void;
   detailLastInstallment?: number;
+  landlord?: { baseExclusion: string; payment: string };
 }) {
   const text = copy[locale];
   const homeText = homepageCopy[locale];
@@ -346,21 +362,25 @@ export function HomeSplitCalculator({
 
   return (
     <section
-      id="najem-split"
+      id={landlord ? "pricing" : "najem-split"}
+      tabIndex={landlord ? -1 : undefined}
       aria-labelledby="home-split-title"
-      className={`scroll-mt-20 py-6 sm:py-8 ${homeStyles.commissionSection}`}
+      className={`scroll-mt-20 py-6 sm:py-8 ${homeStyles.commissionSection}${landlord ? " rounded-3xl" : ""}`}
     >
       <Container>
+        {landlord && <div id="cost" className="scroll-mt-24" />}
         <h2 id="home-split-title" className="font-serif text-2xl leading-tight sm:text-3xl">{homeText.heading}</h2>
         <p className="mt-1 flex items-center gap-2">
           <strong className="font-serif text-4xl font-normal leading-none tabular-nums sm:text-5xl">100%</strong>
           <span className="min-w-0 text-sm font-semibold">{homeText.base}</span>
         </p>
         <p className="mt-1 text-sm">{homeText.payer}</p>
+        {landlord && <p className="mt-1 text-sm">{landlord.baseExclusion}</p>}
         <h3 className="mt-3 font-serif text-xl leading-tight sm:text-2xl">{homeText.paymentOptions}</h3>
         <p className="mt-1 text-sm">{homeText.instruction}</p>
 
         {panel}
+        {landlord && <p className="mt-4 text-sm leading-relaxed">{landlord.payment}</p>}
       </Container>
     </section>
   );

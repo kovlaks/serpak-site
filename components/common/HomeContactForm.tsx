@@ -17,6 +17,15 @@ type HomeContactFormProps = {
       messagePlaceholder: string;
     }
   | {
+      variant: "landlord";
+      language: Language;
+      sourcePage: "/pl/landlord" | "/ru/landlord" | "/en/landlord";
+      nameLabel: string;
+      phoneLabel: string;
+      messageLabel: string;
+      messagePlaceholder: string;
+    }
+  | {
       variant: "owner-inquiry";
       language: Language;
       sourcePage: "/pl" | "/ru" | "/en";
@@ -103,12 +112,17 @@ function isValidPhone(phone: string) {
 export default function HomeContactForm(props: HomeContactFormProps) {
   const { language, sourcePage, submitLabel } = props;
   const isOwnerInquiry = props.variant === "owner-inquiry";
+  const isLandlord = props.variant === "landlord";
+  const hasLabels = isOwnerInquiry || isLandlord;
   const ownerCopy = ownerInquiryCopy[language];
   const nameId = useId();
   const phoneId = useId();
   const detailsId = useId();
   const statusId = useId();
+  const messageId = useId();
   const pendingRef = useRef(false);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
@@ -127,6 +141,7 @@ export default function HomeContactForm(props: HomeContactFormProps) {
         type: "validation",
         text: isOwnerInquiry ? ownerCopy.phoneValidation : statusMessages[language].validation,
       });
+      if (isLandlord) (name.trim() ? phoneInputRef : nameInputRef).current?.focus();
       return;
     }
 
@@ -177,41 +192,51 @@ export default function HomeContactForm(props: HomeContactFormProps) {
     }
   };
 
-  const controlClass = `w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-neutral-300/70 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300 text-sm${isOwnerInquiry ? " max-sm:text-base" : ""}`;
+  const invalidName = isLandlord && status?.type === "validation" && !name.trim();
+  const invalidPhone = isLandlord && status?.type === "validation" && !phone.trim();
+  const controlClass = `w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-neutral-300/70 ring-1 ring-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300 text-sm${hasLabels ? " max-sm:text-base" : ""}`;
   const nameField = (
     <input
-      id={isOwnerInquiry ? nameId : undefined}
+      id={hasLabels ? nameId : undefined}
+      ref={nameInputRef}
       name="name"
-      placeholder={isOwnerInquiry ? undefined : props.namePlaceholder}
-      autoComplete={isOwnerInquiry ? "given-name" : undefined}
+      placeholder={hasLabels ? undefined : props.namePlaceholder}
+      autoComplete={hasLabels ? "given-name" : undefined}
+      required={isLandlord || undefined}
+      aria-invalid={invalidName || undefined}
+      aria-describedby={invalidName ? statusId : undefined}
       maxLength={isOwnerInquiry ? 120 : undefined}
       value={name}
-      onChange={(event) => setName(event.target.value)}
+      onChange={(event) => {
+        setName(event.target.value);
+        if (isLandlord && status?.type === "validation" && event.target.value.trim() && phone.trim()) setStatus(null);
+      }}
       className={controlClass}
     />
   );
   const phoneField = (
     <input
-      id={isOwnerInquiry ? phoneId : undefined}
+      id={hasLabels ? phoneId : undefined}
+      ref={phoneInputRef}
       name="phone"
-      type={isOwnerInquiry ? "tel" : undefined}
-      placeholder={isOwnerInquiry ? undefined : props.phonePlaceholder}
-      autoComplete={isOwnerInquiry ? "tel" : undefined}
-      required={isOwnerInquiry || undefined}
+      type={hasLabels ? "tel" : undefined}
+      placeholder={hasLabels ? undefined : props.phonePlaceholder}
+      autoComplete={hasLabels ? "tel" : undefined}
+      required={hasLabels || undefined}
       maxLength={isOwnerInquiry ? 40 : undefined}
       value={phone}
-      aria-invalid={isOwnerInquiry && status?.type === "validation" ? true : undefined}
-      aria-describedby={isOwnerInquiry && status?.type === "validation" ? statusId : undefined}
+      aria-invalid={(isOwnerInquiry && status?.type === "validation") || invalidPhone || undefined}
+      aria-describedby={(isOwnerInquiry && status?.type === "validation") || invalidPhone ? statusId : undefined}
       onChange={(event) => {
         setPhone(event.target.value);
-        if (isOwnerInquiry && status?.type === "validation") setStatus(null);
+        if (status?.type === "validation" && (isOwnerInquiry || (isLandlord && event.target.value.trim() && name.trim()))) setStatus(null);
       }}
       className={controlClass}
     />
   );
 
   return (
-    <form className="grid gap-4" method={isOwnerInquiry ? "post" : undefined} onSubmit={handleSubmit} noValidate aria-busy={isOwnerInquiry ? isSubmitting : undefined}>
+    <form className="grid gap-4" method={isOwnerInquiry ? "post" : undefined} onSubmit={handleSubmit} noValidate aria-busy={hasLabels ? isSubmitting : undefined}>
       {isOwnerInquiry ? (
         <>
           <div className="grid gap-2">
@@ -282,6 +307,31 @@ export default function HomeContactForm(props: HomeContactFormProps) {
             </div>
           </div>
         </>
+      ) : isLandlord ? (
+        <>
+          <div className="grid gap-2">
+            <label htmlFor={nameId} className="text-sm font-semibold text-white">{props.nameLabel}</label>
+            {nameField}
+          </div>
+          <div className="grid gap-2">
+            <label htmlFor={phoneId} className="text-sm font-semibold text-white">{props.phoneLabel}</label>
+            {phoneField}
+          </div>
+          <div className="grid gap-2">
+            <label htmlFor={messageId} className="text-sm font-semibold text-white">
+              {props.messageLabel}{" "}<span className="font-normal text-neutral-300">{ownerCopy.optional}</span>
+            </label>
+            <textarea
+              id={messageId}
+              name="message"
+              placeholder={props.messagePlaceholder}
+              rows={4}
+              value={message}
+              onChange={(event) => setMessage(event.target.value)}
+              className={`${controlClass} resize-y`}
+            />
+          </div>
+        </>
       ) : (
         <>
           {nameField}
@@ -296,7 +346,16 @@ export default function HomeContactForm(props: HomeContactFormProps) {
           />
         </>
       )}
-      {status ? (
+      {isLandlord ? (
+        <>
+          <p role="status" className={status?.type === "success" ? "text-xs text-emerald-300" : "sr-only"}>
+            {status?.type === "success" ? status.text : ""}
+          </p>
+          <p role="alert" id={statusId} className={status && status.type !== "success" ? "text-xs text-rose-300" : "sr-only"}>
+            {status && status.type !== "success" ? status.text : ""}
+          </p>
+        </>
+      ) : status ? (
         <p
           id={isOwnerInquiry ? statusId : undefined}
           role={isOwnerInquiry ? (status.type === "success" ? "status" : "alert") : undefined}
@@ -308,6 +367,10 @@ export default function HomeContactForm(props: HomeContactFormProps) {
       {isOwnerInquiry ? (
         <button type="submit" disabled={isSubmitting} className={buttonStyle(isSubmitting)}>
           {isSubmitting && ownerCopy.submitting ? ownerCopy.submitting : submitLabel}
+        </button>
+      ) : isLandlord ? (
+        <button type="submit" disabled={isSubmitting} className={`${buttonStyle(isSubmitting)} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300`}>
+          {submitLabel}
         </button>
       ) : <Button disabled={isSubmitting}>{submitLabel}</Button>}
     </form>
