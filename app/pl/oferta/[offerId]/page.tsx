@@ -121,7 +121,7 @@ export default async function PropertyPage({ params }: PageProps) {
       <header className={styles.masthead}>
         <div className={`${styles.container} ${styles.mastheadInner}`}>
           <a className={styles.brand} href="/pl">
-            <img src="/logo.png" alt="" width={42} height={42} />
+            <img src="/logo-header.png" alt="" width={42} height={42} />
             <span>SERPAKOWSKI <small>Nieruchomości</small></span>
           </a>
           <a className={styles.mastheadLink} href="#kontakt">Kontakt</a>

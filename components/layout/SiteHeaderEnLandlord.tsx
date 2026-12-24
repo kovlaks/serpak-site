@@ -37,7 +37,7 @@ export function SiteHeaderEnLandlord() {
       <Container>
         <div className="flex h-16 items-center justify-between gap-2">
           <a href="/en" aria-label="SERPAKOWSKI Nieruchomości" className="flex min-w-0 items-center gap-2 min-[375px]:gap-3">
-            <img src="/logo.png" alt="SERPAKOWSKI Nieruchomości" className="h-10 w-10 shrink-0 rounded-full object-cover min-[375px]:h-12 min-[375px]:w-12" />
+            <img src="/logo-header.png" alt="SERPAKOWSKI Nieruchomości" className="h-10 w-10 shrink-0 rounded-full object-cover min-[375px]:h-12 min-[375px]:w-12" />
             <span className="font-serif text-base leading-tight tracking-wide text-white sm:text-lg md:text-xl xl:whitespace-nowrap">SERPAKOWSKI Nieruchomości</span>
           </a>
 

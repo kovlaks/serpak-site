@@ -153,7 +153,7 @@ export function SiteHeaderPl({
       <Container>
         <div className={`flex h-16 items-center justify-between${homepage ? " gap-2" : ""}`}>
           <a href={languageSwitcherMap.home[locale]} aria-label={homepage ? "SERPAKOWSKI Nieruchomości" : undefined} className={homepage ? "flex min-w-0 items-center gap-2 min-[375px]:gap-3" : "flex items-center gap-3"}>
-            <img src="/logo.png" alt="SERPAKOWSKI Nieruchomości" className={homepage ? "h-10 w-10 shrink-0 rounded-full object-cover min-[375px]:h-12 min-[375px]:w-12" : "h-12 w-12 rounded-full object-cover"} />
+            <img src="/logo-header.png" alt="SERPAKOWSKI Nieruchomości" className={homepage ? "h-10 w-10 shrink-0 rounded-full object-cover min-[375px]:h-12 min-[375px]:w-12" : "h-12 w-12 rounded-full object-cover"} />
             <span className={homepage ? "font-serif text-base leading-tight tracking-wide text-white sm:text-lg md:text-xl xl:whitespace-nowrap" : "font-serif whitespace-nowrap text-base sm:text-lg md:text-xl tracking-wide text-white"}>
               SERPAKOWSKI Nieruchomości
             </span>
