@@ -3,6 +3,7 @@ const realEstateAgentSchema = {
   "@type": "RealEstateAgent",
   "@id": "https://www.serpakowski.pl/#realestateagent",
   name: "SERPAKOWSKI Nieruchomości",
+  logo: "https://www.serpakowski.pl/logo-header.png",
   url: "https://www.serpakowski.pl",
   telephone: "+48 453 053 969",
   email: "kontakt@serpakowski.pl",
@@ -43,6 +44,7 @@ const websiteSchema = {
   url: "https://www.serpakowski.pl",
   name: "SERPAKOWSKI Nieruchomości",
   inLanguage: ["pl", "ru", "en"],
+  publisher: { "@id": "https://www.serpakowski.pl/#realestateagent" },
 };
 
 export function StructuredData() {

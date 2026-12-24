@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "./Button";
 import { Container } from "./Container";
+import { PublicLanguageSelector } from "./PublicLanguageSelector";
 
 type LanguageLinks = { pl: string; ru: string; en: string };
 
@@ -67,13 +68,7 @@ export function SiteHeaderEn() {
             <a href="/en/partnership" className="hover:text-white">Partnership</a>
             <a href="/en#contact" className="hover:text-white">Contact</a>
 
-            <div className="flex items-center gap-3">
-              <a href={languageLinks.pl} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Polish">PL</a>
-              <span className="text-white/30">/</span>
-              <a href={languageLinks.ru} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Russian">RU</a>
-              <span className="text-white/30">/</span>
-              <a href={languageLinks.en} className="text-xs uppercase tracking-widest text-white" aria-current="true" title="Current language">EN</a>
-            </div>
+            <PublicLanguageSelector locale="en" links={languageLinks} />
 
             <Button href="/en#contact">Submit request</Button>
           </nav>
@@ -108,13 +103,7 @@ export function SiteHeaderEn() {
             <a href="/en/partnership" className="flex min-h-11 items-center hover:text-white">Partnership</a>
             <a href="/en#contact" className="flex min-h-11 items-center hover:text-white">Contact</a>
 
-            <div className="flex items-center gap-2">
-              <a href={languageLinks.pl} className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Polish">PL</a>
-              <span className="text-white/30">/</span>
-              <a href={languageLinks.ru} className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Russian">RU</a>
-              <span className="text-white/30">/</span>
-              <a href={languageLinks.en} className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs uppercase tracking-widest text-white" aria-current="true" title="Current language">EN</a>
-            </div>
+            <PublicLanguageSelector locale="en" links={languageLinks} mobile />
 
             <Button href="/en#contact" className="justify-center">Submit request</Button>
           </div>

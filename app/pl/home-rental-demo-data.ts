@@ -89,9 +89,14 @@ const viewings = chronology.flatMap(({ date, viewingTime }) =>
 );
 
 const { settlement } = demoOwnerData;
-const installments = settlement.installments.map((installment, index) =>
-  index === 0 ? { ...installment, dueOn: rental.brokerageAgreementSignedOn } : installment,
-);
+// This fictional tenancy is handed over on 28 November. Its first commission
+// payment is due on 1 December, three days after handover, then monthly.
+const firstDueOn = new Date(rental.moveInOn);
+const installments = settlement.installments.map((installment, index) => ({
+  ...installment,
+  dueOn: new Date(Date.UTC(firstDueOn.getUTCFullYear(), firstDueOn.getUTCMonth() + index, firstDueOn.getUTCDate()))
+    .toISOString().slice(0, 10),
+}));
 
 export const homeRentalDemoData = {
   ...demoOwnerData,

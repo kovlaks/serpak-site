@@ -86,7 +86,6 @@ export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof t
   const text = copy[locale];
   const data = homeRentalDemoDataByLocale[locale];
   const settlementOverride = commission !== undefined ? createDemoSettlement(commission, data.settlement) : undefined;
-  const inlinePointerOnNarrowScreens = locale === "ru";
   return (
     <section
       id="strefa-najmu"
@@ -116,15 +115,15 @@ export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof t
           <p className="mt-4 max-w-md text-sm leading-relaxed text-neutral-200/75">
             {text.terms}
           </p>
-          <Button href="/pl/oferta/01U-1126" className="mt-5 gap-2 text-center">
+          <Button href={`/${locale}/strefa-najmu/demo?from=home`} className="mt-5 gap-2 text-center">
             {text.cta} <span aria-hidden="true">→</span>
           </Button>
         </div>
 
         <div id="podglad-strefy-najmu" className="w-full min-w-0 scroll-mt-20">
-          <h3 className={`flex items-center justify-center gap-2 text-center font-serif text-2xl text-white${inlinePointerOnNarrowScreens ? " max-lg:block" : ""}`}>
+          <h3 className="flex items-center justify-center gap-2 text-center font-serif text-2xl text-white">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"
-              strokeLinejoin="round" aria-hidden="true" className={`size-5 shrink-0 text-amber-300${inlinePointerOnNarrowScreens ? " max-lg:mr-2 max-lg:inline-block max-lg:align-middle" : ""}`}>
+              strokeLinejoin="round" aria-hidden="true" className="size-5 shrink-0 text-amber-300">
               <path d="M5 3v15l4-4 3 6 3-1.5-3-6h6L5 3Z" />
             </svg>
             {text.widgetHeading}
@@ -133,7 +132,7 @@ export function HomeRentalZone({ locale = "pl", commission }: { locale?: keyof t
             {text.widgetInstruction}
           </p>
           <HomeRentalTablet>
-            <div className={demoStyles.widget} data-compact>
+            <div className={demoStyles.widget} data-compact data-nosnippet>
               <header>
                 <div className={demoStyles.widgetTitle}>
                   <p className="font-serif text-xl sm:text-2xl">{text.demoTitle}</p>

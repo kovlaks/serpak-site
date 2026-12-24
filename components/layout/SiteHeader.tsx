@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "./Button";
 import { Container } from "./Container";
+import { PublicLanguageSelector } from "./PublicLanguageSelector";
 
 const languageSwitcherMap = {
   home: { ru: "/ru", pl: "/pl", en: "/en" },
@@ -52,13 +53,7 @@ export function SiteHeader() {
             <a href="/ru/wspolpraca" className="hover:text-white">Сотрудничество</a>
             <a href="/ru#contact" className="hover:text-white">Контакты</a>
 
-            <div className="flex items-center gap-3">
-              <a href={languageLinks.pl} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Polski">PL</a>
-              <span className="text-white/30">/</span>
-              <a href={languageLinks.ru} className="text-xs uppercase tracking-widest text-white" aria-current="true" title="Текущий язык">RU</a>
-              <span className="text-white/30">/</span>
-              <a href={languageLinks.en} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="English">EN</a>
-            </div>
+            <PublicLanguageSelector locale="ru" links={languageLinks} />
 
             <Button href="/ru#contact">Оставить заявку</Button>
           </nav>
@@ -74,13 +69,7 @@ export function SiteHeader() {
               <a href="/ru/wspolpraca" className="hover:text-white">Сотрудничество</a>
               <a href="/ru#contact" className="hover:text-white">Контакты</a>
 
-              <div className="flex items-center gap-3 pt-2">
-                <a href={languageLinks.pl} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Polski">PL</a>
-                <span className="text-white/30">/</span>
-                <a href={languageLinks.ru} className="text-xs uppercase tracking-widest text-white" aria-current="true" title="Текущий язык">RU</a>
-                <span className="text-white/30">/</span>
-                <a href={languageLinks.en} className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="English">EN</a>
-              </div>
+              <PublicLanguageSelector locale="ru" links={languageLinks} mobile />
 
               <Button href="/ru#contact" className="justify-center">Оставить заявку</Button>
             </div>

@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Button } from "./Button";
 import { Container } from "./Container";
+import { PublicLanguageSelector } from "./PublicLanguageSelector";
 
 const languageSwitcherMap = {
   home: { ru: "/ru", pl: "/pl", en: "/en" },
@@ -46,7 +47,6 @@ const headerText = {
     navigation: "Nawigacja główna",
     openMenu: "Otwórz menu",
     closeMenu: "Zamknij menu",
-    languageTitles: { pl: "Aktualny język", ru: "Rosyjski", en: "English" },
     inquiry: "Zgłoś mieszkanie",
     rent: "Dla najemców",
     partnership: "Współpraca",
@@ -55,7 +55,6 @@ const headerText = {
     navigation: "Основная навигация",
     openMenu: "Открыть меню",
     closeMenu: "Закрыть меню",
-    languageTitles: { pl: "Польский", ru: "Текущий язык", en: "Английский" },
     inquiry: "Сдать квартиру",
     rent: "Арендаторам",
     partnership: "Сотрудничество",
@@ -64,15 +63,11 @@ const headerText = {
     navigation: "Primary navigation",
     openMenu: "Open navigation menu",
     closeMenu: "Close navigation menu",
-    languageTitles: { pl: "Polish", ru: "Russian", en: "Current language" },
     inquiry: "List Your Property",
     rent: "For Tenants",
     partnership: "Partnership",
   },
 };
-
-const languages = ["pl", "ru", "en"] as const;
-const mobileLanguageClass = "inline-flex min-h-11 min-w-11 items-center justify-center";
 
 function getLanguageLinks(pathname: string) {
   if (pathname === "/ru/rent" || pathname === "/rent" || pathname === "/pl/rent" || pathname === "/en/rent") return languageSwitcherMap.rent;
@@ -103,27 +98,6 @@ export function SiteHeaderPl({
   const inquiryHref = homepage ? "#contact" : `/${locale}#contact`;
   const inquiryLabel = hasNavigationLabels ? copy.inquiry : "Zostaw zgłoszenie";
   const MobileMenu = homepage ? "nav" : "div";
-
-  function renderLanguageLinks(mobile = false) {
-    return languages.map((language, index) => {
-      const current = language === locale;
-      const color = current ? "text-white" : "text-white/80 hover:text-white";
-
-      return (
-        <React.Fragment key={language}>
-          {index > 0 && <span className="text-white/30">/</span>}
-          <a
-            href={languageLinks[language]}
-            className={`text-xs uppercase tracking-widest ${color}${mobile && homepage ? ` ${mobileLanguageClass}` : ""}`}
-            aria-current={current ? "true" : undefined}
-            title={copy.languageTitles[language]}
-          >
-            {language.toUpperCase()}
-          </a>
-        </React.Fragment>
-      );
-    });
-  }
 
   useEffect(() => {
     const onScroll = () => {
@@ -169,9 +143,7 @@ export function SiteHeaderPl({
               </a>
             ))}
 
-            <div className="flex items-center gap-3">
-              {renderLanguageLinks()}
-            </div>
+            <PublicLanguageSelector locale={locale} links={languageLinks} />
 
             <Button href={inquiryHref}>{inquiryLabel}</Button>
           </nav>
@@ -207,9 +179,7 @@ export function SiteHeaderPl({
                 <a key={href} href={href} className={homepage ? "flex min-h-11 items-center hover:text-white" : "hover:text-white"}>{label}</a>
               ))}
 
-              <div className={homepage ? "flex items-center gap-2" : "flex items-center gap-3 pt-2"}>
-                {renderLanguageLinks(true)}
-              </div>
+              <PublicLanguageSelector locale={locale} links={languageLinks} mobile />
 
               {homepage ? (
                 <>

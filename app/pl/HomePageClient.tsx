@@ -7,6 +7,7 @@ import ChristmasGiftRibbon from "./ChristmasGiftRibbon";
 import { FaqAccordion } from "./landlord/FaqAccordion";
 import HomeBenefitsMarquee from "./HomeBenefitsMarquee";
 import HomeHero from "./HomeHero";
+import HomepageStructuredData from "./HomepageStructuredData";
 import HomeInquiry from "./HomeInquiry";
 import HomeRentalProcess from "./HomeRentalProcess";
 import { HomeCommissionSections } from "./HomeSplitCalculator";
@@ -37,62 +38,81 @@ const additionalServices = [
     path: "asystent-najmu",
     pl: {
       title: "Asystent Najmu",
-      description: "Dodatkowe wsparcie właściciela podczas trwania najmu.",
+      description: "Kontakt z najemcą, monitorowanie płatności, koordynacja drobnych napraw i przypomnienia dotyczące umowy.",
       price: "5% miesięcznie",
-      note: "Abonament od bazowego czynszu najmu, brutto.",
+      note: "Abonament obliczany od bazowego czynszu najmu. VAT w cenie.",
     },
     ru: {
       title: "Сопровождение аренды",
-      description: "Дополнительная поддержка собственника на протяжении срока аренды.",
+      description: "Связь с арендатором, контроль платежей, координация мелкого ремонта и напоминания по договору.",
       price: "5% ежемесячно",
       note: "Абонентская плата рассчитывается от базовой арендной платы. Цена с НДС.",
     },
     en: {
       title: "Rental Assistance",
-      description: "Additional support for property owners throughout the tenancy.",
+      description: "Tenant communication, payment monitoring, coordination of minor repairs and rental agreement reminders.",
       price: "5% per month",
-      note: "Subscription based on the monthly base rent, including VAT.",
+      note: "Subscription based on the monthly base rent. VAT included.",
     },
   },
 ];
 
-// Service answers come from the approved Polish Najem Split and owner pages.
 const faqItems = [
   {
+    question: "Ile kosztuje wynajem mieszkania za pośrednictwem waszej agencji?",
+    answer: ["Standardowa prowizja wynosi 100% jednomiesięcznego bazowego czynszu najmu. Opłaty administracyjne, media i inne dodatkowe koszty nie są uwzględniane w obliczeniach. VAT jest wliczony w cenę prowizji."],
+  },
+  {
     question: "Czy Najem Split kosztuje więcej niż Najem Solo?",
-    answer: ["Nie. Zakres usługi i całkowita wysokość prowizji są takie same. Najem Split umożliwia rozłożenie płatności na 12 miesięcznych rat bez odsetek."],
+    answer: ["Nie. Zakres usług i całkowita wysokość prowizji są takie same. Najem Solo przewiduje jednorazową płatność, a Najem Split pozwala rozłożyć prowizję na 12 miesięcznych rat bez odsetek."],
   },
   {
     question: "Co obejmuje prowizja?",
-    answer: ["W tej kwocie mieści się organizacja procesu wynajmu mieszkania: ocena, przygotowanie oferty, publikacja ogłoszenia, komunikacja z kandydatami, prezentacje, wybór najemcy, pomoc przy weryfikacji, umowie i przekazaniu mieszkania."],
+    answer: ["W cenie zawarte są: ocena stawki najmu, rekomendacje dotyczące przygotowania mieszkania, zdjęcia i wideo, rzut 2D, przygotowanie i promocja ogłoszenia, prezentacje, wstępna selekcja kandydatów, pomoc w weryfikacji najemcy, indywidualne przygotowanie umowy, przekazanie mieszkania z protokołem zdawczo-odbiorczym oraz 14 dni wsparcia po przekazaniu."],
+  },
+  {
+    question: "Kiedy należy zapłacić prowizję?",
+    answer: ["Obowiązek zapłaty prowizji powstaje po zawarciu umowy najmu na uzgodnionych warunkach i faktycznym przekazaniu mieszkania najemcy. Przy pierwszej współpracy w modelu Najem Solo prowizję należy zapłacić w ciągu 7 dni od przekazania mieszkania. W modelu Najem Split w tym samym terminie płatna jest pierwsza rata."],
+  },
+  {
+    question: "Jak weryfikujecie najemców?",
+    answer: ["Zbieramy podstawowe informacje o kandydatach, sprawdzamy dokumenty i oceniamy zdolność do regulowania płatności. W razie potrzeby organizujemy dodatkową weryfikację przez simpl.rent lub inne dostępne narzędzia. Ostateczną decyzję podejmuje właściciel."],
   },
   {
     question: "Co się stanie, jeśli najemca wyprowadzi się wcześniej?",
-    answer: ["Wcześniejsze zakończenie najmu nie anuluje poprzedniej prowizji ani nie wstrzymuje harmonogramu. Rabat na kolejną prowizję obliczamy na dzień faktycznego przekazania mieszkania nowemu najemcy. Czas poszukiwania nowego najemcy wlicza się do okresu rozliczeniowego."],
+    answer: ["Wcześniejsze zakończenie najmu nie anuluje poprzedniej prowizji ani nie wstrzymuje harmonogramu płatności. Przy ponownym wynajęciu mieszkania za pośrednictwem naszej agencji można uzyskać rabat na nową prowizję zgodnie z warunkami umowy."],
   },
   {
-    question: "Na czym polega rabat przy ponownym najmie?",
-    answer: ["System rabatowy jest dostępny w obu modelach. Wysokość rabatu zależy od przyszłych części wcześniejszych rozliczeń na dzień faktycznego przekazania mieszkania nowemu najemcy oraz warunków umowy pośrednictwa."],
+    question: "Na czym polega rabat przy ponownym wynajęciu mieszkania?",
+    answer: ["Rabat jest możliwy w obu modelach przy ponownym wynajęciu tego samego mieszkania na podstawie odrębnej umowy. Obliczamy go na dzień faktycznego przekazania mieszkania nowemu najemcy, z uwzględnieniem pierwotnych harmonogramów rozliczeń. Rabat może wynieść do 100% nowej prowizji, jeśli spełniono warunki umowy i nie ma zaległych zobowiązań wobec agencji."],
   },
   {
     question: "Czy pobieracie prowizję od najemcy?",
-    answer: ["W modelu pośrednictwa dla właściciela nie pobieramy prowizji od najemcy."],
+    answer: ["Nie. W ramach usługi pośrednictwa dla właściciela prowizję płaci wyłącznie właściciel. Najemca nie płaci prowizji agencji."],
   },
   {
     question: "Czy współpraca odbywa się na wyłączność?",
-    answer: ["Tak. Początkowy okres wyłączności wynosi 30 dni kalendarzowych. Następnie umowa przedłuża się na czas nieoznaczony i może zostać wypowiedziana bez okresu wypowiedzenia."],
+    answer: ["Tak. Początkowy okres współpracy na wyłączność wynosi 30 dni kalendarzowych. Następnie umowa automatycznie przedłuża się na czas nieoznaczony na tych samych warunkach, jeżeli nie została wcześniej rozwiązana. Każda ze stron może rozwiązać umowę w dowolnym momencie, również w ciągu pierwszych 30 dni, bez okresu wypowiedzenia."],
   },
   {
-    question: "Czy mogę wcześniej spłacić raty?",
-    answer: ["Tak. Wcześniejsza spłata nie zmienia zasad umowy, a opłacone z góry raty mogą nadal zostać uwzględnione przy obliczaniu rabatu."],
+    question: "Czy mogę wcześniej spłacić pozostałe raty?",
+    answer: ["Tak. Wcześniejsza spłata nie zmienia pierwotnego harmonogramu stosowanego do obliczania rabatu. Raty opłacone z wyprzedzeniem, których pierwotny termin płatności jeszcze nie nadszedł w dniu przekazania mieszkania nowemu najemcy, są uwzględniane w obliczaniu rabatu. W przypadku wcześniejszej wyprowadzki najemcy wcześniej opłacona prowizja nie jest zwracana. Rabat obniża koszt nowej usługi."],
   },
   {
-    question: "Co zobaczę w Strefie Najmu?",
-    answer: ["Aktualizacje dotyczące przebiegu najmu, harmonogram Twoich rat, płatności najemcy oraz dokumenty. Możesz też zgłosić zapotrzebowanie na dodatkowe usługi bezpośrednio z panelu."],
+    question: "Które usługi są płatne osobno?",
+    answer: ["Asystent Najmu, wirtualny spacer 3D i sprzątanie są płatne osobno. Koszty dodatkowych weryfikacji najemców, usług notarialnych i innych usług zewnętrznych uzgadniamy z wyprzedzeniem."],
+  },
+  {
+    question: "Czy mogę wynająć mieszkanie, przebywając za granicą?",
+    answer: ["Tak, jeżeli mieszkanie znajduje się w Warszawie. Formę zdalnej współpracy, dostęp do mieszkania, przekazanie kluczy i niezbędne formalności uzgadniamy indywidualnie."],
+  },
+  {
+    question: "Jakie informacje znajdę w Strefie Najmu?",
+    answer: ["Aktualne informacje o przebiegu najmu, harmonogram płatności prowizji, płatności najemcy oraz dokumenty. Możesz również zgłosić zapotrzebowanie na dodatkowe usługi bezpośrednio w Strefie Najmu."],
   },
   {
     question: "Czy Strefa Najmu jest płatna?",
-    answer: ["Nie. Strefa Najmu jest bezpłatna dla właścicieli, którzy wynajęli mieszkanie przez nas. Płatne są dodatkowe usługi, z których zdecydujesz się skorzystać."],
+    answer: ["Nie. Strefa Najmu jest bezpłatna dla właścicieli, którzy wynajęli mieszkanie przez naszą agencję. Płatne są tylko dodatkowe usługi, z których zdecydujesz się skorzystać."],
   },
 ];
 
@@ -100,29 +120,32 @@ const copy = {
   pl: {
     pageId: "polish-home",
     services: "Dodatkowe możliwości",
-    servicesIntro: "Strefa Najmu obejmuje bezpłatny dostęp do informacji o najmie, dokumentów i rozliczeń. Asystent Najmu (5% miesięcznie) i sprzątanie to dodatkowe usługi płatne.",
+    servicesIntro: "Dostęp do Strefy Najmu i 14 dni wsparcia po przekazaniu mieszkania są wliczone w cenę pośrednictwa. Asystent Najmu, spacer 3D i sprzątanie są usługami dodatkowymi, płatnymi osobno.",
     faqTitle: "Najczęściej zadawane pytania",
     faq: faqItems,
     contactTitle: "Masz mieszkanie do wynajęcia?",
     contactIntro: "Zostaw numer telefonu. Oddzwonimy i omówimy możliwości współpracy.",
+    contactLanguages: "Obsługujemy klientów w języku polskim, rosyjskim, ukraińskim i angielskim.",
   },
   ru: {
     pageId: "russian-home",
     services: "Дополнительные возможности",
-    servicesIntro: "Личный кабинет предоставляет бесплатный доступ к информации об аренде, документам и расчётам. Сопровождение аренды (5% ежемесячно) и уборка являются дополнительными платными услугами.",
+    servicesIntro: "Личный кабинет и 14 дней поддержки после передачи квартиры входят в стоимость услуги. Дополнительное сопровождение аренды, 3D-тур и уборка оплачиваются отдельно.",
     faqTitle: "Часто задаваемые вопросы",
     faq: russianHomeFaq,
     contactTitle: "Хотите сдать квартиру?",
     contactIntro: "Оставьте номер телефона. Мы перезвоним вам и обсудим условия сотрудничества.",
+    contactLanguages: "Общаемся на польском, русском, украинском и английском языках.",
   },
   en: {
     pageId: "english-home",
     services: "Additional Services",
-    servicesIntro: "The Rental Portal provides free access to rental information, documents and payments. Rental Assistance (5% per month) and cleaning are additional paid services.",
+    servicesIntro: "Access to the Rental Portal and 14 days of support after handover are included in the brokerage fee. Rental Assistance, 3D virtual tours and cleaning are optional paid services.",
     faqTitle: "Frequently Asked Questions",
     faq: englishHomeFaq,
     contactTitle: "Have a Property to Let?",
     contactIntro: "Leave your phone number. We will call you back to discuss how we can work together.",
+    contactLanguages: "We speak Polish, Russian, Ukrainian and English.",
   },
 };
 
@@ -136,6 +159,7 @@ export default function HomePageClient({ locale = "pl" }: { locale?: keyof typeo
 
   return (
     <div id={text.pageId} className={styles.home}>
+      <HomepageStructuredData locale={locale} />
       <SiteHeaderPl homepage locale={locale} />
       <ChristmasGiftRibbon locale={locale} />
 
@@ -190,6 +214,7 @@ export default function HomePageClient({ locale = "pl" }: { locale?: keyof typeo
                 <p className={`mt-4 max-w-md ${styles.sectionCopy}`}>
                   {text.contactIntro}
                 </p>
+                <p className="mt-2 max-w-md text-sm text-neutral-300">{text.contactLanguages}</p>
               </div>
 
               <div className="min-w-0">
