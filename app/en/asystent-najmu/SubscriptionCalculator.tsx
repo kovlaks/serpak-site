@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { publicAssistance, publicCurrency } from "../../pl/public-money";
 
 const sliderMin = 1000;
 const sliderMax = 15000;
@@ -14,17 +15,12 @@ function parseGrosze(value: string) {
   return Number.isSafeInteger(grosze) ? grosze : null;
 }
 
-function formatCurrency(grosze: number) {
-  const zlotys = String(Math.floor(grosze / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
-  const remainder = grosze % 100;
-  const fraction = remainder ? `.${String(remainder).padStart(2, "0")}` : "";
-  return `${zlotys}${fraction}\u00a0zł`;
-}
+const formatCurrency = publicCurrency;
 
 export default function SubscriptionCalculator() {
   const [rent, setRent] = useState("3000");
   const rentGrosze = parseGrosze(rent);
-  const subscriptionGrosze = rentGrosze === null ? null : Math.round(rentGrosze / (100 / subscriptionRate));
+  const subscriptionGrosze = rentGrosze === null ? null : publicAssistance(rentGrosze);
   const sliderValue = Math.min(sliderMax, Math.max(sliderMin, Math.round((rentGrosze ?? 0) / 100)));
   const monthlyCost = subscriptionGrosze === null ? "—" : `${formatCurrency(subscriptionGrosze)} including VAT`;
 

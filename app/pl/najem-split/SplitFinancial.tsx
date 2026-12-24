@@ -4,7 +4,8 @@ import { createContext, useContext, useRef, useState, type ReactNode, type RefOb
 import { HomeSplitCalculator } from "../HomeSplitCalculator";
 import { DiscountCalculator } from "../HomeTenantDiscount";
 import { NajemDetailProvider, useDetailCommission } from "../NajemDetailWidgets";
-import { detailAmount, detailSchedule, detailInstallmentCount } from "../detail-commission-money";
+import { detailSchedule, detailInstallmentCount } from "../detail-commission-money";
+import { formatPublicSchedule, publicAmount, publicAssistance, publicCurrency, publicSchedule, roundPublicGrosze } from "../public-money";
 import { detailCopy } from "../detail-commission-copy";
 import { LandlordDetails } from "../landlord/LandlordDisclosures";
 
@@ -140,7 +141,7 @@ function useSplitFinancial() {
   const presentation = useContext(SplitPresentationContext);
   if (!presentation) throw new Error("Missing SplitFinancialProvider");
   const text = copy[detail.locale];
-  const formatCurrency = (grosze: number) => `${detailAmount(grosze, detail.locale)}\u00a0zł`;
+  const formatCurrency = publicCurrency;
   const rentLabel = (presentation.personalised ? text.entered : text.example).replace("{rent}", formatCurrency(detail.total));
   return { ...detail, ...presentation, text, rentLabel, formatCurrency };
 }
@@ -160,13 +161,12 @@ function ChangeRentLink() {
 
 export function SplitCommission() {
   const { total, setTotal, locale, inputRef, markPersonalised, text, rentLabel, formatCurrency } = useSplitFinancial();
-  const schedule = detailSchedule(total);
+  const preciseSchedule = detailSchedule(total);
+  const schedule = publicSchedule(total);
+  const displayedTotal = roundPublicGrosze(total);
   const first = schedule[0];
-  const last = schedule[schedule.length - 1];
-  const deferred = total - first;
-  const summary = first === last
-    ? `${detailInstallmentCount} × ${formatCurrency(first)} = ${formatCurrency(total)}`
-    : `11 × ${formatCurrency(first)} + ${formatCurrency(last)} = ${formatCurrency(total)}`;
+  const deferred = displayedTotal - first;
+  const summary = `${formatPublicSchedule(schedule)} = ${formatCurrency(displayedTotal)}`;
 
   return (
     <section id={locale === "en" ? "calculator" : "kalkulator"} tabIndex={-1} aria-labelledby="split-calculator-title" className={`scroll-mt-24 space-y-4 sm:space-y-5 ${theme}`}>
@@ -176,8 +176,8 @@ export function SplitCommission() {
         <HomeSplitCalculator
           locale={locale}
           commission={total / 100}
-          installment={first / 100}
-          detailLastInstallment={last / 100}
+          installment={preciseSchedule[0] / 100}
+          detailLastInstallment={preciseSchedule[preciseSchedule.length - 1] / 100}
           setCommission={value => {
             setTotal(Math.round(value * 100));
             markPersonalised();
@@ -192,8 +192,8 @@ export function SplitCommission() {
             <h4 className="text-sm font-bold text-white"><a className="underline decoration-amber-200/60 underline-offset-4 hover:text-amber-100" href={`/${locale}/najem-solo`}>{text.solo}</a></h4>
             <p className="text-sm text-neutral-200">{text.soloPeriod}</p>
             <dl className="mt-3 space-y-2 text-sm text-neutral-200">
-              <div><dt>{text.single}</dt><dd data-split-solo-first className="font-serif text-3xl leading-tight tabular-nums text-amber-200 [overflow-wrap:anywhere] sm:text-4xl">{formatCurrency(total)}</dd></div>
-              <div className="flex flex-wrap justify-between gap-1 border-t border-white/10 pt-2"><dt>{text.total}</dt><dd data-split-solo-total className="font-semibold text-white">{formatCurrency(total)}</dd></div>
+              <div><dt>{text.single}</dt><dd data-split-solo-first className="font-serif text-3xl leading-tight tabular-nums text-amber-200 [overflow-wrap:anywhere] sm:text-4xl">{formatCurrency(displayedTotal)}</dd></div>
+              <div className="flex flex-wrap justify-between gap-1 border-t border-white/10 pt-2"><dt>{text.total}</dt><dd data-split-solo-total className="font-semibold text-white">{formatCurrency(displayedTotal)}</dd></div>
               <div className="flex flex-wrap justify-between gap-1"><dt>{text.remaining}</dt><dd data-split-solo-remaining className="font-semibold text-white">{formatCurrency(0)}</dd></div>
             </dl>
           </article>
@@ -202,7 +202,7 @@ export function SplitCommission() {
             <p className="text-sm font-semibold text-amber-100">{text.splitPeriod}</p>
             <dl className="mt-3 space-y-2 text-sm text-neutral-200">
               <div><dt>{text.first}</dt><dd data-split-first className="font-serif text-3xl leading-tight tabular-nums text-amber-200 [overflow-wrap:anywhere] sm:text-4xl">{formatCurrency(first)}</dd></div>
-              <div className="flex flex-wrap justify-between gap-1 border-t border-white/10 pt-2"><dt>{text.total}</dt><dd data-split-total className="font-semibold text-white">{formatCurrency(total)}</dd></div>
+              <div className="flex flex-wrap justify-between gap-1 border-t border-white/10 pt-2"><dt>{text.total}</dt><dd data-split-total className="font-semibold text-white">{formatCurrency(displayedTotal)}</dd></div>
               <div className="flex flex-wrap justify-between gap-1"><dt>{text.remaining}</dt><dd data-split-remaining className="font-semibold text-white">{formatCurrency(deferred)}</dd></div>
             </dl>
           </article>
@@ -263,18 +263,18 @@ export function SplitRelettingCalculator() {
 
 export function SplitAssistanceExample() {
   const { total, locale, text, rentLabel, formatCurrency } = useSplitFinancial();
-  // Five per cent is total / 20 in grosze. Omit an example if there is no
-  // exact integer-grosz result; no new rounding or billing rule is introduced.
-  const exact = total > 0 && total % 20 === 0;
+  // Round the exact 5% public illustration to PLN, without changing billing.
+  // Do not advertise a free subscription for zero/microscopic inputs.
+  const monthly = publicAssistance(total);
   return (
     <div className="mt-3">
       <div aria-live="polite" aria-atomic="true">
-        {exact && (
+        {total > 0 && (
           <>
             <p data-split-assistance-price className="font-serif text-3xl leading-tight tabular-nums text-amber-200 [overflow-wrap:anywhere] sm:text-4xl">
-              {locale === "en" ? `PLN ${detailAmount(total / 20, locale)}` : formatCurrency(total / 20)} {text.assistancePeriod}
+              {locale === "en" ? `PLN ${publicAmount(monthly)}` : formatCurrency(monthly)} {text.assistancePeriod}
             </p>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-200">{rentLabel}</p>
+            <p className="mt-2 text-sm leading-relaxed text-neutral-200">{monthly === 0 ? text.neutral : rentLabel}</p>
           </>
         )}
       </div>

@@ -5,6 +5,7 @@ import { Container } from "../../components/layout/Container";
 import { HomeRentalZone } from "./HomeRentalZone";
 import { HomeTenantDiscount } from "./HomeTenantDiscount";
 import { detailAmount, parseDetailGrosze } from "./detail-commission-money";
+import { formatPublicSchedule, publicAmount, publicCurrency, publicSchedule } from "./public-money";
 import homeStyles from "./home.module.css";
 
 const installmentCount = 12;
@@ -113,7 +114,7 @@ function formatCurrency(zlotys: number) {
 
 export function useHomepageCommission() {
   const [commission, setCommission] = useState(defaultRent);
-  const installment = Math.round(commission / installmentCount);
+  const installment = publicSchedule(commission * 100)[0] / 100;
   return { commission, installment, setCommission };
 }
 
@@ -129,7 +130,7 @@ export function HomeCommissionSections({ locale, children }: { locale: keyof typ
         calculator={{ monthlyInstallment: installment, totalMonths: installmentCount, formatCurrency, homeCommission: commission }}
         example={{
           rent: formatCurrency(commission),
-          installments: `${installmentCount} × ${formatCurrency(installment)}`,
+          installments: formatPublicSchedule(publicSchedule(commission * 100)),
         }}
       />
       <HomeRentalZone locale={locale} commission={commission} />
@@ -140,7 +141,6 @@ export function HomeCommissionSections({ locale, children }: { locale: keyof typ
 export function HomeSplitCalculator({
   locale,
   commission,
-  installment,
   setCommission,
   detailLastInstallment,
   landlord,
@@ -161,15 +161,14 @@ export function HomeSplitCalculator({
   const indicatorRef = useRef<HTMLSpanElement>(null);
 
   const isDetail = detailLastInstallment !== undefined;
-  const hasDifferentFinal = isDetail && detailLastInstallment !== installment;
-  const displayAmount = (value: number) => isDetail ? detailAmount(Math.round(value * 100), locale) : formatAmount(value);
-  const displayCurrency = (value: number) => `${displayAmount(value)}\u00a0zł`;
+  const schedule = publicSchedule(Math.round(commission * 100));
+  const inputAmount = (value: number) => isDetail ? detailAmount(Math.round(value * 100), locale) : formatAmount(value);
   const parseValue = (value: string) => {
     if (!isDetail) return parseRent(value);
     const parsed = parseDetailGrosze(value);
     return parsed === null ? null : parsed / 100;
   };
-  const amount = draft ?? displayAmount(commission);
+  const amount = draft ?? inputAmount(commission);
   const invalid = draft !== null && draft.trim() !== "" && parseValue(draft) === null;
   const detailValidation = {
     pl: "Wpisz poprawną kwotę od 0 zł, z maksymalnie dwoma miejscami po przecinku.",
@@ -284,16 +283,16 @@ export function HomeSplitCalculator({
       {Array.from({ length: installmentCount }, (_, index) => (
         <div key={index} className={`grid content-center gap-0.5 rounded-md bg-amber-300 ${isHomepage ? "px-0.5 py-1 leading-tight" : "py-2"} text-center text-xs tabular-nums text-[var(--home-background)] sm:text-sm`}>
           <span className={`opacity-75 ${homeStyles.installmentNumber}`}>{index + 1}</span>
-          <strong className={isHomepage ? "whitespace-nowrap" : "max-sm:hidden"}>{displayAmount(hasDifferentFinal && index === installmentCount - 1 ? detailLastInstallment : installment)}</strong>
+          <strong className={isHomepage ? "whitespace-nowrap" : "max-sm:hidden"}>{publicAmount(schedule[index])}</strong>
         </div>
       ))}
     </div>
   );
 
   const installmentSummary = (
-    <p aria-live="polite" aria-atomic="true" className={`font-serif ${isHomepage ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"} leading-tight tabular-nums text-amber-300`}>
+    <p aria-live="polite" aria-atomic="true" className={`font-serif ${isHomepage ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"} leading-tight tabular-nums text-amber-300 [overflow-wrap:anywhere]`}>
       <span className="sr-only">{text.installments} </span>
-      {hasDifferentFinal ? `11 × ${displayCurrency(installment)} + ${displayCurrency(detailLastInstallment)}` : `${installmentCount} × ${displayCurrency(installment)}`}
+      {formatPublicSchedule(schedule)}
     </p>
   );
 
@@ -313,7 +312,7 @@ export function HomeSplitCalculator({
               <p className="text-sm text-neutral-200">{homeText.soloPeriod}</p>
             </div>
             <p aria-live="polite" aria-atomic="true" className="font-serif text-2xl leading-tight tabular-nums text-amber-300 sm:text-3xl">
-              {displayCurrency(commission)}
+              {publicCurrency(Math.round(commission * 100))}
             </p>
           </div>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--home-border)] pt-2">

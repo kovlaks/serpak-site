@@ -8,6 +8,7 @@ import { demoCopy, translateDemoLabel, type DemoCopy } from "./demo-copy";
 import { demoOwnerData } from "./demo-data";
 import styles from "./demo-owner-content.module.css";
 import { fullDemoOwnerData } from "./full-demo-data";
+import { formatPublicSchedule } from "../public-money";
 
 type DemoData = typeof demoOwnerData | typeof fullDemoOwnerData;
 type DemoLocale = keyof typeof demoCopy;
@@ -25,11 +26,7 @@ const updateDateFormats = {
   en: new Intl.DateTimeFormat("en-GB", updateDateOptions),
 };
 const englishDateFormat = new Intl.DateTimeFormat("en-GB", { ...updateDateOptions, day: "numeric" });
-const finalInstallmentLabels = {
-  pl: "ostatnia rata",
-  ru: "последний платёж",
-  en: "final instalment",
-};
+
 
 export function formatZloty(amount: number, locale?: DemoLocale) {
   const [whole, grosz] = amount.toFixed(Number.isInteger(amount) ? 0 : 2).split(".");
@@ -125,10 +122,11 @@ export function DemoSettlements({ data, headingLevel, locale, settlementOverride
   const copy = demoCopy[locale];
   const settlement = settlementOverride ?? data.settlement;
   const { installments, monthlyInstallment, total, paid, remaining, next } = settlement;
-  const finalInstallment = installments[installments.length - 1];
   const monthlyAmount = formatZloty(monthlyInstallment, presentationLocale);
-  const installmentSummary = settlementOverride && finalInstallment.amount !== monthlyInstallment
-    ? `${copy.installmentSummary(installments.length - 1, monthlyAmount)} + ${finalInstallmentLabels[locale]} ${formatZloty(finalInstallment.amount, presentationLocale)}`
+  // Only the homepage calculator supplies an override. Its reconciled
+  // display schedule may vary throughout the 12 illustrative payments.
+  const installmentSummary = settlementOverride && installments.some(item => item.amount !== monthlyInstallment)
+    ? formatPublicSchedule(installments.map(item => item.amount * 100), amount => formatZloty(amount / 100, presentationLocale))
     : copy.installmentSummary(installments.length, monthlyAmount);
   const Heading = `h${headingLevel}` as const;
 
