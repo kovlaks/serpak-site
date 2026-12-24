@@ -22,7 +22,7 @@ const polishStages = [
       "Rekomendacje dotyczące przygotowania i aranżacji mieszkania",
       "Sesja fotograficzna",
       "Nagranie wideo",
-      "Przygotowanie rzutu 2D",
+      { text: "Przygotowanie rzutu 2D", href: "/pl/rzut-mieszkania" },
       "Wirtualny spacer 3D (dodatkowo płatny)",
     ],
   },
@@ -50,7 +50,7 @@ const polishStages = [
     activities: [
       "Ustalenie warunków najmu",
       "Ustalenie wysokości kaucji i zasad płatności",
-      "Indywidualne przygotowanie umowy z uwzględnieniem oczekiwań właściciela i specyfiki nieruchomości",
+      { text: "Indywidualne przygotowanie umowy z uwzględnieniem oczekiwań właściciela i specyfiki nieruchomości", href: "/pl/umowa-najmu" },
       "Uzgodnienie treści umowy z najemcą",
       "Podpisanie umowy najmu",
     ],
@@ -71,7 +71,7 @@ const polishStages = [
       "14 dni dodatkowego wsparcia w cenie pośrednictwa",
       "Dostęp do dokumentów, rozliczeń i historii współpracy w Strefie Najmu",
       "Możliwość korzystania ze wsparcia przez cały okres najmu w ramach usługi Asystent Najmu",
-      "Asystent Najmu: 5% bazowego czynszu najmu miesięcznie",
+      "Asystent Najmu: 5% bazowego czynszu najmu miesięcznie (brutto)",
     ],
   },
 ];
@@ -80,23 +80,23 @@ const copy = {
   pl: {
     stages: polishStages,
     title: "Jak to działa?",
-    subtitle: "7 etapów współpracy",
+    subtitle: "7 etapów wynajmu mieszkania w Warszawie",
     instruction: "Kliknij wybrany etap, aby dowiedzieć się więcej.",
-    cta: "Zobacz pełny zakres współpracy",
+    cta: "Zobacz pełny zakres obsługi wynajmu",
   },
   ru: {
     stages: russianRentalStages,
     title: "Как это работает?",
-    subtitle: "7 этапов сотрудничества",
+    subtitle: "7 этапов сдачи квартиры в Варшаве",
     instruction: "Выберите интересующий этап, чтобы узнать подробности.",
-    cta: "Посмотреть полный перечень услуг",
+    cta: "Посмотреть полный объём услуг для собственника",
   },
   en: {
     stages: englishRentalStages,
     title: "How Does It Work?",
-    subtitle: "7 stages of cooperation",
+    subtitle: "7 Steps to Letting Your Apartment in Warsaw",
     instruction: "Select a stage to learn more.",
-    cta: "Explore the Full Scope of Our Services",
+    cta: "Explore Our Full Letting Service",
   },
 };
 

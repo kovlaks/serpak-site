@@ -5,41 +5,28 @@ import { detailCopy } from "./detail-commission-copy";
 import widget from "./home-tenant-discount.module.css";
 
 const timeline = [
-  {
-    months: [1, 2, 3, 4, 5, 6, 7, 8],
-    label: {
-      pl: "Miesiące 1–8 · Poprzedni najem",
-      ru: "Месяцы 1-8 · Предыдущая аренда",
-      en: "Months 1-8 · Previous tenancy",
-    },
-    color: "bg-[var(--home-background)] text-white ring-1 ring-inset ring-white/15",
-  },
-  {
-    months: [9],
-    label: {
-      pl: "Miesiąc 9 · Poszukiwanie najemcy",
-      ru: "Месяц 9 · Поиск арендатора",
-      en: "Month 9 · Tenant search",
-    },
-    color: "bg-amber-300/20 text-amber-100 ring-1 ring-inset ring-amber-200/30",
-  },
-  {
-    months: [10, 11, 12],
-    label: {
-      pl: "Miesiące 10–12 · Przyszłe raty",
-      ru: "Месяцы 10-12 · Будущие платежи",
-      en: "Months 10-12 · Future instalments",
-    },
-    color: "bg-amber-300 text-[#0C2D3A]",
-  },
+  { color: "bg-[var(--home-background)] text-white ring-1 ring-inset ring-white/15" },
+  { color: "bg-amber-300/20 text-amber-100 ring-1 ring-inset ring-amber-200/30" },
+  { color: "bg-amber-300 text-[#0C2D3A]" },
 ];
 
 const copy = {
   pl: {
     eyebrow: "NAJEM SPLIT",
     heading: "Zmiana najemcy z rabatem",
-    description: "Jeśli najemca wyprowadzi się wcześniej, pozostałe przyszłe raty mogą obniżyć koszt znalezienia kolejnego najemcy.",
-    example: "Przykład",
+    description: "Przy ponownym wynajęciu tego samego mieszkania możesz otrzymać do 100% rabatu na nową prowizję, zgodnie z warunkami umowy.",
+    calculator: "Oblicz swój rabat",
+    instruction: "Wybierz miesiąc przekazania mieszkania nowemu najemcy.",
+    handover: "Przekazanie mieszkania nowemu najemcy",
+    explanation: "Czas poszukiwania nowego najemcy wlicza się do okresu rozliczeniowego. Dotychczasowy harmonogram płatności pozostaje bez zmian.",
+    eligibility: "Rabat uwzględnia przyszłe części pierwotnego harmonogramu, także opłacone z góry. Nie jest zwrotem poprzedniej prowizji.",
+    month: "Miesiąc",
+    months: "Miesiące",
+    past: "Poprzedni najem",
+    future: "Przyszłe raty",
+    futureSingle: "Przyszła rata",
+    share: "prowizji",
+    newCommission: "Nowa prowizja z VAT (przy tej samej podstawie)",
     rent: "Czynsz:",
     discount: "Możliwy rabat",
     cta: "Zobacz, jak działa rabat →",
@@ -47,8 +34,19 @@ const copy = {
   ru: {
     eyebrow: "ТАРИФ SPLIT",
     heading: "Замена арендатора со скидкой",
-    description: "Если арендатор съедет раньше срока, оставшиеся будущие платежи могут уменьшить стоимость поиска следующего арендатора.",
-    example: "Пример",
+    description: "При повторной сдаче той же квартиры возможна скидка до 100% на новую комиссию согласно условиям договора.",
+    calculator: "Рассчитайте свою скидку",
+    instruction: "Выберите месяц передачи квартиры новому арендатору.",
+    handover: "Передача квартиры новому арендатору",
+    explanation: "Время поиска нового арендатора учитывается при расчёте скидки. Предыдущий график платежей сохраняется.",
+    eligibility: "При расчёте скидки учитываются будущие части первоначального графика, в том числе оплаченные заранее. Скидка не является возвратом предыдущей комиссии.",
+    month: "Месяц",
+    months: "Месяцы",
+    past: "Предыдущая аренда",
+    future: "Будущие платежи",
+    futureSingle: "Будущий платёж",
+    share: "комиссии",
+    newCommission: "Новая комиссия с НДС (при той же базе)",
     rent: "Арендная плата:",
     discount: "Возможная скидка",
     cta: "Узнать, как действует скидка →",
@@ -56,8 +54,19 @@ const copy = {
   en: {
     eyebrow: "SPLIT PLAN",
     heading: "Discounts on Tenant Replacement",
-    description: "If your tenant moves out early, the remaining future instalments may reduce the cost of finding your next tenant.",
-    example: "Example",
+    description: "When re-letting the same apartment, you may qualify for a discount of up to 100% on the new commission, subject to the agreement.",
+    calculator: "Calculate Your Discount",
+    instruction: "Select the month when the apartment is handed over to the new tenant.",
+    handover: "Handover to the new tenant",
+    explanation: "The search period counts towards the discount calculation. The previous payment schedule remains unchanged.",
+    eligibility: "The discount includes future portions of the original schedule, even if prepaid. It is not a refund of the previous commission.",
+    month: "Month",
+    months: "Months",
+    past: "Previous tenancy",
+    future: "Future instalments",
+    futureSingle: "Future instalment",
+    share: "of the commission",
+    newCommission: "New commission including VAT (same base rent)",
     rent: "Rent:",
     discount: "Potential discount",
     cta: "See How the Discount Works →",
@@ -68,6 +77,8 @@ type DiscountCalculatorProps = {
   monthlyInstallment: number;
   totalMonths: number;
   formatCurrency: (amount: number) => string;
+  homeLocale?: keyof typeof copy;
+  homeCommission?: number;
   detail?: {
     locale: keyof typeof detailCopy;
     schedule: number[];
@@ -78,11 +89,11 @@ type DiscountCalculatorProps = {
 export function HomeTenantDiscount({
   locale = "pl",
   calculator,
-  example = { rent: "3 600 zł", installments: "12 × 300 zł", discount: "900 zł" },
+  example,
 }: {
   locale?: keyof typeof copy;
-  calculator?: DiscountCalculatorProps;
-  example?: { rent: string; installments: string; discount: string };
+  calculator: DiscountCalculatorProps;
+  example: { rent: string; installments: string };
 }) {
   const text = copy[locale];
   return (
@@ -94,43 +105,16 @@ export function HomeTenantDiscount({
           <p className="mt-4 max-w-md leading-relaxed text-[#0C2D3A]/80">
             {text.description}
           </p>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-[#0C2D3A]/80">{text.explanation} {text.eligibility}</p>
         </div>
 
         <div className="min-w-0 rounded-2xl border border-[var(--home-border)] bg-[var(--home-panel)] p-4 sm:p-6 md:col-start-2 md:row-span-4 md:row-start-1">
-          <h3 className="font-serif text-2xl text-white">{calculator ? "Oblicz swój rabat" : text.example}</h3>
+          <h3 className="font-serif text-2xl text-white">{text.calculator}</h3>
           <div className={`mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm ${styles.sectionCopy}`}>
             <p>{text.rent} <strong className="whitespace-nowrap text-white">{example.rent}</strong></p>
             <p className="whitespace-nowrap font-semibold text-white">{example.installments}</p>
           </div>
-          {calculator ? (
-            <DiscountCalculator {...calculator} />
-          ) : (
-            <>
-              <figure className="mt-4">
-                <div aria-hidden="true" className="grid grid-cols-6 gap-1.5 sm:gap-2">
-                  {timeline.flatMap(({ months, color }) => months.map((month) => (
-                    <span key={month} className={`flex h-9 items-center justify-center rounded-lg text-sm font-semibold tabular-nums sm:h-10 ${color}`}>
-                      {month}
-                    </span>
-                  )))}
-                </div>
-                <figcaption className="mt-4">
-                  <ul role="list" className={`grid gap-1.5 text-sm ${styles.sectionCopy}`}>
-                    {timeline.map(({ label, color }) => (
-                      <li key={label.pl} className="flex items-start gap-2">
-                        <span aria-hidden="true" className={`mt-1.5 size-2.5 shrink-0 rounded-sm ${color}`} />
-                        {label[locale]}
-                      </li>
-                    ))}
-                  </ul>
-                </figcaption>
-              </figure>
-              <dl className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-[var(--home-border)] pt-3">
-                <dt className="text-sm font-semibold text-white">{text.discount}</dt>
-                <dd className={`whitespace-nowrap ${styles.advantageValue}`}>{example.discount}</dd>
-              </dl>
-            </>
-          )}
+          <DiscountCalculator {...calculator} homeLocale={locale} />
         </div>
 
         <a href={`/${locale}/najem-split#rabat`} className={`${styles.primaryButton} justify-self-start md:col-start-1 md:row-start-3 md:mt-5`}>
@@ -142,25 +126,22 @@ export function HomeTenantDiscount({
 }
 
 const [previous, departure, future] = timeline;
-const percent = new Intl.NumberFormat("pl-PL", { style: "percent", maximumFractionDigits: 1 });
 
-function monthRange(first: number, last: number) {
-  return first === last ? `Miesiąc ${first}` : `Miesiące ${first}–${last}`;
-}
-
-export function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurrency, detail }: DiscountCalculatorProps) {
+export function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurrency, detail, homeLocale = "pl", homeCommission }: DiscountCalculatorProps) {
   const [selectedMonth, setSelectedMonth] = useState(9);
   const [previewMonth, setPreviewMonth] = useState<number | null>(null);
   const remaining = totalMonths - selectedMonth;
   const localized = detail ? detailCopy[detail.locale] : null;
-  const discountLabel = localized?.discount ?? "Możliwy rabat";
+  const home = copy[homeLocale];
+  const discountLabel = localized?.discount ?? home.discount;
+  const percent = new Intl.NumberFormat(homeLocale === "en" ? "en-GB" : homeLocale, { style: "percent", maximumFractionDigits: 1 });
   const discountAmount = (month: number) => detail
     ? detail.schedule.slice(month).reduce((sum, value) => sum + value, 0)
     : (totalMonths - month) * monthlyInstallment;
   const discount = formatCurrency(discountAmount(selectedMonth));
-  const monthLabel = (month: number) => `${localized?.month ?? "Miesiąc"} ${month}`;
+  const monthLabel = (month: number) => `${localized?.month ?? home.month} ${month}`;
   const monthLabels = (first: number, last: number) =>
-    localized ? (first === last ? monthLabel(first) : `${localized.months} ${first}–${last}`) : monthRange(first, last);
+    first === last ? monthLabel(first) : `${localized?.months ?? home.months} ${first}–${last}`;
   const oldRemaining = detail?.schedule.slice(selectedMonth) ?? [];
   const newSchedule = detail?.schedule.slice(0, selectedMonth) ?? [];
   const newTotal = newSchedule.reduce((sum, value) => sum + value, 0);
@@ -176,19 +157,19 @@ export function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurr
   const legend = [
     selectedMonth > 1 && {
       color: previous.color,
-      label: `${monthLabels(1, selectedMonth - 1)} · ${localized?.past ?? "Poprzedni najem"}`,
+      label: `${monthLabels(1, selectedMonth - 1)} · ${localized?.past ?? home.past}`,
     },
     {
       color: departure.color,
       label: localized ? `${monthLabel(selectedMonth)} · ${localized.handover}` : (
         <>
-          Miesiąc <span className="inline-block min-w-[2ch] text-center tabular-nums">{selectedMonth}</span> · Wyprowadzka i poszukiwanie nowego najemcy
+          {home.month} <span className="inline-block min-w-[2ch] text-center tabular-nums">{selectedMonth}</span> · {home.handover}
         </>
       ),
     },
     remaining > 0 && {
       color: future.color,
-      label: `${monthLabels(selectedMonth + 1, totalMonths)} · ${localized?.future ?? (remaining === 1 ? "Przyszła rata" : "Przyszłe raty")}`,
+      label: `${monthLabels(selectedMonth + 1, totalMonths)} · ${localized?.future ?? (remaining === 1 ? home.futureSingle : home.future)}`,
     },
   ];
 
@@ -226,7 +207,7 @@ export function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurr
           >
             <path d="M9 9 15 22l1.8-5.2L22 15 9 9ZM7 2v3M2 7h3m-1 5 2-2m4-4 2-2M3 3l2 2" />
           </svg>
-          {localized ? (detail?.previousPlan === "solo" ? localized.soloInstruction : localized.instruction) : "Wybierz miesiąc wyprowadzki najemcy."}
+          {localized ? (detail?.previousPlan === "solo" ? localized.soloInstruction : localized.instruction) : home.instruction}
         </p>
         <div
           role="group"
@@ -289,9 +270,15 @@ export function DiscountCalculator({ monthlyInstallment, totalMonths, formatCurr
         </dt>
         <dd className="whitespace-nowrap text-right text-sm tabular-nums">
           <span data-detail-discount={detail ? "" : undefined} key={discount} className={`block ${styles.advantageValue} ${widget.amount}`}>{discount}</span>
-          {!detail && <span className={`mt-1 block ${styles.sectionCopy}`}>{percent.format(remaining / totalMonths)} prowizji</span>}
+          {!detail && <span className={`mt-1 block ${styles.sectionCopy}`}>{percent.format(remaining / totalMonths)} {home.share}</span>}
         </dd>
       </dl>
+      {!detail && homeCommission !== undefined && (
+        <p aria-live="polite" className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-white/10 pt-3 text-sm text-white">
+          {home.newCommission}
+          <strong className="whitespace-nowrap" data-home-new-commission>{formatCurrency(homeCommission - discountAmount(selectedMonth))}</strong>
+        </p>
+      )}
       {detail && localized && (
         <div className="mt-4 space-y-3 border-t border-white/10 pt-3" aria-live="polite">
           <p className="flex flex-wrap justify-between gap-2 text-sm text-white">

@@ -7,6 +7,12 @@ export const metadata: Metadata = {
   description: demoCopy.pl.pageDescription,
 };
 
-export default function OwnerDemoPage() {
-  return <FullDemoOwnerPage exitHref="/pl/oferta/01U-1126#strefa-wlasciciela" />;
+export default async function OwnerDemoPage({ searchParams }: {
+  searchParams: Promise<{ from?: string | string[] }>;
+}) {
+  const { from } = await searchParams;
+  const exitHref = from === "home"
+    ? "/pl#podglad-strefy-najmu"
+    : "/pl/oferta/01U-1126#strefa-wlasciciela";
+  return <FullDemoOwnerPage exitHref={exitHref} />;
 }

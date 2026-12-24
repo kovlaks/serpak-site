@@ -1,39 +1,59 @@
 export const englishHomeFaq = [
   {
+    question: "How much does it cost to let my apartment through your agency?",
+    answer: ["The standard commission is 100% of one month's base rent. Administrative charges, utility bills and other additional costs are excluded from the calculation. VAT is included in the commission."],
+  },
+  {
     question: "Does the Split Plan cost more than the Solo Plan?",
-    answer: ["No. The scope of the service and the total commission are identical. The Split Plan allows you to spread the payment over 12 interest-free monthly instalments."],
+    answer: ["No. The scope of the service and the total commission are identical. The Solo Plan involves a one-off payment, while the Split Plan allows you to spread the commission over 12 interest-free monthly instalments."],
   },
   {
     question: "What does the commission cover?",
-    answer: ["It covers the organisation of the letting process: property assessment, listing preparation, publication, communication with prospective tenants, viewings, tenant selection, assistance with verification, the rental agreement and property handover."],
+    answer: ["The fee includes a rental price assessment, recommendations on preparing the apartment, photography and video, a 2D floor plan, listing preparation and promotion, viewings, initial screening of candidates, assistance with tenant verification, preparation of a tailored rental agreement, handover with a handover report, and 14 days of support after handover."],
+  },
+  {
+    question: "When is the commission payable?",
+    answer: ["The obligation to pay the commission arises once the rental agreement has been concluded on the agreed terms and the apartment has actually been handed over to the tenant. For initial cooperation on the Solo Plan, the commission is payable within 7 days of handover. On the Split Plan, the first instalment is payable within the same period."],
+  },
+  {
+    question: "How do you verify prospective tenants?",
+    answer: ["We gather basic information about candidates, check documents and assess their ability to pay. Where necessary, we arrange additional verification through simpl.rent or other available tools. The property owner makes the final decision."],
   },
   {
     question: "What happens if the tenant moves out early?",
-    answer: ["Early termination of the tenancy does not cancel the previous commission or suspend its payment schedule. The discount on the next commission is calculated on the date the property is actually handed over to the new tenant. The tenant search period counts towards the settlement period."],
+    answer: ["Early termination of the tenancy does not cancel the previous commission or suspend its payment schedule. If you re-let the apartment through our agency, you may receive a discount on the new commission in accordance with the terms of the agreement."],
   },
   {
     question: "How does the discount on re-letting work?",
-    answer: ["The discount system is available under both plans. Its amount depends on the future portions of previous commission schedules as of the actual handover date to the new tenant, subject to the terms of the brokerage agreement."],
+    answer: ["A discount is available under either plan when re-letting the same apartment under a separate agreement. It is calculated as of the date the apartment is actually handed over to the new tenant, taking into account the original payment schedules. The discount may amount to 100% of the new commission, provided the terms of the agreement are met and there are no overdue obligations to the agency."],
   },
   {
     question: "Do you charge the tenant a commission?",
-    answer: ["Under our landlord-focused brokerage service, we do not charge the tenant a commission."],
+    answer: ["No. Under our landlord-focused brokerage service, the commission is paid exclusively by the landlord. The tenant pays no commission to the agency."],
   },
   {
     question: "Do you work on an exclusive basis?",
-    answer: ["Yes. The initial exclusivity period is 30 calendar days. The agreement then continues for an indefinite period and may be terminated without a notice period."],
+    answer: ["Yes. The initial period of exclusive cooperation is 30 calendar days. The agreement then automatically continues indefinitely on the same terms unless it has been terminated earlier. Either party may terminate the agreement at any time, including during the first 30 days, without prior notice."],
   },
   {
-    question: "Can I pay my instalments early?",
-    answer: ["Yes. Early repayment does not change the terms of the agreement, and instalments paid in advance may still be included in the discount calculation."],
+    question: "Can I pay my remaining instalments early?",
+    answer: ["Yes. Early payment does not change the original schedule used to calculate the discount. Instalments paid in advance whose original due date has not yet been reached as of the handover date to the new tenant are taken into account in the discount calculation. If the tenant moves out early, any commission already paid is not refunded. The discount reduces the cost of the new service."],
+  },
+  {
+    question: "Which services are charged separately?",
+    answer: ["Rental Assistance, 3D virtual tours and cleaning are charged separately. The costs of additional tenant checks, notarial services and other external services are agreed in advance."],
+  },
+  {
+    question: "Can I let my apartment while living abroad?",
+    answer: ["Yes, if the apartment is in Warsaw. We agree individually on arrangements for remote cooperation, access to the apartment, key handover and the necessary formalities."],
   },
   {
     question: "What can I see in the Rental Portal?",
-    answer: ["Updates on your rental progress, your commission instalment schedule, tenant payments and documents. You can also request additional services directly through the portal."],
+    answer: ["Up-to-date information on the progress of the tenancy, the commission payment schedule, tenant payments and documents. You can also request additional services directly through the portal."],
   },
   {
     question: "Is there a charge for the Rental Portal?",
-    answer: ["No. The Rental Portal is free for property owners who let their property through us. You only pay for additional services you choose to use."],
+    answer: ["No. The Rental Portal is provided free of charge to property owners who let their apartment through our agency. You only pay for additional services you choose to use."],
   },
 ];
 
@@ -105,7 +125,7 @@ export const englishRentalStages = [
       "14 days of additional support included in the brokerage commission",
       "Access to documents, payments and cooperation history in the Rental Portal",
       "Optional support throughout the tenancy through Rental Assistance",
-      "Rental Assistance: 5% of the monthly base rent",
+      "Rental Assistance: 5% of the monthly base rent (VAT included)",
     ],
   },
 ];

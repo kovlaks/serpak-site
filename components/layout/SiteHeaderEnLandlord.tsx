@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "./Button";
 import { Container } from "./Container";
+import { PublicLanguageSelector } from "./PublicLanguageSelector";
 
 export function SiteHeaderEnLandlord() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -46,13 +47,7 @@ export function SiteHeaderEnLandlord() {
             <a href="/en/partnership" className="hover:text-white">Partnership</a>
             <a href="/en#contact" className="hover:text-white">Contact</a>
 
-            <div className="flex items-center gap-3">
-              <a href="/pl/landlord" className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Polish">PL</a>
-              <span className="text-white/30">/</span>
-              <a href="/ru/landlord" className="text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Russian">RU</a>
-              <span className="text-white/30">/</span>
-              <a href="/en/landlord" className="text-xs uppercase tracking-widest text-white" aria-current="true" title="Current language">EN</a>
-            </div>
+            <PublicLanguageSelector locale="en" links={{ pl: "/pl/landlord", ru: "/ru/landlord", en: "/en/landlord" }} />
 
             <Button href="/en#contact">Submit request</Button>
           </nav>
@@ -87,13 +82,7 @@ export function SiteHeaderEnLandlord() {
             <a href="/en/partnership" className="flex min-h-11 items-center hover:text-white">Partnership</a>
             <a href="/en#contact" className="flex min-h-11 items-center hover:text-white">Contact</a>
 
-            <div className="flex items-center gap-2">
-              <a href="/pl/landlord" className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Polish">PL</a>
-              <span className="text-white/30">/</span>
-              <a href="/ru/landlord" className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs uppercase tracking-widest text-white/80 hover:text-white" title="Russian">RU</a>
-              <span className="text-white/30">/</span>
-              <a href="/en/landlord" className="inline-flex min-h-11 min-w-11 items-center justify-center text-xs uppercase tracking-widest text-white" aria-current="true" title="Current language">EN</a>
-            </div>
+            <PublicLanguageSelector locale="en" links={{ pl: "/pl/landlord", ru: "/ru/landlord", en: "/en/landlord" }} mobile />
 
             <Button href="/en#contact" className="justify-center">Submit request</Button>
           </div>
