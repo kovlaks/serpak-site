@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useRef, useState, type ReactNode, type RefObject } from "react";
 import { HomeSplitCalculator, useHomepageCommission } from "../HomeSplitCalculator";
-import { detailAmount } from "../detail-commission-money";
+import { publicAmount, publicAssistance } from "../public-money";
 import { refinementCopy } from "./landlord-refinement-copy";
 import { landlordCopy } from "./landlord-copy";
 
@@ -47,9 +47,9 @@ export function LandlordCommissionCalculator({ locale }: { locale: Locale }) {
 export function LandlordAssistancePrice({ locale }: { locale: Locale }) {
   const { commission, personalised, inputRef } = useLandlordPricing();
   const text = refinementCopy[locale].assistance;
-  // The accepted base rent is a whole number of zł; 5% is exactly five grosze per zł.
-  const monthly = detailAmount(commission * 5, locale);
-  const rent = detailAmount(commission * 100, locale);
+  // Whole-PLN public illustration derived from the exact 5% rate.
+  const monthly = publicAmount(publicAssistance(commission * 100));
+  const rent = publicAmount(commission * 100);
   const supportingText = (personalised ? text.personalisedText : text.defaultText).replace("{rent}", rent);
 
   return (

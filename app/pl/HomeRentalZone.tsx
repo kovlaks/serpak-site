@@ -6,6 +6,7 @@ import { HomeRentalTablet } from "./HomeRentalTablet";
 import { DemoRentalStatus } from "./owner-demo/DemoOwnerContent";
 import homeStyles from "./home.module.css";
 import demoStyles from "./home-rental-zone.module.css";
+import { publicSchedule } from "./public-money";
 
 const copy = {
   pl: {
@@ -62,22 +63,21 @@ type HomeSettlement = typeof homeRentalDemoDataByLocale.pl.settlement;
 
 function createDemoSettlement(commission: number, base: HomeSettlement): HomeSettlement {
   const { installments, next } = base;
-  const totalGrosz = commission * 100;
-  const monthlyGrosz = Math.round(totalGrosz / installments.length);
-  const lastIndex = installments.length - 1;
-  const scheduleInGrosz = installments.map((installment, index) => ({
+  // This is the interactive homepage's synthetic presentation only. The
+  // saved demonstration schedules and real portal calculations remain intact.
+  const displaySchedule = publicSchedule(commission * 100);
+  const schedule = installments.map((installment, index) => ({
     ...installment,
-    amount: index === lastIndex ? totalGrosz - monthlyGrosz * lastIndex : monthlyGrosz,
+    amount: displaySchedule[index] / 100,
   }));
-  const paidGrosz = scheduleInGrosz.reduce((sum, { amount, paid }) => paid ? sum + amount : sum, 0);
-  const schedule = scheduleInGrosz.map((installment) => ({ ...installment, amount: installment.amount / 100 }));
+  const paid = schedule.reduce((sum, { amount, paid }) => paid ? sum + amount : sum, 0);
 
   return {
     installments: schedule,
-    monthlyInstallment: monthlyGrosz / 100,
+    monthlyInstallment: schedule[0].amount,
     total: commission,
-    paid: paidGrosz / 100,
-    remaining: (totalGrosz - paidGrosz) / 100,
+    paid,
+    remaining: commission - paid,
     next: schedule[next.number - 1],
   };
 }
