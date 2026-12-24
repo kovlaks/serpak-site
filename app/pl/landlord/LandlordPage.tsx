@@ -2,7 +2,9 @@ import HomeContactForm from "../../../components/common/HomeContactForm";
 import { LandlordHeader } from "../../../components/layout/LandlordHeader";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
 import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
-import { LandlordCommissionCalculator } from "../HomeSplitCalculator";
+import { LandlordPricingProvider, LandlordCommissionCalculator, LandlordAssistancePrice } from "./LandlordPricing";
+import { LandlordProcess, LandlordDetails } from "./LandlordDisclosures";
+import { refinementCopy } from "./landlord-refinement-copy";
 import homeStyles from "../home.module.css";
 import { FaqAccordion } from "./FaqAccordion";
 import { landlordCopy } from "./landlord-copy";
@@ -24,11 +26,13 @@ const privacy = {
 export function LandlordPage({ locale }: { locale: Locale }) {
   const text = landlordCopy[locale];
   const policy = privacy[locale];
+  const refinement = refinementCopy[locale];
 
   return (
     <div lang={locale} className={homeStyles.home}>
       <LandlordStructuredData locale={locale} />
       <LandlordHeader locale={locale} />
+      <LandlordPricingProvider>
       <main className="mx-auto max-w-6xl space-y-14 px-4 pb-20 pt-24 sm:space-y-20 sm:px-6 sm:pt-28 lg:px-8">
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0F3A4D] via-[#0C2D3A] to-[#0C2D3A] p-5 shadow-[0_20px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/10 sm:p-12">
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_30%_20%,rgba(255,193,7,0.12),transparent_35%),radial-gradient(circle_at_80%_10%,rgba(255,255,255,0.08),transparent_35%)]" />
@@ -45,34 +49,11 @@ export function LandlordPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <LandlordCommissionCalculator locale={locale} baseExclusion={text.pricing.baseExclusion} payment={text.pricing.payment} />
+        <LandlordCommissionCalculator locale={locale} />
 
-        <section id="process" tabIndex={-1} aria-labelledby="process-title" className="scroll-mt-24 space-y-6">
-          <div className="max-w-3xl space-y-3">
-            <h2 id="process-title" className={sectionHeading}>{text.process.title}</h2>
-            <p className={bodyCopy}>{text.process.intro}</p>
-          </div>
-          {text.process.stages.map((stage, index) => (
-            <article key={stage.title} id={index === 0 ? "valuation" : undefined} className={`scroll-mt-24 ${card}`}>
-              <div className="flex items-start gap-3 sm:gap-4">
-                <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-300/20 text-sm font-semibold text-amber-100 ring-1 ring-amber-200/30">{String(index + 1).padStart(2, "0")}</span>
-                <h3 className="min-w-0 self-center font-serif text-2xl leading-tight text-white sm:text-3xl">{stage.title}</h3>
-              </div>
-              <p className={`mt-4 ${bodyCopy}`}>{stage.intro}</p>
-              <ul className="mt-5 grid gap-3 sm:grid-cols-2">
-                {stage.points.map((point, pointIndex) => (
-                  <li key={pointIndex} className="flex min-w-0 gap-2 rounded-xl bg-[#0A2530] px-4 py-3 text-sm leading-relaxed text-neutral-100 ring-1 ring-white/10">
-                    <span aria-hidden="true" className="shrink-0 text-amber-200">•</span>
-                    <span className="min-w-0">{typeof point === "string" ? point : <>{point.text}<a className={linkClass} href={point.link.href}>{point.link.label}</a>{point.after}</>}</span>
-                  </li>
-                ))}
-              </ul>
-              {stage.closing && <p className={`mt-5 ${bodyCopy}`}>{stage.closing}</p>}
-            </article>
-          ))}
-        </section>
+        <LandlordProcess locale={locale} />
 
-        <section className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]" aria-label={text.terms.title}>
+        <section className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]" aria-label={text.terms.title}>
           <div className={card}>
             <h2 className={sectionHeading}>{text.control.title}</h2>
             <div className={`mt-5 space-y-3 ${bodyCopy}`}>
@@ -82,21 +63,32 @@ export function LandlordPage({ locale }: { locale: Locale }) {
           <div className={card}>
             <h2 className={sectionHeading}>{text.terms.title}</h2>
             <div className={`mt-5 space-y-3 ${bodyCopy}`}>
-              {text.terms.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+              {refinement.cooperation.summary.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
             </div>
+            <LandlordDetails label={refinement.cooperation.label} closeLabel={refinement.less}>
+              <div className={`space-y-3 ${bodyCopy}`}>
+                <p>{text.terms.paragraphs[0]}</p>
+                <p>{text.terms.paragraphs[3]}</p>
+              </div>
+            </LandlordDetails>
           </div>
         </section>
 
         <section aria-labelledby="support-title" className="space-y-6">
           <h2 id="support-title" className={sectionHeading}>{text.support.title}</h2>
-          <div className="grid gap-4 md:grid-cols-2">
-            {text.support.cards.map((service) => (
+          <div className="grid items-start gap-4 md:grid-cols-2">
+            {text.support.cards.map((service, index) => (
               <article key={service.title} className={`flex flex-col ${card}`}>
                 <h3 className="font-serif text-2xl leading-tight text-amber-100 sm:text-3xl">{service.title}</h3>
-                <div className={`mt-4 space-y-3 ${bodyCopy}`}>
-                  {service.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
-                </div>
-                {service.link && <a className={`mt-5 block w-fit ${linkClass}`} href={service.link.href}>{service.link.label}</a>}
+                {index === 2 ? <LandlordAssistancePrice locale={locale} /> : <p className={`mt-3 ${bodyCopy}`}>{refinement.supportSummaries[index]}</p>}
+                {service.link && <a className={`mt-3 block w-fit ${linkClass}`} href={service.link.href}>{service.link.label}</a>}
+                {index !== 0 && (
+                  <LandlordDetails label={refinement.more} closeLabel={refinement.less} context={service.title}>
+                    <div className={`space-y-3 ${bodyCopy}`}>
+                      {(index === 1 ? [refinement.portalDetails] : index === 2 ? service.paragraphs.slice(1) : service.paragraphs).map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                    </div>
+                  </LandlordDetails>
+                )}
               </article>
             ))}
           </div>
@@ -105,9 +97,14 @@ export function LandlordPage({ locale }: { locale: Locale }) {
         <section aria-labelledby="discount-title" className="rounded-3xl bg-gradient-to-r from-[#0F3A4D] to-[#0A2530] p-5 ring-1 ring-amber-200/25 shadow-[0_20px_60px_rgba(0,0,0,0.25)] sm:p-10">
           <h2 id="discount-title" className="max-w-3xl font-serif text-3xl leading-tight text-amber-200 sm:text-4xl">{text.discount.title}</h2>
           <div className={`mt-5 max-w-4xl space-y-4 ${bodyCopy}`}>
-            {text.discount.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            {refinement.discount.summary.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
           </div>
-          <a className={`mt-5 inline-block ${linkClass}`} href={text.discount.link.href}>{text.discount.link.label}</a>
+          <a className={`mt-4 inline-block ${linkClass}`} href={text.discount.link.href}>{text.discount.link.label}</a>
+          <LandlordDetails label={refinement.discount.label} closeLabel={refinement.less}>
+            <div className={`max-w-4xl space-y-3 ${bodyCopy}`}>
+              {text.discount.paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+            </div>
+          </LandlordDetails>
         </section>
 
         <section aria-labelledby="landlord-faq-title" className="space-y-6">
@@ -150,6 +147,7 @@ export function LandlordPage({ locale }: { locale: Locale }) {
           </div>
         </section>
       </main>
+      </LandlordPricingProvider>
       {locale === "en" ? <SiteFooterEn /> : locale === "ru" ? <SiteFooterPl locale="ru" /> : <SiteFooterPl />}
     </div>
   );
