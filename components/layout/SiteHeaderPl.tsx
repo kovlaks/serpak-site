@@ -161,7 +161,7 @@ export function SiteHeaderPl({
 
           <nav
             aria-label={hasNavigationLabels ? copy.navigation : undefined}
-            className={homepage ? "hidden xl:flex shrink-0 items-center gap-8 whitespace-nowrap text-sm text-neutral-200/80" : "hidden md:flex items-center gap-8 text-sm text-neutral-200/80"}
+            className={homepage ? `hidden xl:flex shrink-0 items-center ${locale === "ru" ? "gap-6" : "gap-8"} whitespace-nowrap text-sm text-neutral-200/80` : "hidden md:flex items-center gap-8 text-sm text-neutral-200/80"}
           >
             {links.map(({ href, label }) => (
               <a key={href} href={href} className="hover:text-white">
