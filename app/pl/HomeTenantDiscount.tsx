@@ -296,9 +296,9 @@ export function DiscountCalculator({ monthlyInstallment, totalMonths, detail, ho
       <dl aria-live="polite" aria-atomic="true" className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 border-t border-[var(--home-border)] pt-3">
         <dt className="min-w-0 text-sm font-semibold text-white">
           {discountLabel}
-          {display.groupReconciles && (
+          {display.discount > 0 && (
             <span className={`mt-1 block break-words font-normal tabular-nums ${styles.sectionCopy}`}>
-              {formatPublicSchedule(display.oldRemaining)}
+              {formatPublicSchedule(display.oldRemaining.length, display.discount, { compact: true, locale: detail?.locale ?? homeLocale })}
             </span>
           )}
         </dt>
@@ -321,7 +321,7 @@ export function DiscountCalculator({ monthlyInstallment, totalMonths, detail, ho
           </p>
           <div className="space-y-1 text-sm text-neutral-200">
             <p>{solo?.soloOption ?? "Najem Solo"}: {publicCurrency(display.newTotal)}</p>
-            <p>{solo?.splitOption ?? "Najem Split"}: {formatPublicSchedule(display.newSchedule)}</p>
+            <p>{solo?.splitOption ?? "Najem Split"}: {formatPublicSchedule(display.newSchedule.length, display.newTotal, { compact: true, locale: detail.locale })}</p>
             <p>{detail.previousPlan === "solo" ? (solo?.sequence ?? localized.soloSequence) : localized.splitSequence}</p>
           </div>
           <p className="text-xs leading-relaxed text-neutral-300">{solo?.note ?? localized.note}</p>

@@ -53,8 +53,8 @@ test("approved whole-PLN public examples reconcile exact model", () => {
   }
   assert.equal(display.publicCurrency(41667), "417\u00a0zł");
   assert.equal(display.publicCurrency(249997), "2\u00a0500\u00a0zł");
-  assert.equal(display.formatPublicSchedule(Array(12).fill(40000)), "12 × 400\u00a0zł");
-  assert.equal(display.formatPublicSchedule([41700, 41600, 41700]), "2 × 417\u00a0zł + 416\u00a0zł");
+  assert.equal(display.formatPublicSchedule(12, 480000), "12 × 400\u00a0zł = 4\u00a0800\u00a0zł");
+  assert.equal(display.formatPublicSchedule(3, 125000), "3 × 417\u00a0zł ≈ 1\u00a0250\u00a0zł");
 });
 
 test("stable whole display schedules over all periods and fractional/half-tie boundaries", () => {
@@ -87,7 +87,7 @@ test("stable whole display schedules over all periods and fractional/half-tie bo
       if (!result.groupReconciles) {
         boundaryExceptions++;
         // Independent rounding of first and suffix can be incompatible with
-        // rounded total at m1. Suppress the numeric suffix formula in the UI;
+        // rounded total at m1. The summary uses the displayed discount itself;
         // every later suffix and the fixed original schedule still reconcile.
         assert.equal(m, 1);
         assert.equal(Math.abs(sum(result.oldRemaining) - result.discount), 100);
@@ -127,4 +127,49 @@ test("round exact Assistance directly and preserve precise input rules", () => {
   assert.equal(exact[11], 41663);
   assert.equal(sum(exact), 500000);
   assert.equal(precise.detailAmount(41667, "pl"), "416,67");
+});
+
+test("upward-only public summaries keep the existing displayed total", () => {
+  const rents = [0, 0.01, 0.49, 0.50, 1, 999, 1000, 2500, 3000, 3600, 4000, 4800, 4800.01, 4813, 5000, 5200, 6000, 8200, 10000, 15000, 15001, 999999999.99];
+  const whole = (cents) => (BigInt(cents) + 50n) / 100n;
+  const fmt = value => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "\u00a0zł";
+  function expected(count, cents, compact, locale) {
+    const T = BigInt(cents) / 100n;
+    if (!count || !T) return fmt(T);
+    const N = BigInt(count);
+    const q = (T + N - 1n) / N;
+    const eq = N * q === T;
+    const prefix = `${count} × `;
+    return compact
+      ? prefix + (eq ? "" : {pl:"ok. ",ru:"примерно ",en:"approx. "}[locale]) + fmt(q)
+      : prefix + fmt(q) + (eq ? " = " : " ≈ ") + fmt(T);
+  }
+  for (const rent of rents) {
+    const C = Math.round(rent * 100);
+    const preciseSchedule = precise.detailSchedule(C);
+    const total = Number(whole(C)) * 100;
+    const original = display.publicSchedule(C);
+    assert.equal(display.formatPublicSchedule(original.length, total), expected(12,total,false,"pl"));
+    for (let month=1;month<=12;month++) {
+      const calc=display.publicDiscount(C,month);
+      assert.deepEqual(calc.schedule,original);
+      assert.equal(sum(original),total);
+      const discount=Number(whole(sum(preciseSchedule.slice(month))))*100;
+      assert.equal(calc.discount,discount);
+      assert.equal(calc.newTotal,total-discount);
+      for (const [count,T] of [[12,total],[12-month,discount],[month,total-discount]]) {
+        for (const locale of ["pl","ru","en"]) {
+          for (const compact of [false,true]) assert.equal(display.formatPublicSchedule(count,T,{compact,locale}),expected(count,T,compact,locale));
+        }
+      }
+    }
+  }
+  assert.equal(display.formatPublicSchedule(12,520000), "12 × 434\u00a0zł ≈ 5\u00a0200\u00a0zł");
+  assert.equal(display.formatPublicSchedule(12,400000), "12 × 334\u00a0zł ≈ 4\u00a0000\u00a0zł");
+  const example=display.publicDiscount(520000,9);
+  assert.equal(example.schedule[0],43300);
+  assert.equal(example.discount,130000);
+  assert.equal(example.newTotal,390000);
+  assert.equal(display.formatPublicSchedule(3,example.discount,{compact:true,locale:"ru"}),"3 × примерно 434\u00a0zł");
+  assert.equal(display.formatPublicSchedule(9,example.newTotal,{compact:true,locale:"en"}),"9 × approx. 434\u00a0zł");
 });
