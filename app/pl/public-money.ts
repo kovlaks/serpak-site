@@ -38,19 +38,29 @@ export function publicSchedule(totalGrosze: number): number[] {
   return displayed;
 }
 
-export function formatPublicSchedule(schedule: readonly number[], currency = publicCurrency): string {
-  if (!schedule.length) return currency(0);
-  const counts = new Map<number, number>();
-  for (const amount of schedule) counts.set(amount, (counts.get(amount) ?? 0) + 1);
-  return Array.from(counts, ([amount, count]) => count === 1
-    ? currency(amount)
-    : `${count} × ${currency(amount)}`).join(" + ");
+/** Illustrative monthly amount, rounded UP only in the summary. The total
+ * is the existing whole-PLN public total (in grosze), not a recalculated
+ * commission. Individual instalment rows retain their original amounts. */
+export function formatPublicSchedule(
+  count: number,
+  total: number,
+  options: { compact?: boolean; locale?: "pl" | "ru" | "en"; currency?: (amount: number) => string } = {},
+): string {
+  const { compact = false, locale = "pl", currency = publicCurrency } = options;
+  if (count <= 0 || total === 0) return currency(total);
+  const illustrative = Math.ceil(total / (count * 100)) * 100;
+  const exact = count * illustrative === total;
+  if (compact) {
+    const approximation = { pl: "ok.", ru: "примерно", en: "approx." }[locale];
+    return `${count} × ${exact ? "" : `${approximation} `}${currency(illustrative)}`;
+  }
+  return `${count} × ${currency(illustrative)} ${exact ? "=" : "≈"} ${currency(total)}`;
 }
 
 /** A same-base, one-schedule public discount example, not contract accounting.
  * New commission is the rounded standard commission less the rounded precise
- * discount. Suppress the old group formula when independent rounding at the
- * first-payment boundary makes it incompatible with the fixed schedule. */
+ * discount. The groupReconciles flag records whether independent rounding at
+ * the first-payment boundary is compatible with the fixed schedule. */
 export function publicDiscount(totalGrosze: number, completed: number) {
   const exact = detailSchedule(totalGrosze);
   const schedule = publicSchedule(totalGrosze);

@@ -136,7 +136,7 @@ export function SoloCommission() {
   const first = schedule[0];
   const displayedTotal = roundPublicGrosze(total);
   const deferred = displayedTotal - first;
-  const summary = `${formatPublicSchedule(schedule)} = ${formatCurrency(total)}`;
+  const summary = formatPublicSchedule(schedule.length, displayedTotal);
 
   return (
     <section id={locale === "en" ? "calculator" : "kalkulator"} tabIndex={-1} aria-labelledby="solo-calculator-title" className={`scroll-mt-24 space-y-4 sm:space-y-5 ${theme}`}>

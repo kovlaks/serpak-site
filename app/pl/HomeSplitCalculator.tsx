@@ -5,7 +5,7 @@ import { Container } from "../../components/layout/Container";
 import { HomeRentalZone } from "./HomeRentalZone";
 import { HomeTenantDiscount } from "./HomeTenantDiscount";
 import { detailAmount, parseDetailGrosze } from "./detail-commission-money";
-import { formatPublicSchedule, publicAmount, publicCurrency, publicSchedule } from "./public-money";
+import { formatPublicSchedule, publicAmount, publicCurrency, publicSchedule, roundPublicGrosze } from "./public-money";
 import homeStyles from "./home.module.css";
 
 const installmentCount = 12;
@@ -130,7 +130,7 @@ export function HomeCommissionSections({ locale, children }: { locale: keyof typ
         calculator={{ monthlyInstallment: installment, totalMonths: installmentCount, formatCurrency, homeCommission: commission }}
         example={{
           rent: formatCurrency(commission),
-          installments: formatPublicSchedule(publicSchedule(commission * 100)),
+          installments: formatPublicSchedule(installmentCount, roundPublicGrosze(commission * 100), { compact: true, locale }),
         }}
       />
       <HomeRentalZone locale={locale} commission={commission} />
@@ -292,7 +292,7 @@ export function HomeSplitCalculator({
   const installmentSummary = (
     <p aria-live="polite" aria-atomic="true" className={`font-serif ${isHomepage ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl"} leading-tight tabular-nums text-amber-300 [overflow-wrap:anywhere]`}>
       <span className="sr-only">{text.installments} </span>
-      {formatPublicSchedule(schedule)}
+      {formatPublicSchedule(schedule.length, roundPublicGrosze(Math.round(commission * 100)))}
     </p>
   );
 

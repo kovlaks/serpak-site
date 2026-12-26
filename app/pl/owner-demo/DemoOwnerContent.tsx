@@ -125,8 +125,10 @@ export function DemoSettlements({ data, headingLevel, locale, settlementOverride
   const monthlyAmount = formatZloty(monthlyInstallment, presentationLocale);
   // Only the homepage calculator supplies an override. Its reconciled
   // display schedule may vary throughout the 12 illustrative payments.
-  const installmentSummary = settlementOverride && installments.some(item => item.amount !== monthlyInstallment)
-    ? formatPublicSchedule(installments.map(item => item.amount * 100), amount => formatZloty(amount / 100, presentationLocale))
+  const installmentSummary = settlementOverride
+    ? formatPublicSchedule(installments.length, total * 100, {
+      compact: true, locale: presentationLocale ?? locale, currency: amount => formatZloty(amount / 100, presentationLocale),
+    })
     : copy.installmentSummary(installments.length, monthlyAmount);
   const Heading = `h${headingLevel}` as const;
 
