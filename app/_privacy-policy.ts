@@ -539,4 +539,3 @@ export const privacyPolicies: Record<PublicLanguage, Policy> = {
     ],
   },
 };
-
