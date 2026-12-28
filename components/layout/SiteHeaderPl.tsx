@@ -70,6 +70,7 @@ const headerText = {
 };
 
 function getLanguageLinks(pathname: string) {
+  if (["/pl/polityka-prywatnosci", "/ru/privacy", "/privacy", "/en/privacy"].includes(pathname)) return { pl: "/pl/polityka-prywatnosci", ru: "/ru/privacy", en: "/en/privacy" };
   if (pathname === "/ru/rent" || pathname === "/rent" || pathname === "/pl/rent" || pathname === "/en/rent") return languageSwitcherMap.rent;
   if (pathname === "/ru/landlord" || pathname === "/landlord" || pathname === "/pl/landlord" || pathname === "/en/landlord") return languageSwitcherMap.landlord;
   if (pathname === "/ru/wspolpraca" || pathname === "/wspolpraca" || pathname === "/pl/wspolpraca" || pathname === "/en/partnership") return languageSwitcherMap.partnership;
@@ -83,6 +84,8 @@ export function SiteHeaderPl({
 }: { homepage: true; locale?: keyof typeof headerText } | { homepage?: false; locale?: "pl" | "ru" }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const privacyPage = pathname === "/pl/polityka-prywatnosci";
+  const compactHeader = homepage || privacyPage;
   const russianService = !homepage && locale === "ru";
   const servicePath = russianService && russianServicePaths.includes(pathname) ? pathname.slice(3) : null;
   const languageLinks = servicePath
@@ -94,10 +97,10 @@ export function SiteHeaderPl({
   const links = homepage
     ? homepageNavigation.map(({ href, ...labels }) => ({ href, label: labels[locale] }))
     : russianService ? russianServiceNavigation : defaultNavigation;
-  const hasNavigationLabels = homepage || russianService;
+  const hasNavigationLabels = compactHeader || russianService;
   const inquiryHref = homepage ? "#contact" : `/${locale}#contact`;
-  const inquiryLabel = hasNavigationLabels ? copy.inquiry : "Zostaw zgłoszenie";
-  const MobileMenu = homepage ? "nav" : "div";
+  const inquiryLabel = homepage || russianService ? copy.inquiry : "Zostaw zgłoszenie";
+  const MobileMenu = compactHeader ? "nav" : "div";
 
   useEffect(() => {
     const onScroll = () => {
@@ -116,7 +119,7 @@ export function SiteHeaderPl({
       id="header"
       ref={headerRef}
       className="fixed inset-x-0 top-0 z-50 transition"
-      onKeyDown={homepage ? (event) => {
+      onKeyDown={compactHeader ? (event) => {
         if (event.key === "Escape" && mobileMenuOpen) {
           event.preventDefault();
           setMobileMenuOpen(false);
@@ -125,17 +128,17 @@ export function SiteHeaderPl({
       } : undefined}
     >
       <Container>
-        <div className={`flex h-16 items-center justify-between${homepage ? " gap-2" : ""}`}>
-          <a href={languageSwitcherMap.home[locale]} aria-label={homepage ? "SERPAKOWSKI Nieruchomości" : undefined} className={homepage ? "flex min-w-0 items-center gap-2 min-[375px]:gap-3" : "flex items-center gap-3"}>
-            <img src="/logo-header.png" alt="SERPAKOWSKI Nieruchomości" className={homepage ? "h-10 w-10 shrink-0 rounded-full object-cover min-[375px]:h-12 min-[375px]:w-12" : "h-12 w-12 rounded-full object-cover"} />
-            <span className={homepage ? "font-serif text-base leading-tight tracking-wide text-white sm:text-lg md:text-xl xl:whitespace-nowrap" : "font-serif whitespace-nowrap text-base sm:text-lg md:text-xl tracking-wide text-white"}>
+        <div className={`flex h-16 items-center justify-between${compactHeader ? " gap-2" : ""}`}>
+          <a href={languageSwitcherMap.home[locale]} aria-label={compactHeader ? "SERPAKOWSKI Nieruchomości" : undefined} className={compactHeader ? "flex min-w-0 items-center gap-2 min-[375px]:gap-3" : "flex items-center gap-3"}>
+            <img src="/logo-header.png" alt="SERPAKOWSKI Nieruchomości" className={compactHeader ? "h-10 w-10 shrink-0 rounded-full object-cover min-[375px]:h-12 min-[375px]:w-12" : "h-12 w-12 rounded-full object-cover"} />
+            <span className={compactHeader ? "font-serif text-base leading-tight tracking-wide text-white sm:text-lg md:text-xl xl:whitespace-nowrap" : "font-serif whitespace-nowrap text-base sm:text-lg md:text-xl tracking-wide text-white"}>
               SERPAKOWSKI Nieruchomości
             </span>
           </a>
 
           <nav
             aria-label={hasNavigationLabels ? copy.navigation : undefined}
-            className={homepage ? `hidden xl:flex shrink-0 items-center ${locale === "ru" ? "gap-6" : "gap-8"} whitespace-nowrap text-sm text-neutral-200/80` : "hidden md:flex items-center gap-8 text-sm text-neutral-200/80"}
+            className={compactHeader ? `hidden xl:flex shrink-0 items-center ${locale === "ru" ? "gap-6" : "gap-8"} whitespace-nowrap text-sm text-neutral-200/80` : "hidden md:flex items-center gap-8 text-sm text-neutral-200/80"}
           >
             {links.map(({ href, label }) => (
               <a key={href} href={href} className="hover:text-white">
@@ -153,30 +156,30 @@ export function SiteHeaderPl({
             type={hasNavigationLabels ? "button" : undefined}
             aria-label={hasNavigationLabels ? (mobileMenuOpen ? copy.closeMenu : copy.openMenu) : undefined}
             aria-expanded={hasNavigationLabels ? mobileMenuOpen : undefined}
-            aria-controls={homepage ? "homepage-mobile-menu" : undefined}
+            aria-controls={homepage ? "homepage-mobile-menu" : privacyPage ? "privacy-mobile-menu" : undefined}
             onClick={() => setMobileMenuOpen((open) => !open)}
-            className={homepage ? "grid h-11 w-11 shrink-0 place-items-center rounded-md text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 xl:hidden" : "md:hidden text-white"}
+            className={compactHeader ? "grid h-11 w-11 shrink-0 place-items-center rounded-md text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300 xl:hidden" : "md:hidden text-white"}
           >
             ☰
           </button>
         </div>
       </Container>
-      {(homepage || mobileMenuOpen) && (
+      {(compactHeader || mobileMenuOpen) && (
         <MobileMenu
-          id={homepage ? "homepage-mobile-menu" : undefined}
-          aria-label={homepage ? copy.navigation : undefined}
-          hidden={homepage ? !mobileMenuOpen : undefined}
-          onClick={homepage ? (event) => {
+          id={homepage ? "homepage-mobile-menu" : privacyPage ? "privacy-mobile-menu" : undefined}
+          aria-label={compactHeader ? copy.navigation : undefined}
+          hidden={compactHeader ? !mobileMenuOpen : undefined}
+          onClick={compactHeader ? (event) => {
             if (event.target instanceof Element && event.target.closest("a[href]")) {
               setMobileMenuOpen(false);
             }
           } : undefined}
-          className={homepage ? "max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#0C2D3A]/95 backdrop-blur supports-[height:100dvh]:max-h-[calc(100dvh-4rem)] xl:hidden" : "md:hidden bg-[#0C2D3A]/95 backdrop-blur border-t border-white/10"}
+          className={compactHeader ? "max-h-[calc(100vh-4rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#0C2D3A]/95 backdrop-blur supports-[height:100dvh]:max-h-[calc(100dvh-4rem)] xl:hidden" : "md:hidden bg-[#0C2D3A]/95 backdrop-blur border-t border-white/10"}
         >
           <Container>
-            <div className={homepage ? "flex flex-col gap-1 py-4 text-neutral-200/90 [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-amber-300" : "py-4 flex flex-col gap-4 text-neutral-200/90"}>
+            <div className={compactHeader ? "flex flex-col gap-1 py-4 text-neutral-200/90 [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-2 [&_a:focus-visible]:outline-amber-300" : "py-4 flex flex-col gap-4 text-neutral-200/90"}>
               {links.map(({ href, label }) => (
-                <a key={href} href={href} className={homepage ? "flex min-h-11 items-center hover:text-white" : "hover:text-white"}>{label}</a>
+                <a key={href} href={href} className={compactHeader ? "flex min-h-11 items-center hover:text-white" : "hover:text-white"}>{label}</a>
               ))}
 
               <PublicLanguageSelector locale={locale} links={languageLinks} mobile />
