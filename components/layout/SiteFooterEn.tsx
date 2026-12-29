@@ -23,6 +23,7 @@ export function SiteFooterEn() {
               <li><a href="/en/landlord" className="hover:text-white">For Landlords</a></li>
               <li><a href="/en/rent" className="hover:text-white">For Tenants</a></li>
               <li><a href="/en/partnership" className="hover:text-white">Partnership</a></li>
+              <li><a href="/en/cennik" className="hover:text-white">Pricing</a></li>
               <li><a href="/en#contact" className="hover:text-white">Contact</a></li>
             </ul>
             <div className="mt-4 text-white">Rental services</div>

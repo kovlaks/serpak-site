@@ -5,6 +5,7 @@ import { FooterCookieSettingsTrigger } from "../common/FooterCookieSettingsTrigg
 const footerText = {
   pl: {
     navigation: "Nawigacja dodatkowa",
+    pricing: "Cennik usług",
     rent: "Dla najemców",
     partnership: "Współpraca",
     propertyNumber: "Numer oferty",
@@ -21,6 +22,7 @@ const footerText = {
   },
   ru: {
     navigation: "Дополнительная навигация",
+    pricing: "Стоимость услуг",
     rent: "Арендаторам",
     partnership: "Сотрудничество",
     propertyNumber: "Номер объекта",
@@ -37,6 +39,7 @@ const footerText = {
   },
   en: {
     navigation: "Footer navigation",
+    pricing: "Pricing",
     rent: "For Tenants",
     partnership: "Partnership",
     propertyNumber: "Property Reference Number",
@@ -85,6 +88,7 @@ export function SiteFooterPl({
               <ul className="space-y-2">
                 <li><a id="dla-najemcow" href={`/${locale}/rent`} className="scroll-mt-20 hover:text-white">{copy.rent}</a></li>
                 <li><a id="wspolpraca" href={locale === "en" ? "/en/partnership" : `/${locale}/wspolpraca`} className="scroll-mt-20 hover:text-white">{copy.partnership}</a></li>
+                <li><a href={`/${locale}/cennik`} className="hover:text-white">{copy.pricing}</a></li>
                 <li><a href="#numer-oferty" className="hover:text-white">{copy.propertyNumber}</a></li>
                 <li><a href="#contact" className="hover:text-white">{copy.contact}</a></li>
               </ul>
@@ -95,6 +99,7 @@ export function SiteFooterPl({
               <ul className="mt-2 space-y-2">
                 <li><a href={isRussian ? "/ru#najem-split" : "/pl#services"} className="hover:text-white">{isRussian ? "Услуги" : "Usługi"}</a></li>
                 <li><a href={`/${locale}/wspolpraca`} className="hover:text-white">{copy.partnership}</a></li>
+                <li><a href={`/${locale}/cennik`} className="hover:text-white">{copy.pricing}</a></li>
                 <li><a href={`/${locale}#contact`} className="hover:text-white">{copy.contact}</a></li>
               </ul>
             </div>

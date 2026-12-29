@@ -1,3 +1,4 @@
+import { CommercialLink } from "../../../components/layout/CommercialLink";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
 import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
 import homeStyles from "../home.module.css";
@@ -50,7 +51,7 @@ export function FloorPlanPage({locale}: {locale: FloorPlanLocale}) {
         <h2 id="floor-plan-comparison-title" className={heading}>{t.comparison.heading}</h2>
         <div className="grid gap-4 md:grid-cols-3">{t.comparison.items.map(([title,text],i)=><article key={title} className={panel}><h3 className="font-serif text-2xl leading-tight text-amber-100">{title}</h3><p className={"mt-3 " + body}>{text}</p>{i===2 && <a className={"mt-3 " + linkClass} href={`/${locale}/spacer-3d`}>{t.comparison.tour}</a>}</article>)}</div>
         <div className={panel + " space-y-3"}><h3 className="font-serif text-2xl text-white">{t.comparison.brokerageTitle}</h3><p className={body}>{t.comparison.brokerage}</p><p className={body}>{t.comparison.agency}</p>
-          <div className="flex flex-wrap gap-x-5 gap-y-1">{["landlord","najem-solo","najem-split"].map((path,i) => <a key={path} href={`/${locale}/${path}`} className={linkClass}>{t.comparison.links[i]}</a>)}</div>
+          <div className="flex flex-wrap gap-x-5 gap-y-1">{["landlord","najem-solo","najem-split"].map((path,i) => <a key={path} href={`/${locale}/${path}`} className={linkClass}>{t.comparison.links[i]}</a>)}<CommercialLink locale={locale}/></div>
         </div>
       </section>
       <FloorPlanFaq faq={t.faq} heading={t.faqHeading}/>

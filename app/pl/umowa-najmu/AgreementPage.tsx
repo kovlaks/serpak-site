@@ -1,3 +1,4 @@
+import { CommercialLink } from "../../../components/layout/CommercialLink";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
 import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
 import homeStyles from "../home.module.css";
@@ -76,6 +77,7 @@ export function AgreementPage({locale}: {locale: AgreementLocale}) {
         <p className={body}>{t.brokerage.summary}</p>
         <div className="flex flex-wrap gap-x-5 gap-y-1">{["landlord","najem-solo","najem-split"].map((path,i) => <a key={path} href={`/${locale}/${path}`} className={"inline-flex min-h-11 items-center font-semibold text-amber-100 underline underline-offset-4 " + focus}>{t.brokerage.links[i]}</a>)}</div>
         <p className={body}>{t.brokerage.separate}</p>
+        <div className="flex flex-wrap gap-x-5 gap-y-1"><CommercialLink locale={locale} target="asystent-najmu"/><CommercialLink locale={locale}/></div>
       </section>
       <section aria-labelledby="agreement-process-title" className="space-y-4 sm:space-y-5">
         <h2 id="agreement-process-title" className={heading}>{t.process.heading}</h2>

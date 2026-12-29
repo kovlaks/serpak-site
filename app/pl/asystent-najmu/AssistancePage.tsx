@@ -1,3 +1,4 @@
+import { CommercialLink } from "../../../components/layout/CommercialLink";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
 import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
 import homeStyles from "../home.module.css";
@@ -70,6 +71,7 @@ export function AssistancePage({ locale }: { locale: AssistanceLocale }) {
               </article>
             ))}
           </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-1"><CommercialLink locale={locale} target="landlord"/><CommercialLink locale={locale} target="umowa-najmu"/><CommercialLink locale={locale}/></div>
         </section>
 
         <section aria-labelledby="assistance-start-title" className="space-y-4 sm:space-y-5">
