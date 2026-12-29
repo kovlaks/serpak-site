@@ -45,6 +45,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${baseUrl}/pl/swiadectwo-energetyczne`,
+    },
+    {
       url: `${baseUrl}/pl/boze-narodzenie`,
     },
     {
@@ -85,6 +88,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${baseUrl}/ru/spacer-3d`,
       changeFrequency: "weekly",
       priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/ru/swiadectwo-energetyczne`,
     },
     {
       url: `${baseUrl}/ru/rzut-mieszkania`,
@@ -154,6 +160,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
     {
       url: `${baseUrl}/en/spacer-3d`,
+    },
+    {
+      url: `${baseUrl}/en/swiadectwo-energetyczne`,
     },
     {
       url: `${baseUrl}/en/asystent-najmu`,

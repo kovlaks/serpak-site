@@ -111,6 +111,7 @@ export function SplitPage({ locale }: { locale: Locale }) {
           <section aria-labelledby="split-standalone-title" className="space-y-5">
             <h2 id="split-standalone-title" className={sectionHeading}>{text.standalone.heading}</h2>
             <p className={`max-w-4xl ${body}`}>{text.standalone.intro}</p>
+            <p className={`max-w-4xl ${body}`}>{text.standalone.certificate.before}<a className="font-semibold text-amber-100 underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300" href={`/${locale}/swiadectwo-energetyczne`}>{text.standalone.certificate.label}</a>{text.standalone.certificate.after}</p>
             <div className="grid items-start gap-4 lg:grid-cols-3 md:grid-cols-2">
               {text.standalone.items.map(service => (
                 <article key={service.title} className={card}>

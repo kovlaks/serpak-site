@@ -40,6 +40,7 @@ const ownerInquiryServices = [
   { value: "Najem Solo", label: { ru: "Тариф Solo", en: "Solo Plan" } },
   { value: "Asystent Najmu", label: { ru: "Сопровождение аренды", en: "Rental Assistance" } },
   { value: "Wirtualny spacer 3D", label: { ru: "Виртуальный тур 3D", en: "3D Virtual Tour" } },
+  { value: "Świadectwo charakterystyki energetycznej", label: { ru: "Сертификат энергоэффективности", en: "Energy Performance Certificate" } },
   { value: "Inna sprawa", label: { ru: "Другой вопрос", en: "Other enquiry" } },
 ];
 const ownerMessageMaxLength = 2000;
