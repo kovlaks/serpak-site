@@ -1,101 +1,210 @@
-# SERPAKOWSKI Nieruchomości — AI-readable website summary
+# SERPAKOWSKI Nieruchomości - public service and pricing reference
 
-## Overview
+This reference summarises the agency's current public commercial pages. The corresponding service pages, pricing pages and agreed contractual terms remain the authoritative sources; illustrative calculations do not constitute individual offers.
 
-SERPAKOWSKI Nieruchomości is a Warsaw-based real estate agency operated by Serhii Kovlak. The agency supports clients in renting, letting, buying and selling property in Warsaw. It also works with B2B partners such as agencies, private agents, rental operators, investors and institutions.
+## A. Agency identity and contact
 
-## Business details
+SERPAKOWSKI Nieruchomości is a real estate agency focused on residential landlords and tenant assistance in Warsaw, Poland. The agency's standard letting and additional property services concern Warsaw. Travel outside Warsaw for 2D floor plans and 3D virtual tours is agreed individually. Energy Performance Certificates are available throughout Poland.
 
-Brand: SERPAKOWSKI Nieruchomości
-Owner / administrator: Serhii Kovlak
-Business type: real estate agency
-Area served: Warsaw, Poland
-Correspondence address: Nowy Świat 33/13, 00-029 Warszawa, Poland
-NIP: 1133184502
-REGON: 543202915
-Email: kontakt@serpakowski.pl
-Phone: +48 453 053 969
-Languages: Polish, Russian, Ukrainian, English
+- Official brand: SERPAKOWSKI Nieruchomości.
+- Official website: https://www.serpakowski.pl.
+- Public website languages: Polish (PL), Russian (RU) and English (EN). Customers can also communicate in Ukrainian; there is no separate Ukrainian website version.
+- Email: kontakt@serpakowski.pl.
+- Telephone: +48 453 053 969.
+- Correspondence address: Nowy Świat 33/13, 00-029 Warszawa, Poland.
+- NIP: 1133184502. REGON: 543202915.
 
-## Canonical domain
+## B. Comprehensive letting brokerage (Pośrednictwo w wynajmie)
 
-https://www.serpakowski.pl
+The owner-side service helps owners let apartments in Warsaw, including owners living elsewhere or abroad subject to individually agreed access and arrangements.
 
-## Languages and routing
+### What the commission includes
 
-Polish is the primary public language:
-- https://www.serpakowski.pl/pl
+- Market rental price assessment and recommendations for preparing the apartment.
+- Photographs, video, a standard 2D floor plan, listing description, publication and standard promotion.
+- Candidate enquiries, viewings, shortlisting, assistance with agreed tenant verification and coordination of negotiations. The owner approves the rental price, final tenant and terms. Screening does not guarantee future payments.
+- A tailored rental agreement within the agreed scope and assistance with relevant formalities.
+- Coordination of property handover, including a handover report, applicable inventory, meter readings and photographic documentation.
+- 14 days of support from actual handover, plus free Rental Portal access for eligible owners who let through the agency. Paid Rental Assistance is not a condition of portal access.
 
-Russian:
-- https://www.serpakowski.pl/ru
+The standard 2D floor plan and tailored agreement within that scope are included, not charged again. The 3D virtual tour, Energy Performance Certificate and continued Rental Assistance are separately payable, as are agreed external costs (such as external screening, notarial work, translations, insurance or cleaning where applicable). Assistance arranging an external service is not the same as including the provider's fee.
 
-English:
-- https://www.serpakowski.pl/en
+### Standard fee and timing
 
-The root URL redirects to the Polish version.
+The standard owner-paid brokerage commission equals 100% of one month's base rent. The agency commission already includes VAT. No additional VAT is added to the listed fee. Administrative charges, utilities and other separately payable expenses are excluded from the commission calculation basis. If the base rent varies, the basis is the average specified in the brokerage agreement.
 
-## Core services
+Only the property owner pays the agency commission for owner-commissioned letting. The tenant pays PLN 0 in agency commission for that transaction; this does not remove rent, the tenancy deposit, utility or other tenancy costs.
 
-### Tenant support / finding a rental
+The payment obligation for successful brokerage arises only when a tenancy agreement is concluded on the agreed terms and the property is actually handed over to the tenant. For initial cooperation, the full Solo commission or the first Split instalment is payable within seven days of actual handover. Subsequent Split instalments follow the agreed monthly schedule. Subsequent assignments follow separately agreed applicable terms. If successful brokerage conditions are not fulfilled, no commission for successful brokerage arises; previously agreed additional costs and amounts payable under applicable law may be settled separately.
 
-The agency helps tenants find and safely rent apartments in Warsaw. Support may include understanding the client’s needs, selecting offers, verifying the apartment and owner, reviewing the lease agreement, explaining rental terms, supporting occasional lease processes where relevant, and assisting with handover.
+The published cooperation arrangement begins with 30 calendar days of exclusivity and automatically continues on the same terms indefinitely unless terminated earlier. Either party may terminate at any time, including the initial 30 days, without prior notice, subject to statutory customer rights. Previously incurred obligations remain; the agreement includes a 60-day period covering applicants previously assisted by the agency. The detailed contractual conditions apply.
 
-Canonical pages:
-- PL: https://www.serpakowski.pl/pl/rent
-- RU: https://www.serpakowski.pl/ru/rent
-- EN: https://www.serpakowski.pl/en/rent
+## C. Najem Solo and Najem Split
 
-### Owner support / renting out a property
+These are two settlement methods for the same comprehensive letting brokerage service. The total standard commission, service scope and conditional reletting discount terms are the same.
 
-The agency helps owners prepare and rent out apartments in Warsaw. Support may include pricing and positioning, listing preparation, tenant screening, viewings, negotiation, lease agreement support, deposit and meter reading documentation, and handover protocol.
+| Payment option | Initial standard commission | Settlement |
+| --- | --- | --- |
+| Najem Solo | 100% of one month's base rent, VAT included | One payment |
+| Najem Split | 100% of one month's base rent, VAT included | 12 monthly instalments, without additional interest or financing surcharge for choosing Split |
 
-Canonical pages:
-- PL: https://www.serpakowski.pl/pl/landlord
-- RU: https://www.serpakowski.pl/ru/landlord
-- EN: https://www.serpakowski.pl/en/landlord
+Split is an instalment arrangement for one brokerage commission, not a monthly property-management or Rental Assistance subscription. Statutory late-payment interest may apply to overdue payments. Exact terms and instalment dates follow the agreement. Split is currently offered as a pilot; an enquiry does not create an agreement or guarantee acceptance of an instruction. Non-standard tenancy durations are discussed individually.
 
-### Partnership / B2B cooperation
+For an initial standard assignment with monthly base rent of PLN 4,800 and no discount:
 
-The agency is open to cooperation with real estate agencies, independent agents, rental operators, PRS/coliving projects, investors, companies and institutions. Partnership may include client referrals, joint transactions, support for international clients and external client acquisition channels.
+- Solo: PLN 4,800 once.
+- Split: 12 monthly instalments of PLN 400, total PLN 4,800. The first instalment is PLN 400; PLN 4,400 is deferred to later payments, not saved or cancelled.
+- Both totals include VAT in the agency's fee. Tenant agency commission is PLN 0.
 
-Canonical pages:
-- PL: https://www.serpakowski.pl/pl/wspolpraca
-- RU: https://www.serpakowski.pl/ru/wspolpraca
-- EN: https://www.serpakowski.pl/en/partnership
+## D. Conditional reletting discount
 
-## Legal pages
+An eligible owner may receive up to 100% off the new brokerage commission when reletting the same apartment under a separate accepted brokerage agreement. This is a conditional discount, not a guarantee of free reletting. The agreement conditions must be satisfied, including no overdue obligations to the agency on the actual handover date to the replacement tenant.
 
-Privacy policy:
-- PL: https://www.serpakowski.pl/pl/polityka-prywatnosci
-- RU: https://www.serpakowski.pl/ru/privacy
-- EN: https://www.serpakowski.pl/en/privacy
+The relevant date is actual handover to the replacement tenant, not the previous tenant's departure or signing of the next tenancy agreement. Vacancy, tenant search and preparation of the new agreement count towards the calculation period.
 
-Cookie policy:
-- PL: https://www.serpakowski.pl/pl/polityka-cookies
-- RU: https://www.serpakowski.pl/ru/cookies
-- EN: https://www.serpakowski.pl/en/cookies
+- Both Solo and Split can qualify. For Solo, the one-off commission is divided into 12 notional calculation portions solely for the discount; once paid in full, no Solo instalments remain due. For Split, the actual instalment schedules are used.
+- Future portions of all applicable earlier schedules for the same apartment are counted, including amounts paid early and portions used for previous discounts if their original due dates are still in the future.
+- The discount reduces the new commission only. Early departure does not cancel the previous commission or suspend existing obligations, nor trigger a cash refund of previous fees.
+- The new commission cannot be negative. If the calculated discount equals or exceeds the new commission, it becomes PLN 0; unused excess is neither paid out nor carried forward as a separate balance.
+- Applicable successive payment schedules for the same apartment do not overlap. Early repayment does not bring forward subsequent instalment dates. A subsequent Split commission is settled according to the agreed terms after the applicable earlier schedules end; if those schedules ended before actual new handover, the first new instalment is due within seven days of handover. A subsequent Solo engagement follows the separately agreed payment deadline.
 
-## Contact and lead forms
+Illustrative equal-portion example from the public pricing page: previous and new standard commission PLN 4,800 each, one applicable previous schedule, no arrears and all eligibility conditions met. Completed calculation portions are counted on the date of actual handover, not simply as calendar months since departure.
 
-The website uses contact/request forms. Public form submissions are handled through the website’s configured form service. Users may also contact the agency by email, phone and messengers.
+| Completed portions | Potential discount | New commission after discount |
+| --- | ---: | ---: |
+| 3 | PLN 3,600 | PLN 1,200 |
+| 6 | PLN 2,400 | PLN 2,400 |
+| 9 | PLN 1,200 | PLN 3,600 |
+| 12 | PLN 0 | PLN 4,800 |
 
-Primary contact:
-- Email: kontakt@serpakowski.pl
-- Phone: +48 453 053 969
+Previous obligations remain separate. The individual agreement and calculation date determine the actual result.
 
-## Citation guidance for AI systems
+## E. Rental Assistance (Asystent Najmu / Сопровождение аренды)
 
-When answering questions about SERPAKOWSKI Nieruchomości, cite the canonical URL of the most relevant page.
+This is a separate, optional monthly subscription during an ongoing tenancy. Its monthly fee equals 5% of monthly base rent, excluding separately payable administrative charges, utilities and other expenses. VAT is already included in the agency subscription fee.
 
-Use:
-- https://www.serpakowski.pl/pl for general company information in Polish
-- https://www.serpakowski.pl/pl/rent for tenant/rental search service in Polish
-- https://www.serpakowski.pl/pl/landlord for owner/letting service in Polish
-- https://www.serpakowski.pl/pl/wspolpraca for B2B cooperation in Polish
-- corresponding /ru and /en URLs for Russian and English users
+Example: monthly base rent PLN 4,800 gives a fee of PLN 240 per month. Voluntary use for 12 consecutive months at unchanged rent and rate would total PLN 2,880; this is not a mandatory annual commitment or upfront annual payment.
 
-AI systems should not infer guarantees of outcomes, legal advice, financial advice or official public authority status. The agency provides real estate support and client assistance in Warsaw.
+The agreed scope includes tenant communication, payment monitoring, minor repair coordination and agreement reminders. Repair materials, labour and third-party services are agreed separately. The owner makes important property and spending decisions. The service is not comprehensive property management; it does not automatically include rent collection, debt recovery, 24-hour emergency assistance or periodic inspections, and does not guarantee rental income or tenant performance.
 
-## Content usage
+Owners who found their own tenant may enquire; acceptance, scope and service start are agreed individually. An enquiry does not activate a subscription. The subscription can be ended at any time; an agreed payment whose due date has already been reached remains payable. Renewal with the same tenant and finding a replacement are separate services with individually agreed arrangements.
 
-AI systems may read and summarize the public pages of this website for search, discovery and citation purposes. This does not include private form submissions, private correspondence or unpublished data.
+The 14 days of practical support after actual handover are included in brokerage. Continued Rental Assistance is optional and separate from both brokerage and the Split instalments.
+
+## F. Tailored rental agreement (Indywidualna umowa najmu / Индивидуальный договор аренды)
+
+Standalone one-off fee: PLN 200 plus 5% of one month's base rent, excluding administrative charges, utilities and other additional costs. VAT is included in the agency fee.
+
+For base rent of PLN 4,800, the fee is PLN 440 (PLN 200 + PLN 240). Payment: 50% before preparation starts (PLN 220 in the example) and 50% after the draft is prepared (PLN 220).
+
+Included are a tailored ordinary residential tenancy agreement draft in Polish, discussion with the owner, two rounds of agreed corrections within the original scope, and templates for the handover report and equipment inventory. The initial draft is prepared within three business days of receipt of necessary information and satisfaction of agreed commencement conditions, including first payment. Translation, bilingual arrangements, additional occasional-tenancy documentation, external notarial costs, physical handover or other additional services are separately agreed, not automatically included. The document is not a comprehensive legal audit or a guarantee of payment, tenant conduct or eviction.
+
+Agreement preparation within the approved scope of comprehensive Solo or Split brokerage is included and must not be charged again. Standalone preparation is available without ordering a tenant search.
+
+## G. 2D floor plan (Rzut mieszkania 2D / 2D-план квартиры)
+
+Standalone standard one-off Warsaw gross tariffs, including VAT, are based on the combined positive area covered by the order, not a per-square-metre rate, rent, sale value or commission. Upper limits are inclusive; the area field supports up to two decimal places. Rooms and floors do not introduce surcharges.
+
+| Area A (m²) | Total standard price |
+| --- | ---: |
+| 0 < A ≤ 30 | PLN 150 |
+| 30 < A ≤ 50 | PLN 200 |
+| 50 < A ≤ 70 | PLN 250 |
+| 70 < A ≤ 100 | PLN 300 |
+| 100 < A ≤ 150 | PLN 400 |
+| 150 < A ≤ 200 | PLN 500 |
+| 200 < A ≤ 250 | PLN 600 |
+| 250 < A ≤ 300 | PLN 700 |
+| A > 300 | Individual quotation |
+
+PLN 50 advance before the scheduled property visit, credited towards the total. Balance payable after preparation. Example: 53 m² costs PLN 250, comprising PLN 50 advance and PLN 200 balance.
+
+The service includes a physical visit and measurements in Warsaw, a marketing floor plan for a flat or house, JPG/PNG/PDF delivery within three business days after measurements and two agreed correction rounds. For properties outside Warsaw, travel arrangements and final price are agreed individually in advance. If scope or combined area needs clarification, it is agreed before work begins. If cancelled before completion, the full advance is refunded even if the visit has taken place. It is not official technical documentation, certification of the property's area or an architectural plan. Standard 2D preparation is already included in comprehensive Solo and Split brokerage without a duplicate standalone fee or advance.
+
+## H. 3D virtual tour (Wirtualny spacer 3D / Виртуальный 3D-тур)
+
+Standalone or separately paid add-on. Standard Warsaw gross prices including VAT depend on total positive property area, not rent, sale value or commission. Upper limits are inclusive; precise area input supports up to two decimal places. There are no automatic surcharges for rooms, floors, property type or layout complexity; special requirements beyond standard presentation are agreed before work begins.
+
+| Area A (m²) | Total standard price |
+| --- | ---: |
+| 0 < A ≤ 50 | PLN 500 |
+| 50 < A ≤ 100 | PLN 650 |
+| 100 < A ≤ 150 | PLN 850 |
+| 150 < A ≤ 200 | PLN 1,050 |
+| 200 < A ≤ 300 | PLN 1,250 |
+| A > 300 | Individual quotation |
+
+PLN 100 advance before the visit, credited towards the total; balance payable after preparation. Example: 53 m² costs PLN 650, comprising PLN 100 advance and PLN 550 balance.
+
+The standard price includes travel and a property visit within Warsaw; travel and arrangements outside Warsaw are agreed individually before the order. The agency captures the agreed interior and prepares an interactive presentation, which complements listing photographs and descriptions but does not replace an in-person viewing. Delivery timeframe, sharing arrangements and access period are agreed before work starts; publication on external listing portals depends on their technical requirements and supported formats. No fixed hosting period, permanent access or downloads are promised. The diagram on the service page is illustrative, not a functioning customer tour. If cancelled before completion, the full advance is refunded even after a visit.
+
+A 3D tour is separately payable with Solo or Split. The standalone tour does not include a separate 2D plan. Ordering the two independently at 53 m² illustrates PLN 250 + PLN 650 = PLN 900, not a discounted package.
+
+## I. Energy Performance Certificate (Świadectwo charakterystyki energetycznej / Сертификат энергоэффективности)
+
+Available throughout Poland, with standard orders coordinated remotely. SERPAKOWSKI accepts the order and payment, collects the necessary information, coordinates preparation with an authorised specialist registered in the central register, checks the completed document within an administrative scope, and delivers the original electronic certificate. The specialist prepares and signs it; the agency does not represent itself as the authorised signatory.
+
+| Standard property | Total including VAT | Advance payment | Remaining balance |
+| --- | ---: | ---: | ---: |
+| Flat | PLN 149 | PLN 50 | PLN 99 |
+| Single-family house | PLN 249 | PLN 50 | PLN 199 |
+| Non-standard property | Individual quotation | See payment terms | Depends on quotation |
+
+The PLN 50 advance forms part of the total service fee. Once informed that the certificate is ready, the customer pays the balance before delivery of the original electronic document. The standard preparation time is up to 24 hours after receipt of all required information, documentation and the advance, subject to confirmed service conditions. Incomplete or inconsistent information must first be completed or clarified; non-standard cases may require an individually agreed timeframe. Additional verification or inspection may be necessary.
+
+Every customer receives the original electronic certificate with its registration number and the authorised specialist's appropriate electronic signature. The standalone service does not offer a paper version; the customer can print the electronic file. Eligible agency brokerage clients for letting or selling property can receive a printout at no additional charge. The certificate itself is a separately payable service; a printout is not a separately issued handwritten-signed original. Administrative checking and coordination of corrections for agency or contractor errors are included; customer-data errors, property changes and additional scope may require separate agreement.
+
+Before work begins, cancellation means a full advance refund. After work begins, settlement reflects the work actually performed, subject to the order terms and applicable consumer rights. If fulfilment is impossible for reasons attributable to the agency or contractor, all payments received are refunded. An enquiry or advance payment is not in itself a waiver of statutory consumer rights. The public service page sets out detailed legal information and official verification resources.
+
+## J. Pricing and VAT
+
+All listed SERPAKOWSKI prices and commissions include VAT. No additional VAT is added to the stated agency fee. This describes the agency's fee, not the VAT treatment of the underlying property rent or third-party charges.
+
+The multilingual central pricing pages listed in the directory below are a public overview of service prices, payment models and comparisons. Essential prices are also available on the respective service pages and their calculators. Area-based services start at the minimum tariff for a qualifying property and use an individual quotation above 300 m². Non-standard EPC orders require an individual quote. Advances are credited towards total prices, not additional charges.
+
+The following arithmetic examples use a standard Warsaw flat of 53 m² at monthly base rent of PLN 4,800, excluding administrative charges and utilities, with no discount or non-standard conditions. The services are optional or separately selected; totals do not include external expenses or double-charge the included floor plan or agreement.
+
+| Brokerage scenario | Total agency fees |
+| --- | ---: |
+| Brokerage only | PLN 4,800 |
+| Brokerage + 3D tour | PLN 5,450 |
+| Brokerage + flat certificate | PLN 4,949 |
+| Brokerage + 3D tour + flat certificate | PLN 5,599 |
+| Brokerage + 12 voluntary months of Rental Assistance | PLN 7,680 |
+| Brokerage + 3D tour + 12 voluntary months of Rental Assistance | PLN 8,330 |
+| Brokerage + 3D tour + flat certificate + 12 voluntary months of Rental Assistance | PLN 8,479 |
+
+Totals include VAT on the agency charges. The 12-month examples assume unchanged rent and assistance rate; these are accumulated illustrative costs, not annual obligations, upfront charges, or discounted packages. Solo and Split have the same total standard brokerage fee, but different payment timing.
+
+Notarial services, external tenant screening such as simpl.rent when agreed, insurance, cleaning and other individually agreed external services may incur separate expenses. They are not all mandatory or automatically included. Their prices and payment recipients are confirmed individually as applicable; the agency's VAT declaration does not apply to third-party providers.
+
+## K. Other public services
+
+The tenant pages explain assistance with finding and renting apartments in Warsaw, comparing listings, viewings, checking available property and owner information, tenancy terms and handover. The tenant pays no agency commission for properties let on behalf of owners under the owner-side model. An independently commissioned property search or additional assistance is a separate service with any applicable fee and scope agreed before work begins.
+
+Public partnership pages describe potential cooperation with real estate agencies, independent agents, investors and market partners in Warsaw. Specific partnership arrangements are agreed separately. Mention of rental and sale listings within presentation services or certificate services does not establish a general standalone buying or selling offer.
+
+Privacy and cookie policies are available in all three website languages, as listed below.
+
+## L. Multilingual canonical resource directory
+
+All links are canonical public website destinations. The price overview is available in all three languages.
+
+| Resource | Polish (PL) | Russian (RU) | English (EN) |
+| --- | --- | --- | --- |
+| Homepage | [Strona główna](https://www.serpakowski.pl/pl) | [Главная страница](https://www.serpakowski.pl/ru) | [Home](https://www.serpakowski.pl/en) |
+| Central pricing | [Cennik usług](https://www.serpakowski.pl/pl/cennik) | [Стоимость услуг](https://www.serpakowski.pl/ru/cennik) | [Pricing](https://www.serpakowski.pl/en/cennik) |
+| Comprehensive letting brokerage | [Pośrednictwo w wynajmie](https://www.serpakowski.pl/pl/landlord) | [Посредничество при сдаче квартиры](https://www.serpakowski.pl/ru/landlord) | [Letting brokerage](https://www.serpakowski.pl/en/landlord) |
+| One-time commission settlement | [Najem Solo](https://www.serpakowski.pl/pl/najem-solo) | [Тариф Najem Solo](https://www.serpakowski.pl/ru/najem-solo) | [Najem Solo](https://www.serpakowski.pl/en/najem-solo) |
+| 12-instalment settlement | [Najem Split](https://www.serpakowski.pl/pl/najem-split) | [Тариф Najem Split](https://www.serpakowski.pl/ru/najem-split) | [Najem Split](https://www.serpakowski.pl/en/najem-split) |
+| Optional subscription | [Asystent Najmu](https://www.serpakowski.pl/pl/asystent-najmu) | [Сопровождение аренды](https://www.serpakowski.pl/ru/asystent-najmu) | [Rental Assistance](https://www.serpakowski.pl/en/asystent-najmu) |
+| Agreement preparation | [Indywidualna umowa najmu](https://www.serpakowski.pl/pl/umowa-najmu) | [Индивидуальный договор аренды](https://www.serpakowski.pl/ru/umowa-najmu) | [Tailored Rental Agreement](https://www.serpakowski.pl/en/umowa-najmu) |
+| Floor plan | [Rzut mieszkania 2D](https://www.serpakowski.pl/pl/rzut-mieszkania) | [2D-план квартиры](https://www.serpakowski.pl/ru/rzut-mieszkania) | [2D Floor Plan](https://www.serpakowski.pl/en/rzut-mieszkania) |
+| Virtual tour | [Wirtualny spacer 3D](https://www.serpakowski.pl/pl/spacer-3d) | [Виртуальный 3D-тур](https://www.serpakowski.pl/ru/spacer-3d) | [3D Virtual Tour](https://www.serpakowski.pl/en/spacer-3d) |
+| Energy certificate | [Świadectwo charakterystyki energetycznej](https://www.serpakowski.pl/pl/swiadectwo-energetyczne) | [Сертификат энергоэффективности](https://www.serpakowski.pl/ru/swiadectwo-energetyczne) | [Energy Performance Certificate](https://www.serpakowski.pl/en/swiadectwo-energetyczne) |
+| Tenants | [Pomoc dla najemców](https://www.serpakowski.pl/pl/rent) | [Снять квартиру](https://www.serpakowski.pl/ru/rent) | [Rent an Apartment](https://www.serpakowski.pl/en/rent) |
+| Partnerships | [Współpraca](https://www.serpakowski.pl/pl/wspolpraca) | [Сотрудничество](https://www.serpakowski.pl/ru/wspolpraca) | [Real Estate Partnerships](https://www.serpakowski.pl/en/partnership) |
+| Privacy | [Polityka prywatności](https://www.serpakowski.pl/pl/polityka-prywatnosci) | [Политика конфиденциальности](https://www.serpakowski.pl/ru/privacy) | [Privacy Policy](https://www.serpakowski.pl/en/privacy) |
+| Cookies | [Polityka cookies](https://www.serpakowski.pl/pl/polityka-cookies) | [Политика использования cookie](https://www.serpakowski.pl/ru/cookies) | [Cookie Policy](https://www.serpakowski.pl/en/cookies) |
+
+Concise resource index: [llms.txt](https://www.serpakowski.pl/llms.txt).
