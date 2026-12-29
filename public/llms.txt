@@ -1,47 +1,77 @@
 # SERPAKOWSKI Nieruchomości
 
-> SERPAKOWSKI Nieruchomości to agencja nieruchomości działająca w Warszawie (Polska), wspierająca właścicieli i najemców mieszkań. Głównym językiem serwisu jest polski. Dostępne są również wersje rosyjska i angielska.
+> Warszawskie biuro nieruchomości wspierające właścicieli mieszkań w wynajmie oraz najemców. Oferuje także odrębne usługi dla właścicieli nieruchomości. Główny rynek to Warszawa; świadectwa charakterystyki energetycznej są dostępne w całej Polsce.
 
-Kontakt z agencją przez e-mail (kontakt@serpakowski.pl) lub telefon (+48 453 053 969).
+Serwis jest dostępny po polsku, rosyjsku i angielsku. Kontakt z agencją jest możliwy także po ukraińsku. Oficjalna domena: https://www.serpakowski.pl. E-mail: kontakt@serpakowski.pl; telefon: +48 453 053 969.
 
-## Główne strony
+Wszystkie podane ceny i prowizje SERPAKOWSKI zawierają VAT. Szczegółowe warunki, aktualne ceny i kalkulatory znajdują się na publicznych stronach usług. Poniższe odnośniki prowadzą do wersji kanonicznych.
+
+## Polski (PL)
+
+### Główne strony i usługi
 
 - [Strona główna](https://www.serpakowski.pl/pl)
-- [Obsługa wynajmu dla właścicieli](https://www.serpakowski.pl/pl/landlord)
-
-## Usługi dla właścicieli
-
+- [Cennik usług i porównanie kosztów](https://www.serpakowski.pl/pl/cennik)
+- [Kompleksowe pośrednictwo w wynajmie](https://www.serpakowski.pl/pl/landlord)
 - [Najem Solo](https://www.serpakowski.pl/pl/najem-solo)
 - [Najem Split](https://www.serpakowski.pl/pl/najem-split)
 - [Asystent Najmu](https://www.serpakowski.pl/pl/asystent-najmu)
-- [Umowa najmu mieszkania](https://www.serpakowski.pl/pl/umowa-najmu)
+- [Indywidualna umowa najmu](https://www.serpakowski.pl/pl/umowa-najmu)
 - [Rzut mieszkania 2D](https://www.serpakowski.pl/pl/rzut-mieszkania)
 - [Wirtualny spacer 3D](https://www.serpakowski.pl/pl/spacer-3d)
+- [Świadectwo charakterystyki energetycznej](https://www.serpakowski.pl/pl/swiadectwo-energetyczne)
 
-## Dla najemców i partnerów
+### Dla najemców, partnerów i informacje prawne
 
 - [Pomoc w znalezieniu mieszkania do wynajęcia](https://www.serpakowski.pl/pl/rent)
 - [Współpraca B2B](https://www.serpakowski.pl/pl/wspolpraca)
-
-## Informacje prawne
-
 - [Polityka prywatności](https://www.serpakowski.pl/pl/polityka-prywatnosci)
 - [Polityka cookies](https://www.serpakowski.pl/pl/polityka-cookies)
 
-## Wersja rosyjska
+## Русский (RU)
+
+### Главные страницы и услуги
 
 - [Главная страница](https://www.serpakowski.pl/ru)
-- [Сдать квартиру](https://www.serpakowski.pl/ru/landlord)
-- [Снять квартиру](https://www.serpakowski.pl/ru/rent)
+- [Стоимость услуг и примеры расчётов](https://www.serpakowski.pl/ru/cennik)
+- [Комплексное посредничество при сдаче квартиры](https://www.serpakowski.pl/ru/landlord)
+- [Тариф Najem Solo](https://www.serpakowski.pl/ru/najem-solo)
+- [Тариф Najem Split](https://www.serpakowski.pl/ru/najem-split)
+- [Сопровождение аренды](https://www.serpakowski.pl/ru/asystent-najmu)
+- [Индивидуальный договор аренды](https://www.serpakowski.pl/ru/umowa-najmu)
+- [2D-план квартиры](https://www.serpakowski.pl/ru/rzut-mieszkania)
+- [Виртуальный 3D-тур](https://www.serpakowski.pl/ru/spacer-3d)
+- [Сертификат энергоэффективности](https://www.serpakowski.pl/ru/swiadectwo-energetyczne)
+
+### Арендаторам, партнёрам и правовая информация
+
+- [Помощь в поиске квартиры для аренды](https://www.serpakowski.pl/ru/rent)
 - [Сотрудничество](https://www.serpakowski.pl/ru/wspolpraca)
 - [Политика конфиденциальности](https://www.serpakowski.pl/ru/privacy)
-- [Политика использования файлов cookie](https://www.serpakowski.pl/ru/cookies)
+- [Политика использования cookie](https://www.serpakowski.pl/ru/cookies)
 
-## Wersja angielska
+## English (EN)
+
+### Main pages and services
 
 - [Home](https://www.serpakowski.pl/en)
-- [Rent Out Your Apartment](https://www.serpakowski.pl/en/landlord)
+- [Pricing and service comparisons](https://www.serpakowski.pl/en/cennik)
+- [Comprehensive letting brokerage](https://www.serpakowski.pl/en/landlord)
+- [Najem Solo](https://www.serpakowski.pl/en/najem-solo)
+- [Najem Split](https://www.serpakowski.pl/en/najem-split)
+- [Rental Assistance](https://www.serpakowski.pl/en/asystent-najmu)
+- [Tailored Rental Agreement](https://www.serpakowski.pl/en/umowa-najmu)
+- [2D Floor Plan](https://www.serpakowski.pl/en/rzut-mieszkania)
+- [3D Virtual Tour](https://www.serpakowski.pl/en/spacer-3d)
+- [Energy Performance Certificate](https://www.serpakowski.pl/en/swiadectwo-energetyczne)
+
+### Tenant, partnership and legal resources
+
 - [Rent an Apartment](https://www.serpakowski.pl/en/rent)
 - [Real Estate Partnerships](https://www.serpakowski.pl/en/partnership)
 - [Privacy Policy](https://www.serpakowski.pl/en/privacy)
 - [Cookie Policy](https://www.serpakowski.pl/en/cookies)
+
+## Szczegółowe informacje
+
+- [Pełny opis publicznej oferty, warunków i cennika (EN)](https://www.serpakowski.pl/llms-full.txt)
