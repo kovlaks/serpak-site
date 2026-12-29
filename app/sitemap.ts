@@ -47,6 +47,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${baseUrl}/pl/swiadectwo-energetyczne`,
     },
+    { url: `${baseUrl}/pl/cennik` },
     {
       url: `${baseUrl}/pl/boze-narodzenie`,
     },
@@ -92,6 +93,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${baseUrl}/ru/swiadectwo-energetyczne`,
     },
+    { url: `${baseUrl}/ru/cennik` },
     {
       url: `${baseUrl}/ru/rzut-mieszkania`,
     },
@@ -164,6 +166,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${baseUrl}/en/swiadectwo-energetyczne`,
     },
+    { url: `${baseUrl}/en/cennik` },
     {
       url: `${baseUrl}/en/asystent-najmu`,
     },
