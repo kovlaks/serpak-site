@@ -84,6 +84,7 @@ export function FloorPlanStructuredData({ locale }: { locale: FloorPlanLocale })
     name: localized(`${text.offer}: ${bracketLabel(i, locale)}`),
     description: localized(`${bracketLabel(i, locale)}. ${formatPrice(bracket.price,locale)}. ${t.calculator.vat} ${t.calculator.included} ${t.calculator.outside}`),
     price: bracket.price, priceCurrency: "PLN",
+    priceSpecification: { "@type": "PriceSpecification", price: bracket.price, priceCurrency: "PLN", valueAddedTaxIncluded: true },
     url: pageUrl, offeredBy: id.agent, itemOffered: id.service,
     eligibleRegion: { "@type": "City", name: "Warszawa" },
   }));

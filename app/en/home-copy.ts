@@ -1,11 +1,11 @@
 export const englishHomeFaq = [
   {
     question: "How much does it cost to let my apartment through your agency?",
-    answer: ["The standard commission is 100% of one month's base rent. Administrative charges, utility bills and other additional costs are excluded from the calculation. VAT is included in the commission."],
+    answer: ["The standard commission is 100% of one month's base rent. Administrative charges, utility bills and other additional costs are excluded from the calculation. VAT is already included in the commission; no extra VAT is added. Only the landlord pays the agency commission; the tenant pays PLN 0 in agency commission."],
   },
   {
     question: "Does the Split Plan cost more than the Solo Plan?",
-    answer: ["No. The scope of the service and the total commission are identical. The Solo Plan involves a one-off payment, while the Split Plan allows you to spread the commission over 12 interest-free monthly instalments."],
+    answer: ["No. The scope of the service and the total commission are identical. The Solo Plan involves a one-off payment, while the Split Plan divides the commission into 12 interest-free monthly instalments. Example: with PLN 4,800 monthly base rent, the commission including VAT is a single PLN 4,800 payment under Solo or 12 payments of PLN 400 under Split. This is the same commission, not a Rental Assistance subscription."],
   },
   {
     question: "What does the commission cover?",
@@ -13,7 +13,7 @@ export const englishHomeFaq = [
   },
   {
     question: "When is the commission payable?",
-    answer: ["The obligation to pay the commission arises once the rental agreement has been concluded on the agreed terms and the apartment has actually been handed over to the tenant. For initial cooperation on the Solo Plan, the commission is payable within 7 days of handover. On the Split Plan, the first instalment is payable within the same period."],
+    answer: ["The obligation to pay the commission arises once the rental agreement has been concluded on the agreed terms and the apartment has actually been handed over to the tenant. For initial cooperation on the Solo Plan, the commission is payable within 7 days of handover. On the Split Plan, the first instalment is payable within the same period and later instalments follow the agreed monthly schedule."],
   },
   {
     question: "How do you verify prospective tenants?",
@@ -25,7 +25,7 @@ export const englishHomeFaq = [
   },
   {
     question: "How does the discount on re-letting work?",
-    answer: ["A discount is available under either plan when re-letting the same apartment under a separate agreement. It is calculated as of the date the apartment is actually handed over to the new tenant, taking into account the original payment schedules. The discount may amount to 100% of the new commission, provided the terms of the agreement are met and there are no overdue obligations to the agency."],
+    answer: ["A discount is available under either plan when re-letting the same apartment under a separate agreement. It is calculated as of the date the apartment is actually handed over to the new tenant, taking into account the original payment schedules and the time spent finding the new tenant. Under Solo, 12 notional portions are used solely to calculate the discount; they are not instalments to be paid. The discount may amount to 100% of the new commission, provided the terms of the agreement are met and there are no overdue obligations to the agency."],
   },
   {
     question: "Do you charge the tenant a commission?",
@@ -41,7 +41,7 @@ export const englishHomeFaq = [
   },
   {
     question: "Which services are charged separately?",
-    answer: ["Rental Assistance, 3D virtual tours and cleaning are charged separately. The costs of additional tenant checks, notarial services and other external services are agreed in advance."],
+    answer: ["Rental Assistance (an optional monthly subscription at 5% of monthly base rent including VAT), 3D virtual tours, Energy Performance Certificates and cleaning are charged separately. A standard 2D floor plan and tailored rental agreement within the agreed scope are already included in brokerage. The costs of additional tenant checks, notarial services and other external services are agreed in advance."],
   },
   {
     question: "Can I let my apartment while living abroad?",

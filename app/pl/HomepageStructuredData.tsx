@@ -30,10 +30,10 @@ const copy = {
   },
   en: {
     name: "Apartment letting brokerage for property owners",
-    description: "Apartment letting support for landlords in Warsaw: listing preparation, tenant selection, rental agreement and handover. The standard commission is one month's base rent including VAT. The landlord alone pays the agency commission; tenants pay no agency commission.",
+    description: "Apartment letting support for landlords in Warsaw: listing preparation, tenant selection, rental agreement and handover. The standard agency commission equals one month's base rent. VAT is included in the commission; administrative charges, utilities and other additional expenses are excluded from its calculation. The landlord alone pays the agency commission; tenants pay no agency commission.",
     audience: "Apartment owners",
     solo: "Solo Plan",
-    soloDescription: "One-off payment of the standard commission of one month's base rent including VAT.",
+    soloDescription: "One-off payment of the standard agency commission, equal to one month's base rent. VAT is included in the commission.",
     split: "Split Plan",
     splitDescription: "The same standard commission including VAT paid in 12 interest-free monthly instalments.",
   },
