@@ -14,6 +14,13 @@ const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outli
 const primary = "inline-flex min-h-11 items-center justify-center rounded-2xl bg-amber-400 px-5 py-3 text-center text-sm font-semibold text-[#0C2D3A] hover:bg-amber-300 " + focus;
 const secondary = "inline-flex min-h-11 items-center justify-center rounded-2xl px-5 py-3 text-center text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/10 " + focus;
 
+const certificateCopy = {
+  pl: { before: "Jeśli potrzebujesz dokumentu do wynajmu, możesz również zamówić ", label: "świadectwo charakterystyki energetycznej", after: " jako odrębną, płatną usługę." },
+  ru: { before: "Если для аренды нужен документ, также можно заказать ", label: "сертификат энергоэффективности", after: " как отдельную платную услугу." },
+  en: { before: "If you need one for the letting, you can also order an ", label: "Energy Performance Certificate", after: " as a separate paid service." },
+};
+
+
 export function AgreementPage({locale}: {locale: AgreementLocale}) {
   const t = agreementCopy[locale];
   const calculatorId = locale === "en" ? "calculator" : "kalkulator";
@@ -61,6 +68,7 @@ export function AgreementPage({locale}: {locale: AgreementLocale}) {
       <section aria-labelledby="agreement-tenancy-title" className={panel + " space-y-4"}>
         <h2 id="agreement-tenancy-title" className={heading}>{t.tenancy.heading}</h2>
         <p className={body}>{t.tenancy.ordinary}</p><p className={body}>{t.tenancy.occasional}</p><p className={body}>{t.tenancy.legal}</p>
+        <p className={body}>{certificateCopy[locale].before}<a className={"font-semibold text-amber-100 underline underline-offset-4 hover:text-white " + focus} href={`/${locale}/swiadectwo-energetyczne`}>{certificateCopy[locale].label}</a>{certificateCopy[locale].after}</p>
       </section>
       <section aria-labelledby="agreement-brokerage-title" className="space-y-4 sm:space-y-5">
         <h2 id="agreement-brokerage-title" className={heading}>{t.brokerage.heading}</h2>

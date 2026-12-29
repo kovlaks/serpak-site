@@ -6,7 +6,7 @@ type SplitCopy = {
   discount: { heading: string; intro: string; conditions: string[]; detailsLabel: string; details: string[] };
   services: { heading: string; intro: string; expand: string; collapse: string; expandAll: string; collapseAll: string; stages: DetailItem[]; link: string };
   support: { heading: string; items: DetailItem[] };
-  standalone: { heading: string; intro: string; items: DetailItem[] };
+  standalone: { heading: string; intro: string; items: DetailItem[]; certificate: { before: string; label: string; after: string } };
   faqHeading: string;
   faq: { question: string; answer: string[] }[];
   contact: { heading: string; text: string; languages: string; cta: string; note: string; pilot: string };
@@ -84,6 +84,7 @@ export const splitCopy: Record<Locale, SplitCopy> = {
     standalone: {
       heading: "Wynajmujesz samodzielnie?",
       intro: "Wybrane usługi możesz zamówić osobno. Umowa najmu i rzut 2D są już w cenie kompleksowego pośrednictwa.",
+      certificate: { before: "Możesz również zamówić ", label: "świadectwo charakterystyki energetycznej", after: " jako osobną, dodatkowo płatną usługę, również przy kompleksowym pośrednictwie." },
       items: [
         {title: "Indywidualna umowa najmu", summary: "Projekt umowy dostosowany do Twojego mieszkania oraz pomoc w formalnościach i przygotowaniu dokumentów.", details: [], link: "Poznaj usługę przygotowania umowy", path: "umowa-najmu"},
         {title: "Rzut mieszkania 2D", summary: "Czytelny plan do wykorzystania w ogłoszeniu wynajmu lub sprzedaży.", details: [], link: "Poznaj usługę rzutu 2D", path: "rzut-mieszkania"},
@@ -188,6 +189,7 @@ export const splitCopy: Record<Locale, SplitCopy> = {
     standalone: {
       heading: "Сдаёте квартиру самостоятельно?",
       intro: "Отдельные услуги можно заказать самостоятельно. Договор аренды и планировка 2D уже входят в комплексное посредничество.",
+      certificate: { before: "Также можно заказать ", label: "сертификат энергоэффективности", after: " как отдельную платную услугу, в том числе при комплексном посредничестве." },
       items: [
         {title: "Индивидуальный договор аренды", summary: "Проект договора с учётом вашей квартиры, помощь с формальностями и подготовкой документов.", details: [], link: "Подробнее об оформлении договора", path: "umowa-najmu"},
         {title: "Планировка квартиры 2D", summary: "Наглядный план для объявления о сдаче или продаже.", details: [], link: "Подробнее о планировке 2D", path: "rzut-mieszkania"},
@@ -292,6 +294,7 @@ export const splitCopy: Record<Locale, SplitCopy> = {
     standalone: {
       heading: "Letting Your Apartment Yourself?",
       intro: "Selected services can be ordered separately. A tailored rental agreement and a 2D floor plan are already included in full brokerage.",
+      certificate: { before: "You can also order an ", label: "Energy Performance Certificate", after: " as a separate paid service, including when using full brokerage." },
       items: [
         {title: "Tailored Rental Agreement", summary: "An agreement tailored to your apartment, with help preparing documentation and understanding formalities.", details: [], link: "Explore Rental Agreement Preparation", path: "umowa-najmu"},
         {title: "2D Floor Plan", summary: "A clear property floor plan for use in rental or sales listings.", details: [], link: "Explore 2D Floor Plans", path: "rzut-mieszkania"},

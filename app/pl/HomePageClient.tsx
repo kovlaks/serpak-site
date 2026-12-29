@@ -14,6 +14,7 @@ import { HomeCommissionSections } from "./HomeSplitCalculator";
 import PropertyLookup from "./PropertyLookup";
 import detailStyles from "./home-inquiry-faq.module.css";
 import styles from "./home.module.css";
+import { APARTMENT_PRICE, HOUSE_PRICE, formatPrice } from "./swiadectwo-energetyczne/epc-pricing";
 
 const additionalServices = [
   {
@@ -32,6 +33,27 @@ const additionalServices = [
       title: "3D Virtual Tour",
       description: "An interactive presentation of an apartment or house.",
       price: "From 500 zł including VAT",
+    },
+  },
+  {
+    path: "swiadectwo-energetyczne",
+    pl: {
+      title: "Świadectwo charakterystyki energetycznej",
+      description: "Do sprzedaży i wynajmu nieruchomości. Zdalna obsługa w całej Polsce.",
+      price: `Mieszkanie: ${formatPrice(APARTMENT_PRICE, "pl")} z VAT\nDom jednorodzinny: ${formatPrice(HOUSE_PRICE, "pl")} z VAT`,
+      note: "Standardowo do 24 godzin po otrzymaniu kompletu wymaganych danych, dokumentów i zaliczki.",
+    },
+    ru: {
+      title: "Сертификат энергоэффективности",
+      description: "Для продажи и аренды недвижимости. Дистанционное оформление по всей Польше.",
+      price: `Квартира: ${formatPrice(APARTMENT_PRICE, "ru")} с НДС\nЧастный дом: ${formatPrice(HOUSE_PRICE, "ru")} с НДС`,
+      note: "Стандартный срок оформления до 24 часов после получения всех необходимых данных, документов и предоплаты.",
+    },
+    en: {
+      title: "Energy Performance Certificate",
+      description: "For property sales and rentals. Remote service throughout Poland.",
+      price: `Flat: ${formatPrice(APARTMENT_PRICE, "en")} including VAT\nSingle-family house: ${formatPrice(HOUSE_PRICE, "en")} including VAT`,
+      note: "Standard preparation within 24 hours of receiving the required information, documents and advance payment.",
     },
   },
   {
@@ -120,7 +142,7 @@ const copy = {
   pl: {
     pageId: "polish-home",
     services: "Dodatkowe możliwości",
-    servicesIntro: "Dostęp do Strefy Najmu i 14 dni wsparcia po przekazaniu mieszkania są wliczone w cenę pośrednictwa. Asystent Najmu, spacer 3D i sprzątanie są usługami dodatkowymi, płatnymi osobno.",
+    servicesIntro: "Dostęp do Strefy Najmu i 14 dni wsparcia po przekazaniu mieszkania są wliczone w cenę pośrednictwa. Asystent Najmu, spacer 3D, świadectwo charakterystyki energetycznej i sprzątanie są usługami dodatkowymi, płatnymi osobno.",
     faqTitle: "Najczęściej zadawane pytania",
     faq: faqItems,
     contactTitle: "Masz mieszkanie do wynajęcia?",
@@ -130,7 +152,7 @@ const copy = {
   ru: {
     pageId: "russian-home",
     services: "Дополнительные возможности",
-    servicesIntro: "Личный кабинет и 14 дней поддержки после передачи квартиры входят в стоимость услуги. Дополнительное сопровождение аренды, 3D-тур и уборка оплачиваются отдельно.",
+    servicesIntro: "Личный кабинет и 14 дней поддержки после передачи квартиры входят в стоимость услуги. Дополнительное сопровождение аренды, 3D-тур, сертификат энергоэффективности и уборка оплачиваются отдельно.",
     faqTitle: "Часто задаваемые вопросы",
     faq: russianHomeFaq,
     contactTitle: "Хотите сдать квартиру?",
@@ -140,7 +162,7 @@ const copy = {
   en: {
     pageId: "english-home",
     services: "Additional Services",
-    servicesIntro: "Access to the Rental Portal and 14 days of support after handover are included in the brokerage fee. Rental Assistance, 3D virtual tours and cleaning are optional paid services.",
+    servicesIntro: "Access to the Rental Portal and 14 days of support after handover are included in the brokerage fee. Rental Assistance, 3D virtual tours, Energy Performance Certificates and cleaning are optional paid services.",
     faqTitle: "Frequently Asked Questions",
     faq: englishHomeFaq,
     contactTitle: "Have a Property to Let?",
@@ -177,16 +199,16 @@ export default function HomePageClient({ locale = "pl" }: { locale?: keyof typeo
             <p className={`mt-3 max-w-3xl ${styles.sectionCopy}`}>
               {text.servicesIntro}
             </p>
-            <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4">
+            <ul className="mt-5 grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
               {additionalServices.map(({ path, [locale]: { title, description, price, note } }) => (
-                <li key={title} className="min-w-0">
-                  <a href={`/${locale}/${path}`} className={`flex h-full flex-col p-5 ${styles.panel} ${styles.serviceCard}`}>
+                <li key={title} className="min-w-0 sm:last:col-span-2 lg:last:col-span-1">
+                  <a href={`/${locale}/${path}`} className={`flex h-full flex-col p-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 ${styles.panel} ${styles.serviceCard}`}>
                     <div className="flex items-start justify-between gap-3">
                       <h3 className={`font-serif text-xl text-white underline decoration-amber-200/50 underline-offset-4 sm:text-2xl ${styles.serviceTitle}`}>{title}</h3>
                       <span aria-hidden="true" className="text-amber-300">→</span>
                     </div>
                     <p className={`mb-4 mt-2 ${styles.sectionCopy}`}>{description}</p>
-                    <p className="mt-auto font-semibold text-amber-300">{price}</p>
+                    <p className="mt-auto whitespace-pre-line font-semibold text-amber-300">{price}</p>
                     {note && <p className="mt-1 text-sm text-neutral-200/80">{note}</p>}
                   </a>
                 </li>
