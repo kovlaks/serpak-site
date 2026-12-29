@@ -82,11 +82,11 @@ const additionalServices = [
 const faqItems = [
   {
     question: "Ile kosztuje wynajem mieszkania za pośrednictwem waszej agencji?",
-    answer: ["Standardowa prowizja wynosi 100% jednomiesięcznego bazowego czynszu najmu. Opłaty administracyjne, media i inne dodatkowe koszty nie są uwzględniane w obliczeniach. VAT jest wliczony w cenę prowizji."],
+    answer: ["Standardowa prowizja wynosi 100% jednomiesięcznego bazowego czynszu najmu. Opłaty administracyjne, media i inne dodatkowe koszty nie są uwzględniane w obliczeniach. VAT jest wliczony w cenę prowizji; nie doliczamy go do tej kwoty. Prowizję płaci właściciel, a najemca płaci 0 zł prowizji agencyjnej."],
   },
   {
     question: "Czy Najem Split kosztuje więcej niż Najem Solo?",
-    answer: ["Nie. Zakres usług i całkowita wysokość prowizji są takie same. Najem Solo przewiduje jednorazową płatność, a Najem Split pozwala rozłożyć prowizję na 12 miesięcznych rat bez odsetek."],
+    answer: ["Nie. Zakres usług i całkowita wysokość prowizji są takie same. Najem Solo przewiduje jednorazową płatność, a Najem Split pozwala rozłożyć prowizję na 12 miesięcznych rat bez odsetek za wybór tego modelu. Przykład: przy bazowym czynszu najmu 4 800 zł prowizja z VAT wynosi 4 800 zł jednorazowo w Solo albo 12 rat po 400 zł w Split. To ta sama prowizja, nie abonament Asystenta Najmu."],
   },
   {
     question: "Co obejmuje prowizja?",
@@ -94,7 +94,7 @@ const faqItems = [
   },
   {
     question: "Kiedy należy zapłacić prowizję?",
-    answer: ["Obowiązek zapłaty prowizji powstaje po zawarciu umowy najmu na uzgodnionych warunkach i faktycznym przekazaniu mieszkania najemcy. Przy pierwszej współpracy w modelu Najem Solo prowizję należy zapłacić w ciągu 7 dni od przekazania mieszkania. W modelu Najem Split w tym samym terminie płatna jest pierwsza rata."],
+    answer: ["Obowiązek zapłaty prowizji powstaje po zawarciu umowy najmu na uzgodnionych warunkach i faktycznym przekazaniu mieszkania najemcy. Przy pierwszej współpracy w modelu Najem Solo prowizję należy zapłacić w ciągu 7 dni od przekazania mieszkania. W modelu Najem Split w tym samym terminie płatna jest pierwsza rata, a kolejne zgodnie z uzgodnionym miesięcznym harmonogramem."],
   },
   {
     question: "Jak weryfikujecie najemców?",
@@ -106,7 +106,7 @@ const faqItems = [
   },
   {
     question: "Na czym polega rabat przy ponownym wynajęciu mieszkania?",
-    answer: ["Rabat jest możliwy w obu modelach przy ponownym wynajęciu tego samego mieszkania na podstawie odrębnej umowy. Obliczamy go na dzień faktycznego przekazania mieszkania nowemu najemcy, z uwzględnieniem pierwotnych harmonogramów rozliczeń. Rabat może wynieść do 100% nowej prowizji, jeśli spełniono warunki umowy i nie ma zaległych zobowiązań wobec agencji."],
+    answer: ["Rabat jest możliwy w obu modelach przy ponownym wynajęciu tego samego mieszkania na podstawie odrębnej umowy. Obliczamy go na dzień faktycznego przekazania mieszkania nowemu najemcy, z uwzględnieniem pierwotnych harmonogramów rozliczeń, także czasu poszukiwania nowego najemcy. W Solo 12 umownych części służy wyłącznie do obliczenia rabatu, nie są to raty do zapłaty. Rabat może wynieść do 100% nowej prowizji, jeśli spełniono warunki umowy i nie ma zaległych zobowiązań wobec agencji."],
   },
   {
     question: "Czy pobieracie prowizję od najemcy?",
@@ -122,7 +122,7 @@ const faqItems = [
   },
   {
     question: "Które usługi są płatne osobno?",
-    answer: ["Asystent Najmu, wirtualny spacer 3D i sprzątanie są płatne osobno. Koszty dodatkowych weryfikacji najemców, usług notarialnych i innych usług zewnętrznych uzgadniamy z wyprzedzeniem."],
+    answer: ["Asystent Najmu to opcjonalna usługa z miesięcznym abonamentem w wysokości 5% miesięcznego bazowego czynszu najmu. Cena abonamentu zawiera VAT. Wirtualny spacer 3D, świadectwo charakterystyki energetycznej i sprzątanie są płatne osobno. Standardowy rzut 2D i indywidualna umowa najmu w uzgodnionym zakresie są już w cenie pośrednictwa. Koszty dodatkowych weryfikacji najemców, usług notarialnych i innych usług zewnętrznych uzgadniamy z wyprzedzeniem."],
   },
   {
     question: "Czy mogę wynająć mieszkanie, przebywając za granicą?",

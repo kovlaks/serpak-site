@@ -156,7 +156,7 @@ export const soloCopy: Record<Locale, SoloCopy> = {
       {
         "question": "Jakie koszty mogą wystąpić dodatkowo?",
         "answer": [
-          "Asystent Najmu, spacer 3D od 500 zł z VAT oraz sprzątanie są odrębnie płatne. Dodatkową zewnętrzną weryfikację, płatne promocje, tłumaczenia, usługi notarialne, ubezpieczenie w razie potrzeby, specjalistyczną dokumentację i inne koszty zewnętrzne uzgadniamy wcześniej. Przy opóźnieniach mogą być naliczane odsetki ustawowe za opóźnienie."
+          "Asystent Najmu, spacer 3D od 500 zł z VAT, świadectwo charakterystyki energetycznej oraz sprzątanie są odrębnie płatne. Dodatkową zewnętrzną weryfikację, płatne promocje, tłumaczenia, usługi notarialne, ubezpieczenie w razie potrzeby, specjalistyczną dokumentację i inne koszty zewnętrzne uzgadniamy wcześniej. Przy opóźnieniach mogą być naliczane odsetki ustawowe za opóźnienie."
         ]
       },
       {
@@ -332,7 +332,7 @@ export const soloCopy: Record<Locale, SoloCopy> = {
       {
         "question": "Какие дополнительные расходы возможны?",
         "answer": [
-          "Сопровождение аренды, виртуальный 3D-тур от 500 zł с НДС и уборка оплачиваются отдельно. Дополнительную внешнюю проверку, платное продвижение, переводы, нотариальные услуги, страхование при необходимости, специальную документацию и другие внешние расходы согласовываем заранее. При просрочке могут начисляться предусмотренные законом проценты за просрочку."
+          "Сопровождение аренды, виртуальный 3D-тур от 500 zł с НДС, сертификат энергоэффективности и уборка оплачиваются отдельно. Дополнительную внешнюю проверку, платное продвижение, переводы, нотариальные услуги, страхование при необходимости, специальную документацию и другие внешние расходы согласовываем заранее. При просрочке могут начисляться предусмотренные законом проценты за просрочку."
         ]
       },
       {
@@ -507,7 +507,7 @@ export const soloCopy: Record<Locale, SoloCopy> = {
       {
         "question": "What additional costs may apply?",
         "answer": [
-          "Rental Assistance, 3D virtual tours from PLN 500 including VAT, and cleaning are separately charged. Additional external screening, paid promotions, translations, notarial work, insurance where applicable, specialist documentation and other external costs are agreed in advance. Statutory late-payment interest may apply to overdue payments."
+          "Rental Assistance, 3D virtual tours from PLN 500 including VAT, Energy Performance Certificates and cleaning are separately charged. Additional external screening, paid promotions, translations, notarial work, insurance where applicable, specialist documentation and other external costs are agreed in advance. Statutory late-payment interest may apply to overdue payments."
         ]
       },
       {
