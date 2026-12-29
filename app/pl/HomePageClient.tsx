@@ -122,7 +122,7 @@ const faqItems = [
   },
   {
     question: "Które usługi są płatne osobno?",
-    answer: ["Asystent Najmu (opcjonalny abonament 5% miesięcznego bazowego czynszu najmu, z VAT), wirtualny spacer 3D, świadectwo charakterystyki energetycznej i sprzątanie są płatne osobno. Standardowy rzut 2D i indywidualna umowa najmu w uzgodnionym zakresie są już w cenie pośrednictwa. Koszty dodatkowych weryfikacji najemców, usług notarialnych i innych usług zewnętrznych uzgadniamy z wyprzedzeniem."],
+    answer: ["Asystent Najmu to opcjonalna usługa z miesięcznym abonamentem w wysokości 5% miesięcznego bazowego czynszu najmu. Cena abonamentu zawiera VAT. Wirtualny spacer 3D, świadectwo charakterystyki energetycznej i sprzątanie są płatne osobno. Standardowy rzut 2D i indywidualna umowa najmu w uzgodnionym zakresie są już w cenie pośrednictwa. Koszty dodatkowych weryfikacji najemców, usług notarialnych i innych usług zewnętrznych uzgadniamy z wyprzedzeniem."],
   },
   {
     question: "Czy mogę wynająć mieszkanie, przebywając za granicą?",

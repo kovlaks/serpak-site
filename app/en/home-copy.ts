@@ -41,7 +41,7 @@ export const englishHomeFaq = [
   },
   {
     question: "Which services are charged separately?",
-    answer: ["Rental Assistance (an optional monthly subscription at 5% of monthly base rent including VAT), 3D virtual tours, Energy Performance Certificates and cleaning are charged separately. A standard 2D floor plan and tailored rental agreement within the agreed scope are already included in brokerage. The costs of additional tenant checks, notarial services and other external services are agreed in advance."],
+    answer: ["Rental Assistance is an optional monthly subscription. The subscription fee is 5% of the monthly base rent. VAT is already included in the subscription fee. 3D virtual tours, Energy Performance Certificates and cleaning are charged separately. A standard 2D floor plan and tailored rental agreement within the agreed scope are already included in brokerage. The costs of additional tenant checks, notarial services and other external services are agreed in advance."],
   },
   {
     question: "Can I let my apartment while living abroad?",
