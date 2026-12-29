@@ -36,6 +36,7 @@ export function SiteFooter() {
                   Сотрудничество
                 </a>
               </li>
+              <li><a href="/ru/cennik" className="hover:text-white">Стоимость услуг</a></li>
               <li>
                 <a href="/ru#contact" className="hover:text-white">
                   Контакты

@@ -1,3 +1,4 @@
+import { CommercialLink } from "../../../components/layout/CommercialLink";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
 import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
 import homeStyles from "../home.module.css";
@@ -101,6 +102,7 @@ export function EpcPage({ locale }: { locale: EpcLocale }) {
             </table>
             <p className={body}>{t.pricing.nonstandard}</p>
             <p className={body}>{t.pricing.payment}</p>
+            <CommercialLink locale={locale}/>
             <h3 className="font-serif text-xl text-white sm:text-2xl">{t.pricing.includesHeading}</h3>
             <ul className={listClass}>{t.pricing.includes.map(item => <li key={item}>{item}</li>)}</ul>
             <p className="border-t border-white/10 pt-4 whitespace-pre-line text-sm leading-relaxed text-neutral-200">{t.pricing.cancellation}</p>

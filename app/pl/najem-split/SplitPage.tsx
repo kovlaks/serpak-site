@@ -1,3 +1,4 @@
+import { CommercialLink } from "../../../components/layout/CommercialLink";
 import { SplitHeader } from "../../../components/layout/SplitHeader";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
 import { SiteFooterEn } from "../../../components/layout/SiteFooterEn";
@@ -59,6 +60,7 @@ export function SplitPage({ locale }: { locale: Locale }) {
             <div className="grid items-start gap-4 lg:grid-cols-2">
               <div className={card}>
                 <div className={`space-y-3 ${body}`}>{text.payment.summary.map(p => <p key={p}>{p}</p>)}</div>
+                <CommercialLink locale={locale}/>
                 <LandlordDetails label={text.payment.detailsLabel} closeLabel={text.services.collapse}>
                   {text.payment.details.map(p => <p key={p}>{p}</p>)}
                 </LandlordDetails>

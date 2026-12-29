@@ -10,6 +10,7 @@ import HomeHero from "./HomeHero";
 import HomepageStructuredData from "./HomepageStructuredData";
 import HomeInquiry from "./HomeInquiry";
 import HomeRentalProcess from "./HomeRentalProcess";
+import HomePricingStrip from "./HomePricingStrip";
 import { HomeCommissionSections } from "./HomeSplitCalculator";
 import PropertyLookup from "./PropertyLookup";
 import detailStyles from "./home-inquiry-faq.module.css";
@@ -192,6 +193,7 @@ export default function HomePageClient({ locale = "pl" }: { locale?: keyof typeo
         </HomeCommissionSections>
 
         <HomeRentalProcess locale={locale} />
+        <HomePricingStrip locale={locale} />
 
         <section id="uslugi-dodatkowe" aria-labelledby="additional-services-title" className={ownerSectionClass}>
           <Container>

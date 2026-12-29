@@ -1,3 +1,4 @@
+import { CommercialLink } from "../../../components/layout/CommercialLink";
 import HomeContactForm from "../../../components/common/HomeContactForm";
 import { LandlordHeader } from "../../../components/layout/LandlordHeader";
 import { SiteFooterPl } from "../../../components/layout/SiteFooterPl";
@@ -49,7 +50,10 @@ export function LandlordPage({ locale }: { locale: Locale }) {
           </div>
         </section>
 
-        <LandlordCommissionCalculator locale={locale} />
+        <div className="space-y-3">
+          <LandlordCommissionCalculator locale={locale} />
+          <div className="flex flex-wrap gap-x-5 gap-y-1"><CommercialLink locale={locale}/><CommercialLink locale={locale} target="najem-solo"/></div>
+        </div>
 
         <LandlordProcess locale={locale} />
 
