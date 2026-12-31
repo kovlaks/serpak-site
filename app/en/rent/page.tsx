@@ -198,7 +198,7 @@ export default function Page() {
               We help people navigate the Warsaw rental market, understand property offers, arrange viewings and prepare for the rental process.
             </p>
             <div className="inline-flex rounded-2xl bg-white/10 px-4 py-2 text-sm font-semibold text-amber-200 ring-1 ring-amber-200/30 sm:rounded-full">
-              For properties offered through our landlord-focused brokerage model, tenants pay no agency commission. Individually requested search assistance is discussed separately.
+              All rental properties offered by SERPAKOWSKI Nieruchomości on behalf of property owners are commission-free for tenants. The property owner pays the agency commission. Individually requested search assistance is discussed separately.
             </div>
             <div className="flex flex-wrap gap-3 pt-2">
               <a
