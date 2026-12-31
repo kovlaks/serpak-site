@@ -150,7 +150,7 @@ export const soloCopy: Record<Locale, SoloCopy> = {
       {
         "question": "Czy Solo obejmuje stałe zarządzanie najmem?",
         "answer": [
-          "Nie. Asystent Najmu jest odrębną, opcjonalną usługą za 5% miesięcznego bazowego czynszu najmu, z VAT. Obejmuje kontakt z najemcą, monitorowanie płatności, koordynację drobnych napraw i przypomnienia o umowie. Koszty napraw i usług zewnętrznych uzgadniamy osobno. Nie jest to kompleksowe zarządzanie ani całodobowy serwis awaryjny."
+          "Nie. Asystent Najmu jest odrębną, opcjonalną usługą z miesięcznym abonamentem w wysokości 5% miesięcznego bazowego czynszu najmu. Cena abonamentu zawiera VAT. Obejmuje kontakt z najemcą, monitorowanie płatności, koordynację drobnych napraw i przypomnienia o umowie. Koszty napraw i usług zewnętrznych uzgadniamy osobno. Nie jest to kompleksowe zarządzanie ani całodobowy serwis awaryjny."
         ]
       },
       {
@@ -326,7 +326,7 @@ export const soloCopy: Record<Locale, SoloCopy> = {
       {
         "question": "Включено ли в Solo постоянное управление квартирой?",
         "answer": [
-          "Нет. Сопровождение аренды — отдельная ежемесячная услуга по желанию собственника за 5% базовой арендной платы с НДС: общение с арендатором, мониторинг платежей, координация мелкого ремонта и напоминания о сроках договора. Расходы на ремонт и внешние услуги согласовываются отдельно. Это не комплексное управление и не круглосуточная аварийная служба."
+          "Нет. Сопровождение аренды — отдельная добровольная ежемесячная подписка стоимостью 5% месячной базовой арендной платы. НДС включён в стоимость подписки. Услуга включает общение с арендатором, мониторинг платежей, координацию мелкого ремонта и напоминания о сроках договора. Расходы на ремонт и внешние услуги согласовываются отдельно. Это не комплексное управление и не круглосуточная аварийная служба."
         ]
       },
       {
@@ -501,7 +501,7 @@ export const soloCopy: Record<Locale, SoloCopy> = {
       {
         "question": "Does Solo include ongoing property management?",
         "answer": [
-          "No. Rental Assistance is a separate optional monthly service charged at 5% of monthly base rent, including VAT. It covers tenant communication, payment monitoring, coordination of minor repairs and agreement reminders. Repair costs and external services are agreed separately. It is not comprehensive property management or a 24-hour emergency service."
+          "No. Rental Assistance is a separate optional monthly subscription at 5% of monthly base rent. VAT is included in the subscription fee. It covers tenant communication, payment monitoring, coordination of minor repairs and agreement reminders. Repair costs and external services are agreed separately. It is not comprehensive property management or a 24-hour emergency service."
         ]
       },
       {
