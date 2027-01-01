@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { knowledgeSitemapEntries } from "./pl/wiedza/knowledge-seo";
 
 const baseUrl = "https://www.serpakowski.pl";
 
@@ -173,5 +174,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: `${baseUrl}/en/christmas`,
     },
+    ...knowledgeSitemapEntries(),
   ];
 }
