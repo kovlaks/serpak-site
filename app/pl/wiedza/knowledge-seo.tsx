@@ -28,8 +28,9 @@ export function knowledgeMetadata(locale: Locale): Metadata {
 }
 
 export function articleMetadata(locale: Locale, article: KnowledgeArticle, translation: PublishedTranslation): Metadata {
-  const title = `${translation.title} | ${brand}`;
+  const title = translation.metaTitle ?? `${translation.title} | ${brand}`;
   const description = translation.description;
+  const modified = reviewedAfterPublication(translation);
   return {
     title, description,
     alternates: alternates(locale, articleLanguages(article), article.slug),
@@ -37,15 +38,21 @@ export function articleMetadata(locale: Locale, article: KnowledgeArticle, trans
     openGraph: {
       type: 'article', title, description, url: url(locale, article.slug),
       siteName: brand, locale: ogLocale[locale], alternateLocale: articleLanguages(article).filter(language => language !== locale).map(language => ogLocale[language]),
-      publishedTime: translation.publishedAt,
-      ...(translation.reviewedAt ? { modifiedTime: translation.reviewedAt } : {}),
+      ...(translation.publishedAt ? { publishedTime: translation.publishedAt } : {}),
+      ...(modified ? { modifiedTime: modified } : {}),
     },
     twitter: { card: 'summary', title, description },
   };
 }
 
+function reviewedAfterPublication(translation: PublishedTranslation) {
+  return translation.publishedAt && translation.reviewedAt && translation.reviewedAt >= translation.publishedAt ? translation.reviewedAt : undefined;
+}
+
 export function ArticleStructuredData({ locale, article, translation }: { locale: Locale; article: KnowledgeArticle; translation: PublishedTranslation }) {
   const articleUrl = url(locale, article.slug);
+  const modified = reviewedAfterPublication(translation);
+  const citations = [...new Set([...(translation.citationUrls ?? []), ...(translation.sources ?? []).map(source => source.url)])];
   const graph = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -55,9 +62,9 @@ export function ArticleStructuredData({ locale, article, translation }: { locale
         articleSection: copy[locale].categories[article.category],
         author: { '@type': translation.author.type, name: translation.author.name, ...(translation.author.url ? { url: translation.author.url } : {}) },
         publisher: { '@id': `${site}/#realestateagent` },
-        datePublished: translation.publishedAt,
-        ...(translation.reviewedAt ? { dateModified: translation.reviewedAt } : {}),
-        ...(translation.sources?.length ? { citation: translation.sources.map(source => source.url) } : {}),
+        ...(translation.publishedAt ? { datePublished: translation.publishedAt } : {}),
+        ...(modified ? { dateModified: modified } : {}),
+        ...(citations.length ? { citation: citations } : {}),
       },
       {
         '@type': 'BreadcrumbList', '@id': `${articleUrl}#breadcrumb`,
@@ -72,14 +79,17 @@ export function ArticleStructuredData({ locale, article, translation }: { locale
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, '\\u003c') }} />;
 }
 
-// The current empty registry yields zero new entries, including landing pages.
+// Only published translations and populated landing pages belong in the sitemap.
 export function knowledgeSitemapEntries(): MetadataRoute.Sitemap {
   return locales.flatMap(locale => {
     const entries = publishedArticles(locale);
     if (!entries.length) return [];
     return [
       { url: url(locale) },
-      ...entries.map(({ article, translation }) => ({ url: url(locale, article.slug), lastModified: translation.reviewedAt ?? translation.publishedAt })),
+      ...entries.map(({ article, translation }) => {
+        const lastModified = reviewedAfterPublication(translation) ?? translation.publishedAt;
+        return { url: url(locale, article.slug), ...(lastModified ? { lastModified } : {}) };
+      }),
     ];
   });
 }
