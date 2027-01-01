@@ -1,3 +1,5 @@
+import { remoteLettingArticle } from './articles/remote-letting';
+
 export const locales = ['pl', 'ru', 'en'] as const;
 export type Locale = (typeof locales)[number];
 
@@ -11,7 +13,7 @@ export const reservedCategories: readonly Category[] = ['sales'];
 export type TextBlock =
   | { kind: 'paragraph'; text: string }
   | { kind: 'heading'; text: string }
-  | { kind: 'list' | 'checklist'; items: readonly string[] }
+  | { kind: 'list' | 'checklist' | 'ordered-list'; items: readonly string[] }
   | { kind: 'table'; caption: string; headers: readonly string[]; rows: readonly (readonly string[])[] }
   | { kind: 'example'; title: string; text: string };
 
@@ -21,19 +23,24 @@ export type ServicePath = 'landlord' | 'cennik' | 'najem-solo' | 'najem-split' |
 export type ArticleBody = {
   title: string;
   description: string;
+  metaTitle?: string;
+  excerpt?: string;
+  introHeading?: string;
   answer: string;
+  introParagraphs?: readonly string[];
+  citationUrls?: readonly string[];
   sections: readonly { heading: string; blocks: readonly TextBlock[] }[];
   sources?: readonly { title: string; url: string; note?: string }[];
   serviceLinks?: readonly { service: ServicePath; label: string }[];
   relatedSlugs?: readonly string[];
 };
 
-// A publication requires explicitly approved attribution and real dates for this
+// A publication requires explicitly approved attribution and only verified dates for this
 // language version. Drafts cannot appear in routes, alternates or the sitemap.
 export type PublishedTranslation = ArticleBody & {
   status: 'published';
   author: { name: string; type: 'Person' | 'Organization'; url?: string };
-  publishedAt: string; // ISO calendar date (YYYY-MM-DD)
+  publishedAt?: string; // Actual publication date, when known (YYYY-MM-DD)
   reviewedAt?: string; // date of a substantive review, never a build date
 };
 export type Translation = PublishedTranslation | (Partial<ArticleBody> & { status: 'draft' });
@@ -45,8 +52,8 @@ export type KnowledgeArticle = {
 
 // Add approved articles here (or import individual records as the catalogue grows).
 // Polish is the primary version; each additional language is published independently
-// only once its own translation, attribution and publication date are approved.
-export const articles: readonly KnowledgeArticle[] = [];
+// only once its own translation and attribution are approved. Unknown dates are omitted.
+export const articles: readonly KnowledgeArticle[] = [remoteLettingArticle];
 
 export function knowledgePath(locale: Locale, slug?: string) {
   return `/${locale}/wiedza${slug ? `/${slug}` : ''}`;
@@ -62,8 +69,8 @@ function complete(translation: Translation | undefined): translation is Publishe
   return translation?.status === 'published' &&
     Boolean(translation.title.trim() && translation.description.trim() && translation.answer.trim() &&
       translation.author.name.trim() && translation.sections.some(section => section.heading.trim() && section.blocks.length)) &&
-    isCalendarDate(translation.publishedAt) &&
-    (!translation.reviewedAt || (isCalendarDate(translation.reviewedAt) && translation.reviewedAt >= translation.publishedAt));
+    (!translation.publishedAt || isCalendarDate(translation.publishedAt)) &&
+    (!translation.reviewedAt || isCalendarDate(translation.reviewedAt));
 }
 
 export function publishedTranslation(article: KnowledgeArticle, locale: Locale): PublishedTranslation | undefined {

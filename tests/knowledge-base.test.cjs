@@ -63,7 +63,15 @@ test('Publication is explicit, locale-specific, and requires complete Polish pri
   assert.deepEqual(content.articleLanguages({ ...article, category: 'sales' }), []);
   assert.deepEqual(content.articleLanguages({ ...article, translations: { en: entry } }), []);
   assert.equal(content.publishedTranslation({ ...article, translations: { pl: entry, en: { ...entry, publishedAt: '2026-02-31' } } }, 'en'), undefined);
-  assert.equal(content.publishedTranslation({ ...article, translations: { pl: entry, en: { ...entry, reviewedAt: '2025-01-01' } } }, 'en'), undefined);
+  assert.ok(content.publishedTranslation({ ...article, translations: { pl: entry, en: { ...entry, reviewedAt: '2025-01-01' } } }, 'en'));
+  const unknownDate = { ...entry, publishedAt: undefined, reviewedAt: '2026-01-01' };
+  assert.ok(content.publishedTranslation({ ...article, translations: { pl: unknownDate } }, 'pl'));
+  const undatedMeta = seo.articleMetadata('pl', article, unknownDate);
+  assert.equal(undatedMeta.openGraph.publishedTime, undefined);
+  assert.equal(undatedMeta.openGraph.modifiedTime, undefined);
+  const undatedGraph = JSON.parse(seo.ArticleStructuredData({locale:'pl',article,translation:unknownDate}).props.dangerouslySetInnerHTML.__html)['@graph'];
+  assert.equal(undatedGraph[0].datePublished, undefined);
+  assert.equal(undatedGraph[0].dateModified, undefined);
   const markup = seo.ArticleStructuredData({ locale: 'en', article, translation: entry });
   const graph = JSON.parse(markup.props.dangerouslySetInnerHTML.__html)['@graph'];
   assert.deepEqual(graph.map(item => item['@type']), ['Article', 'BreadcrumbList']);

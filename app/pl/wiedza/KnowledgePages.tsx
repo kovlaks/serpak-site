@@ -63,7 +63,7 @@ export function KnowledgeLanding({ locale }: { locale: Locale }) {
         <div className="grid gap-4 sm:grid-cols-2">
           {group.map(({ article, translation }) => <article key={article.slug} className={`${panel} space-y-3`}>
             <h3 className="font-serif text-xl text-white"><a href={knowledgePath(locale, article.slug)} className={link}>{translation.title}</a></h3>
-            <p className={body}>{translation.description}</p>
+            <p className={body}>{translation.excerpt ?? translation.description}</p>
           </article>)}
         </div>
       </section>;
@@ -71,15 +71,36 @@ export function KnowledgeLanding({ locale }: { locale: Locale }) {
   </KnowledgeShell>;
 }
 
+// Only the limited inline syntax used in reviewed editorial copy is supported.
+// Links are real server-rendered anchors with relative site paths or HTTPS URLs.
+function InlineText({ text }: { text: string }) {
+  const pattern = /\[([^\]\n]+)\]\((https:\/\/[^\s)]+|\/(?!\/)[^\s)]+)\)|\*\*([^*\n]+)\*\*|\*([^*\n]+)\*/g;
+  const nodes: ReactNode[] = [];
+  let cursor = 0;
+  for (const match of text.matchAll(pattern)) {
+    const offset = match.index ?? 0;
+    if (offset > cursor) nodes.push(text.slice(cursor, offset));
+    if (match[1]) nodes.push(<a key={offset} className={link} href={match[2]}>{match[1]}</a>);
+    else if (match[3]) nodes.push(<strong key={offset} className="font-semibold text-white">{match[3]}</strong>);
+    else nodes.push(<em key={offset}>{match[4]}</em>);
+    cursor = offset + match[0].length;
+  }
+  if (cursor < text.length) nodes.push(text.slice(cursor));
+  return <>{nodes}</>;
+}
+
 function ContentBlock({ block }: { block: TextBlock }) {
   switch (block.kind) {
-    case 'paragraph': return <p className={body}>{block.text}</p>;
+    case 'paragraph': return <p className={body}><InlineText text={block.text} /></p>;
     case 'heading': return <h3 className="font-serif text-xl leading-tight text-white [overflow-wrap:anywhere]">{block.text}</h3>;
+    case 'ordered-list': return block.items.length ? <ol className={`list-decimal space-y-3 pl-5 marker:text-amber-300 ${body}`}>
+      {block.items.map((item, index) => <li key={index}><InlineText text={item} /></li>)}
+    </ol> : null;
     case 'list':
     case 'checklist': return block.items.length ? <ul className={`space-y-2 pl-5 ${block.kind === 'checklist' ? 'list-["✓_"]' : 'list-disc'} marker:text-amber-300 ${body}`}>
-      {block.items.map((item, index) => <li key={index}>{item}</li>)}
+      {block.items.map((item, index) => <li key={index}><InlineText text={item} /></li>)}
     </ul> : null;
-    case 'example': return <aside className="min-w-0 space-y-2 rounded-2xl bg-[#0A2530] p-4 ring-1 ring-white/10"><p className="font-semibold text-amber-100">{block.title}</p><p className={body}>{block.text}</p></aside>;
+    case 'example': return <aside className="min-w-0 space-y-2 rounded-2xl bg-[#0A2530] p-4 ring-1 ring-white/10"><p className="font-semibold text-amber-100">{block.title}</p><p className={body}><InlineText text={block.text} /></p></aside>;
     case 'table': return block.headers.length && block.rows.length ? <div className="min-w-0 overflow-x-auto rounded-2xl bg-[#0A2530] ring-1 ring-white/10" role="region" aria-label={block.caption} tabIndex={0}>
       <table className="w-full min-w-[22rem] text-left text-sm leading-relaxed sm:text-base">
         <caption className="px-3 py-3 text-left font-semibold text-amber-100">{block.caption}</caption>
@@ -107,10 +128,12 @@ export function KnowledgeArticlePage({ locale, article, translation }: { locale:
       <header className={`${panel} space-y-4`}>
         <p className="text-sm font-semibold text-amber-200">{t.categories[article.category]}</p>
         <h1 className="font-serif text-3xl leading-tight text-white [overflow-wrap:anywhere] sm:text-5xl">{translation.title}</h1>
-        <p className="text-lg leading-relaxed text-neutral-100 [overflow-wrap:anywhere]">{translation.answer}</p>
+        {translation.introHeading && <h2 className={heading}>{translation.introHeading}</h2>}
+        <p className="text-lg leading-relaxed text-neutral-100 [overflow-wrap:anywhere]"><InlineText text={translation.answer} /></p>
+        {translation.introParagraphs?.map((paragraph, index) => <p key={index} className={body}><InlineText text={paragraph} /></p>)}
         <dl className="flex flex-wrap gap-x-5 gap-y-2 border-t border-white/10 pt-4 text-sm text-neutral-200/90">
           <div><dt className="font-semibold">{t.author}</dt><dd>{translation.author.url ? <a className={link} href={translation.author.url}>{translation.author.name}</a> : translation.author.name}</dd></div>
-          <div><dt className="font-semibold">{t.published}</dt><dd><time dateTime={translation.publishedAt}>{formatDate(translation.publishedAt, locale)}</time></dd></div>
+          {translation.publishedAt && <div><dt className="font-semibold">{t.published}</dt><dd><time dateTime={translation.publishedAt}>{formatDate(translation.publishedAt, locale)}</time></dd></div>}
           {translation.reviewedAt && <div><dt className="font-semibold">{t.reviewed}</dt><dd><time dateTime={translation.reviewedAt}>{formatDate(translation.reviewedAt, locale)}</time></dd></div>}
         </dl>
       </header>
