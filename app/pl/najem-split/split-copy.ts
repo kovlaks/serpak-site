@@ -93,7 +93,7 @@ export const splitCopy: Record<Locale, SplitCopy> = {
     },
     faqHeading: "Najczęstsze pytania",
     faq: [
-      qa("Czym jest Najem Split i czym różni się od Najem Solo?", "To samo pośrednictwo, ten sam zakres usług, wsparcie i warunki rabatu przy ponownym wynajmie. W Solo prowizja jest płatna jednorazowo, w Split w 12 miesięcznych ratach bez odsetek."),
+      qa("Czym jest Najem Split i czym różni się od Najem Solo?", "Najem Split to rozłożenie jednej prowizji za pośrednictwo na 12 miesięcznych rat bez odsetek za wybór tego modelu. W Najem Solo prowizja jest płatna jednorazowo. Łączna standardowa prowizja, zakres usług, wsparcie i warunki rabatu przy ponownym wynajmie są takie same."),
       qa("Ile wynosi prowizja i kto ją płaci?", "Standardowo 100% jednomiesięcznego bazowego czynszu najmu, z VAT. Nie wliczamy opłat administracyjnych, mediów ani innych kosztów dodatkowych. Przy zmiennym czynszu podstawę wyliczamy według średniej określonej w umowie. Prowizję płaci tylko właściciel; najemca płaci 0 zł prowizji."),
       qa("Jak obliczana jest miesięczna rata?", "Łączną prowizję dzielimy na 12 miesięcznych rat. Ostatnia rata może się różnić, tak aby suma rat odpowiadała dokładnie prowizji. Kalkulator pokazuje pełny harmonogram dla podanej kwoty."),
       qa("Kiedy płacę pierwszą ratę i co, jeśli nie znajdzie się najemca?", "Przy pierwszym pośrednictwie pierwsza rata jest płatna w ciągu 7 dni od faktycznego przekazania mieszkania, po zawarciu umowy najmu na uzgodnionych warunkach. Bez spełnienia obu warunków wynagrodzenie za skuteczne pośrednictwo nie powstaje. Osobno mogą podlegać rozliczeniu uzgodnione koszty dodatkowe oraz świadczenia podlegające rozliczeniu zgodnie z prawem."),
@@ -198,7 +198,7 @@ export const splitCopy: Record<Locale, SplitCopy> = {
     },
     faqHeading: "Частые вопросы",
     faq: [
-      qa("Что такое тариф Split и чем он отличается от Solo?", "Та же услуга посредничества, тот же объём услуг, поддержка и условия скидки при повторной сдаче. В Solo комиссия оплачивается одним платежом, в Split - 12 ежемесячными платежами без процентов."),
+      qa("Что такое тариф Split и чем он отличается от Solo?", "Najem Split позволяет разделить одну комиссию за посредничество на 12 ежемесячных платежей без процентов за выбор этого тарифа. В Najem Solo комиссия оплачивается одним платежом. Общая стандартная комиссия, объём услуг, поддержка и условия скидки при повторной сдаче одинаковы."),
       qa("Как рассчитывается комиссия и кто её оплачивает?", "Стандартно 100% базовой арендной платы за один месяц с НДС. Административные, коммунальные и другие дополнительные расходы не учитываются. При переменной арендной плате используется средняя величина, определённая в договоре. Комиссию оплачивает только собственник; для арендатора комиссия составляет 0 zł."),
       qa("Как рассчитывается ежемесячный платёж?", "Общая комиссия делится на 12 ежемесячных платежей. Последний платёж может отличаться, чтобы сумма платежей точно соответствовала комиссии. Калькулятор показывает полный график для указанной суммы."),
       qa("Когда нужно внести первый платёж и что будет, если арендатор не найден?", "При первом сотрудничестве первый платёж вносится в течение 7 дней после фактической передачи квартиры, после заключения договора аренды на согласованных условиях. Пока не выполнены оба условия, обязанность оплатить вознаграждение за успешное посредничество не возникает. Отдельно могут оплачиваться согласованные дополнительные расходы и услуги, подлежащие оплате согласно законодательству."),
@@ -303,7 +303,7 @@ export const splitCopy: Record<Locale, SplitCopy> = {
     },
     faqHeading: "Frequently Asked Questions",
     faq: [
-      qa("What is the Split Plan and how does it differ from Solo?", "The same brokerage service, service scope, support and reletting discount conditions. Solo is paid in one payment, while Split is paid in 12 interest-free monthly instalments."),
+      qa("What is the Split Plan and how does it differ from Solo?", "Najem Split divides one brokerage commission into 12 monthly instalments without interest for choosing this plan. Najem Solo is paid in one payment. Both have the same total standard commission, service scope, support and reletting discount conditions."),
       qa("How is the total commission calculated and who pays?", "The standard commission equals 100% of one month's base rent, including VAT. Administrative charges, utilities and other additional costs are excluded. If the base rent varies, we use the average specified in the agreement. Only the landlord pays the agency commission; there is no tenant agency commission."),
       qa("How is the monthly instalment calculated?", "The total commission is divided into 12 monthly instalments. The final instalment may differ so that the sum of all instalments equals the exact commission. The calculator shows the complete schedule for the amount entered."),
       qa("When is the first instalment due and what if no tenant is found?", "For the initial engagement, the first instalment is payable within 7 days of actual handover, after the tenancy agreement has been concluded on agreed terms. Without both conditions being met, no successful brokerage commission arises. Agreed additional expenses and any amounts payable under applicable law may be settled separately."),

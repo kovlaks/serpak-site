@@ -82,7 +82,7 @@ const additionalServices = [
 
 const faqItems = [
   {
-    question: "Ile kosztuje wynajem mieszkania za pośrednictwem waszej agencji?",
+    question: "Ile kosztuje pośrednictwo w wynajęciu mojego mieszkania?",
     answer: ["Standardowa prowizja wynosi 100% jednomiesięcznego bazowego czynszu najmu. Opłaty administracyjne, media i inne dodatkowe koszty nie są uwzględniane w obliczeniach. VAT jest wliczony w cenę prowizji; nie doliczamy go do tej kwoty. Prowizję płaci właściciel, a najemca płaci 0 zł prowizji agencyjnej."],
   },
   {
@@ -95,11 +95,11 @@ const faqItems = [
   },
   {
     question: "Kiedy należy zapłacić prowizję?",
-    answer: ["Obowiązek zapłaty prowizji powstaje po zawarciu umowy najmu na uzgodnionych warunkach i faktycznym przekazaniu mieszkania najemcy. Przy pierwszej współpracy w modelu Najem Solo prowizję należy zapłacić w ciągu 7 dni od przekazania mieszkania. W modelu Najem Split w tym samym terminie płatna jest pierwsza rata, a kolejne zgodnie z uzgodnionym miesięcznym harmonogramem."],
+    answer: ["Obowiązek zapłaty prowizji powstaje po zawarciu umowy najmu na uzgodnionych warunkach i faktycznym przekazaniu mieszkania najemcy. Przy pierwszej współpracy w modelu Najem Solo prowizję należy zapłacić w ciągu 7 dni od przekazania mieszkania. W modelu Najem Split w tym samym terminie płatna jest pierwsza rata, a kolejne zgodnie z uzgodnionym miesięcznym harmonogramem. Jeżeli nie zostaną spełnione oba warunki skutecznego wynajmu, prowizja nie jest należna; indywidualnie uzgodnione koszty dodatkowe rozliczamy zgodnie z ustaleniami. Przy ponownym pośrednictwie obowiązują uzgodnione warunki rozliczenia."],
   },
   {
     question: "Jak weryfikujecie najemców?",
-    answer: ["Zbieramy podstawowe informacje o kandydatach, sprawdzamy dokumenty i oceniamy zdolność do regulowania płatności. W razie potrzeby organizujemy dodatkową weryfikację przez simpl.rent lub inne dostępne narzędzia. Ostateczną decyzję podejmuje właściciel."],
+    answer: ["Zbieramy podstawowe informacje o kandydatach, pomagamy sprawdzić dokumenty i ocenić zdolność do regulowania płatności. W razie potrzeby organizujemy dodatkową weryfikację przez simpl.rent lub inne dostępne narzędzia; koszty uzgadniamy wcześniej. Weryfikacja pomaga ocenić ryzyko, ale nie gwarantuje przyszłych płatności. Ostateczną decyzję podejmuje właściciel."],
   },
   {
     question: "Co się stanie, jeśli najemca wyprowadzi się wcześniej?",
@@ -107,7 +107,7 @@ const faqItems = [
   },
   {
     question: "Na czym polega rabat przy ponownym wynajęciu mieszkania?",
-    answer: ["Rabat jest możliwy w obu modelach przy ponownym wynajęciu tego samego mieszkania na podstawie odrębnej umowy. Obliczamy go na dzień faktycznego przekazania mieszkania nowemu najemcy, z uwzględnieniem pierwotnych harmonogramów rozliczeń, także czasu poszukiwania nowego najemcy. W Solo 12 umownych części służy wyłącznie do obliczenia rabatu, nie są to raty do zapłaty. Rabat może wynieść do 100% nowej prowizji, jeśli spełniono warunki umowy i nie ma zaległych zobowiązań wobec agencji."],
+    answer: ["Rabat jest możliwy w obu modelach przy ponownym wynajęciu tego samego mieszkania na podstawie odrębnej umowy. Sumujemy przyszłe części mających zastosowanie pierwotnych harmonogramów rozliczeń, także te opłacone wcześniej, których pierwotny termin jeszcze nie nadszedł w dniu faktycznego przekazania mieszkania nowemu najemcy. Czas poszukiwania nowego najemcy wlicza się do rozliczenia. W Solo 12 umownych części służy wyłącznie do obliczenia rabatu, nie są to raty do zapłaty. Rabat może wynieść do 100% nowej prowizji, jeśli spełniono warunki umowy i nie ma zaległych zobowiązań wobec agencji."],
   },
   {
     question: "Czy pobieracie prowizję od najemcy?",
@@ -115,7 +115,7 @@ const faqItems = [
   },
   {
     question: "Czy współpraca odbywa się na wyłączność?",
-    answer: ["Tak. Początkowy okres współpracy na wyłączność wynosi 30 dni kalendarzowych. Następnie umowa automatycznie przedłuża się na czas nieoznaczony na tych samych warunkach, jeżeli nie została wcześniej rozwiązana. Każda ze stron może rozwiązać umowę w dowolnym momencie, również w ciągu pierwszych 30 dni, bez okresu wypowiedzenia."],
+    answer: ["Tak. Początkowy okres współpracy na wyłączność wynosi 30 dni kalendarzowych. Następnie umowa automatycznie przedłuża się na czas nieoznaczony na tych samych warunkach, jeżeli nie została wcześniej rozwiązana. Każda ze stron może rozwiązać umowę w dowolnym momencie, również w ciągu pierwszych 30 dni, bez okresu wypowiedzenia. Przed samodzielnym ogłoszeniem lub rozpoczęciem współpracy z inną agencją należy zakończyć wyłączność. Wcześniej powstałe zobowiązania pozostają w mocy; umowa przewiduje także 60-dniowy okres dotyczący kandydatów obsługiwanych wcześniej przez agencję, na warunkach określonych w umowie."],
   },
   {
     question: "Czy mogę wcześniej spłacić pozostałe raty?",
